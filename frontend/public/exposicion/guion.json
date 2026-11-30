@@ -1,0 +1,80 @@
+{
+ "duracion_total_s": 900.0,
+ "diapositivas": [
+  {
+   "titulo": "Portada",
+   "minutos": 1.5,
+   "texto": "Buenos días a todos, y gracias por estar aquí. Soy David Martín, y vengo a contarles cómo he conseguido que un ordenador ayude a codificar diagnósticos clínicos con la CIE-10. Pero antes, un minuto sobre mí, porque explica por qué estoy aquí hoy y no hace años. Llevo más de diez años dedicado al desarrollo de software. He pasado por Returnly, que acabó dentro de Affirm; por Sonnen, hoy parte de Shell; por Rollbox, que se integró en Personio; por Bizneo; y ahora estoy en Quipu, que forma parte de TeamSystem. Muchas responsabilidades, muchos viajes y, sobre todo, compañeros que dejaron huella. Entre tanto cambio, el TFG se fue quedando para otro día... y llegó a estar aparcado más de un año. Mi madre, que es codificadora clínica, llevaba tiempo diciéndome que lo terminara, y fue la primera en probar el sistema. Así que hoy no solo presento un proyecto: cierro una cuenta pendiente. Y se la debo, en buena parte, a mis directores, José Antonio y Francisco, que siempre estuvieron ahí cuando volví."
+  },
+  {
+   "titulo": "El problema",
+   "minutos": 0.75,
+   "texto": "Empecemos por lo básico. Cada vez que un paciente se va de alta, alguien tiene que traducir sus diagnósticos a códigos oficiales. De ahí salen las estadísticas sanitarias y buena parte de la gestión del hospital. En España se usa la CIE-10-ES, con casi setenta mil códigos de diagnóstico, y codificar una sola alta lleva de media catorce minutos, diez más que antes. Y esto no se arregla simplemente contratando a más gente."
+  },
+  {
+   "titulo": "Objetivo",
+   "minutos": 1.0,
+   "texto": "¿Qué quería conseguir? Un asistente, no un sustituto. El codificador pega el informe tal cual lo escribió el médico, y el sistema le propone una lista de códigos, ordenada, con una confianza orientativa en cada uno. Él decide: valida o rechaza. Y todo queda registrado, hasta la versión del modelo, para poder auditarlo. Y ya les aviso de lo que no hace: no codifica procedimientos, no está certificado para uso clínico y todavía no he medido cuánto tiempo ahorra. Es un prototipo funcional: demuestra que el enfoque es viable, ni más ni menos."
+  },
+  {
+   "titulo": "Contexto",
+   "minutos": 0.75,
+   "texto": "¿Y cómo se ha hecho hasta ahora? En tres etapas: primero, reglas escritas a mano; después, estadística clásica; y desde 2018, modelos de lenguaje. Pero hay una sorpresa en la competición internacional de 2020: el equipo con el mejor equilibrio entre aciertos y errores no usó inteligencia artificial moderna. Usó un diccionario, eso sí, muy bien trabajado. En la métrica oficial, la que mide el orden de la lista, ese mismo equipo quedó segundo. La lección: con pocos datos, un buen diccionario acierta lo que conoce, y un modelo de lenguaje generaliza mejor. De ahí mi idea: ¿por qué elegir? Juntemos lo mejor de los dos."
+  },
+  {
+   "titulo": "Datos",
+   "minutos": 1.25,
+   "texto": "Para entrenar necesitaba datos. Por un lado, CodiEsp: quinientos informes clínicos reales, en español, ya codificados por profesionales. Por otro, el catálogo oficial de códigos con sus descripciones. Y ahí hubo un obstáculo: el Ministerio no ofrece una descarga estructurada. Así que me puse a analizar la interfaz web de su portal, descubrí qué llamadas hacía por detrás para pedir los datos, y escribí un programa que las repite. Resultado: más de cien mil entradas de diagnóstico. Con todo en la mano, apareció el verdadero reto. Unos pocos diagnósticos, como la hipertensión o la diabetes, aparecen una y otra vez; la mayoría, casi nunca. Y un dato que lo resume: el 38 por ciento de los códigos del conjunto de prueba no aparece en ningún informe de entrenamiento. Nadie puede aprender lo que nunca ha visto, ni siquiera un modelo."
+  },
+  {
+   "titulo": "Arquitectura",
+   "minutos": 1.0,
+   "texto": "El sistema tiene cuatro piezas. La interfaz web, donde trabaja el codificador. Un servidor central, que lleva usuarios y conversaciones. El motor de inteligencia artificial, que recibe el texto y devuelve los códigos. Y un resumidor, que condensa el informe y funciona en un ordenador normal, sin tarjeta gráfica. Y hay una decisión del servidor que me parece clave: en lugar de guardar solo cómo queda todo al final, guarda cada acción como un evento que no se puede modificar: el envío, la predicción, la validación, el rechazo. Así siempre se puede reconstruir qué pasó y quién decidió qué, que es justo lo que pide la normativa europea de productos sanitarios."
+  },
+  {
+   "titulo": "El modelo",
+   "minutos": 1.0,
+   "texto": "En el centro hay un modelo de lenguaje que ya sabe español médico. Yo lo he reentrenado con los informes de CodiEsp para que asigne uno o varios códigos entre mil setecientos sesenta y siete posibles. Y aquí viene lo laborioso: comparé cinco modelos base y acumulé setenta y ocho ejecuciones de entrenamiento. Lo que fue funcionando eran ideas concretas: dar más peso a los diagnósticos poco frecuentes, enseñarle a ordenar los códigos y no solo a decir sí o no, y entrenarlo por fases. En la gráfica se ve cómo cada técnica suma, de 0,33 a 0,49. Por último, para decidir cuándo proponer un código, un umbral de confianza único, calibrado con datos que el modelo no había visto."
+  },
+  {
+   "titulo": "Descartes",
+   "minutos": 1.0,
+   "texto": "No todo funcionó, y creo que también hay que contarlo. Probé a inventar datos traduciendo los informes al inglés y de vuelta: no mejoró, el modelo parece aprender los giros de la traducción. Probé a agrandar el lote, a recortar el preentrenamiento de diez a tres épocas, que me costó dos puntos y medio de acierto, y a poner un umbral distinto por código. Ninguna superó la configuración final. Tampoco salió una cascada por capítulos, ni destilar el modelo, con tan pocos datos. Todo está medido y documentado en los anexos, y cada fracaso me enseñó de qué depende de verdad el resultado."
+  },
+  {
+   "titulo": "Dos motores",
+   "minutos": 0.75,
+   "texto": "Y aquí viene la idea central. Puse a competir al diccionario y al modelo con los mismos informes. El diccionario encuentra más cosas: acierta el grupo de enfermedad, pero no sabe cuál debe ir primero. El modelo es al revés: ordena mejor, pero se le escapan más casos. Como se equivocan en sitios distintos, los junté: el diccionario elige el grupo y el modelo ordena dentro de él. Ese es el motor por defecto, y mejora en diez puntos la calidad de la lista."
+  },
+  {
+   "titulo": "Explicabilidad",
+   "minutos": 1.0,
+   "texto": "Ahora, la pregunta que haría cualquier codificador: ¿por qué ese código? Nadie se fía de una caja negra. Mirar la atención del modelo no es fiable, y los gradientes tampoco funcionaron. Lo que sí funcionó fue tapar cada palabra del informe y medir cuánto baja la confianza en el código. Para el tabaquismo, la palabra que más pesa es «cigarrillos», justo la pista que buscaría un codificador, aunque también salen palabras sin relación. Por eso la interfaz las muestra como pistas, no como argumentos. Y había un problema de tiempo: justificar tardaba cincuenta y cinco segundos en CPU. Lo separé de la predicción: los códigos aparecen al instante, y las pistas llegan después. Además, la confianza que se ve es relativa, no una probabilidad calibrada, y así se indica."
+  },
+  {
+   "titulo": "Resultados",
+   "minutos": 1.0,
+   "texto": "Veamos cómo ha salido. Para medir uso la métrica oficial de la competición de 2020: se pregunta, informe a informe, si el código correcto aparece arriba en la lista; el máximo es uno. Con el mismo conjunto de prueba que los equipos de entonces, el modelo solo queda penúltimo. Pero combinado con el diccionario llega a 0,554 y queda segundo, solo por detrás de un equipo con 0,593, y por delante de diccionarios hechos a mano y de otros sistemas con modelos de lenguaje. Y para ser justos, en el F1, el equilibrio entre aciertos y errores, el modo combinado saca 0,610, por debajo del 0,687 del equipo IAM; el modelo solo, 0,495. Por eso me comparo con la métrica oficial, que premia ordenar bien la lista."
+  },
+  {
+   "titulo": "Límites",
+   "minutos": 0.75,
+   "texto": "Y ahora, los límites, que prefiero contarlos yo. Los diagnósticos poco frecuentes no se cubren bien: faltan datos. Cuando el sistema se equivoca, en el 85 por ciento de los casos acierta al menos el capítulo, así que el codificador conserva una pista. Pero un 39 por ciento de lo que se escapa está en capítulos que el modelo ni siquiera consideró. Y, por último, todavía no se ha probado con codificadores reales."
+  },
+  {
+   "titulo": "Lo construido",
+   "minutos": 1.0,
+   "texto": "Detrás de la aplicación hay mucho trabajo que no sale en ninguna métrica. Casi cuatrocientos commits, más de novecientos tests automáticos que se ejecutan solos, y pruebas de extremo a extremo que guardan una captura de cada paso. La interfaz habla cinco idiomas, y hay dieciséis anexos con siete decisiones de arquitectura justificadas. El catálogo oficial, esas 101.246 entradas sacadas de la web del Ministerio, alimenta al diccionario. Cumple lo esencial del RGPD, con exportación y borrado de cuenta; limita las peticiones y añade cabeceras de seguridad; tiene panel de administración, monitorización, y está desplegado en clicoder.app. Y guarda las validaciones y rechazos de los codificadores para aprender de ellos más adelante, con una cautela: esas confirmaciones pueden sesgar al modelo."
+  },
+  {
+   "titulo": "Demo",
+   "minutos": 1.25,
+   "texto": "Vamos a verlo en acción. Una doctora inicia sesión y abre un análisis nuevo. Pega un informe: varón de sesenta y ocho años, fumador, con disnea, hipertensión y diabetes. En segundos aparece la lista de códigos propuestos, cada uno con su confianza. Fíjense en esto: cada código enseña las palabras del informe en las que se apoya, así el codificador ve el porqué sin releerlo todo. Valida o rechaza cada propuesta, y cada decisión queda registrada. Y desde administración se elige entre diccionario, modelo o combinación, y se activa el resumidor, que da un resumen del informe para agilizar la revisión."
+  },
+  {
+   "titulo": "Cierre",
+   "minutos": 1.0,
+   "texto": "Para terminar. Hay un prototipo completo, desde que se lee el informe hasta que el codificador decide, con trazabilidad, y un resultado que queda segundo en la comparativa de referencia. Con una salvedad honesta: es viabilidad técnica, y la utilidad clínica sigue sin medirse. ¿Lo siguiente? Probarlo con codificadores de verdad y medir cuánto tiempo ahorran, ampliar a procedimientos, aprender de sus correcciones y entrenar con más informes, que es donde más margen hay. El coste estimado fue de unos doce mil quinientos euros y trescientas setenta y seis horas de trabajo. Y ahora sí, mil gracias a mis directores, a Raquel, a mi madre y al tribunal por su tiempo. Estaré encantado de responder a todas las preguntas."
+  }
+ ]
+}

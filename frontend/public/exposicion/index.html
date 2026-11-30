@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="/exposicion/favicon.svg" type="image/svg+xml">
+<title>Defensa TFG · Codificación CIE-10</title>
+<style>
+:root{
+  --bg:#041216; --bg2:#08242c; --card:rgba(255,255,255,.075); --line:rgba(255,255,255,.22);
+  --txt:#f7f9ff; --mut:#b4ccd0; --cyan:#2fe0cf; --ind:#7ff0c4; --vio:#c4f8da;
+  --amb:#ffb92e; --ok:#6be28f; --bad:#ff7a90; --body:#e3f3f1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:#000}
+#view{background:radial-gradient(1200px 700px at 85% -10%,#0f6b7a55,transparent 60%),radial-gradient(900px 600px at -10% 110%,#0b8f7a40,transparent 60%),linear-gradient(160deg,var(--bg),var(--bg2));position:relative;flex:1;min-height:0;overflow:hidden}
+#fx{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);z-index:0;pointer-events:none;filter:blur(3.5px);opacity:.5}
+#stage{position:absolute;left:50%;top:50%;z-index:1;width:1920px;height:1080px;transform-origin:center;
+  overflow:hidden}
+.slide{position:absolute;inset:0;padding:96px 120px 90px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(24px) scale(.99);transition:opacity .55s,transform .55s,visibility .55s}
+.slide.on{opacity:1;visibility:visible;transform:none}
+.slide.past{transform:translateY(-24px) scale(.99)}
+.kicker{font-size:24px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);font-weight:700;display:flex;align-items:center;gap:16px}
+.kicker::before{content:"";width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--ind))}
+h1{font-size:112px;line-height:1.02;font-weight:800;letter-spacing:-.03em}
+h2{font-size:68px;line-height:1.08;font-weight:800;letter-spacing:-.025em;margin:18px 0 44px}
+h3{font-size:34px;font-weight:700;letter-spacing:-.01em}
+p,li{font-size:31px;line-height:1.42;color:var(--body)}
+.grad{background:linear-gradient(90deg,var(--cyan),var(--ind) 55%,var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+.amb{color:var(--amb)} .mut{color:var(--mut)} .ok{color:var(--ok)} .bad{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:34px 38px;backdrop-filter:blur(8px)}
+.row{display:flex;gap:32px} .col{display:flex;flex-direction:column;gap:24px}
+.grow{flex:1;min-width:0}
+.center{align-items:center;justify-content:center}
+.pill{display:inline-block;font-size:22px;font-weight:600;padding:8px 18px;border-radius:99px;border:1.5px solid var(--line);background:rgba(255,255,255,.09);color:var(--txt)}
+.pill.c{border-color:#2fe0cf99;color:var(--cyan);background:#2fe0cf14} .pill.a{border-color:#ffb92eaa;color:var(--amb);background:#ffb92e14} .pill.o{border-color:#6be28faa;color:var(--ok);background:#6be28f14}
+.big{font-size:150px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.lab{font-size:26px;color:var(--mut);margin-top:10px}
+.step{opacity:0;transform:translateY(18px);transition:opacity .5s,transform .5s}
+.step.show{opacity:1;transform:none}
+img.shot{width:100%;border-radius:20px;border:1px solid var(--line);box-shadow:0 30px 80px #000a}
+.foot{position:absolute;left:120px;right:120px;bottom:34px;display:flex;justify-content:space-between;font-size:20px;color:#86a6aa}
+#help{position:fixed;inset:0;z-index:40;background:#000c;display:none;align-items:center;justify-content:center;font:22px/1.9 system-ui;color:#fff}
+#help.on{display:flex}
+#help kbd{background:#12343a;border:1px solid #445;border-radius:6px;padding:2px 10px;margin-right:8px}
+/* específicos */
+.flow{display:flex;align-items:center;gap:22px}
+.node{flex:1;text-align:center;padding:30px 20px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.node b{display:block;font-size:34px;margin-bottom:8px}
+.node span{font-size:24px;color:var(--mut)}
+.arrow{font-size:52px;color:var(--cyan)}
+.tl{position:relative;display:flex;gap:28px}
+.tl .card{flex:1}
+.era{font-size:24px;color:var(--cyan);font-weight:700;letter-spacing:.08em}
+.bars{display:flex;flex-direction:column;gap:11px}
+.br{display:grid;grid-template-columns:330px 1fr 90px;align-items:center;gap:18px;font-size:25px}
+.br .t{height:34px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.br .f{height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#5f8a90,#8fb3b8);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.br.hl .f{background:linear-gradient(90deg,#ff8a1f,var(--amb))}
+.br.hl{color:var(--amb);font-weight:700}
+.br .v{text-align:right;font-variant-numeric:tabular-nums}
+.kpi{flex:1;text-align:center}
+.kpi .big{font-size:110px}
+.arch{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:26px;align-items:stretch}
+.box{border-radius:24px;padding:28px;background:var(--card);border:1px solid var(--line);text-align:center}
+.box h3{margin-bottom:8px} .box small{display:block;font-size:23px;color:var(--mut);line-height:1.35}
+.box.ai{border-color:#ffb92ebb;background:#ffb92e14}
+.lnk{font-size:22px;color:var(--cyan);text-align:center;margin:6px 0}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.mini{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:22px}
+.mini div{background:#ffffff14;border-radius:16px;padding:14px;text-align:center}
+.mini b{font-size:40px;display:block} .mini span{font-size:20px;color:var(--mut)}
+video{width:100%;border-radius:22px;border:1px solid var(--line);box-shadow:0 30px 90px #000a;background:#000}
+.list li{margin-left:34px;margin-bottom:12px}
+.list li::marker{color:var(--cyan)}
+.logo{width:74px;height:74px;border-radius:22px;background:linear-gradient(135deg,var(--cyan),var(--vio));display:grid;place-items:center;font-size:40px;font-weight:800;color:#050816}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:12px}
+
+#timeline{flex:none;background:#041015;border-top:1px solid var(--line);padding:10px 20px 12px;font:600 14px system-ui;color:#b4ccd0;user-select:none}
+#tl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:15px}
+#tl-top b{color:#fff} #pace.ok{color:var(--ok)} #pace.warn{color:var(--amb)} #pace.bad{color:var(--bad)}
+#segs{position:relative;display:flex;gap:3px;height:34px}
+.seg{position:relative;border-radius:7px;background:#ffffff14;overflow:hidden;cursor:pointer;min-width:0;display:flex;align-items:center;padding:0 8px;white-space:nowrap;font-size:13px;color:#b4ccd0;transition:background .3s}
+.seg .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#2fe0cf44;transition:width .5s linear}
+.seg span{position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis}
+.seg.done{background:#6be28f26} .seg.done .fill{display:none}
+.seg.cur{outline:2px solid var(--cyan);color:#fff;background:#2fe0cf2b}
+.seg.over .fill{background:#ff7a9077}
+#head{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:3px;background:var(--amb);box-shadow:0 0 12px var(--amb);z-index:3;transition:left .5s linear;pointer-events:none}
+#barwrap{height:10px;background:#ffffff1c;border-radius:6px;margin-bottom:9px;overflow:hidden}
+#bar{height:100%;width:0;border-radius:6px;transition:width .4s linear,background .4s}
+#notes{flex:none;height:0;overflow:hidden;background:#061a20;border-top:1px solid var(--line);transition:height .35s}
+#notes.on{height:30vh;overflow:auto}
+#notes .in{padding:14px 28px 18px;font:25px/1.55 system-ui;color:#eaf7f5;display:flex;gap:34px}
+#notes .cur{flex:1} #notes .nx div{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#notes .nx{width:22%;color:#b4ccd0;font-size:17px;border-left:1px solid var(--line);padding-left:24px}
+#notes b{color:var(--cyan)} #notes .h{font:700 13px system-ui;letter-spacing:.18em;text-transform:uppercase;color:var(--ind);margin-bottom:6px;display:block}
+.slide.on h2{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.slide.on .kicker{animation:rise .6s both}
+@keyframes rise{from{opacity:0;transform:translateY(30px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.grad{background-size:200% 100%;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.card{transition:transform .35s,border-color .35s}
+.card:hover{transform:translateY(-4px);border-color:#2fe0cf66}
+.step.show.card{animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:translateY(36px) scale(.94)}to{opacity:1;transform:none}}
+.logo{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(4deg)}}
+.arrow{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(10px)}}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.tile{text-align:center;padding:26px 20px}.tile .big{font-size:96px}.tile .lab{font-size:23px}
+.chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px;justify-content:center}.chips .pill{font-size:25px;padding:11px 22px}
+#ctl{display:flex;gap:8px;align-items:center;margin-right:14px}
+#ctl button,#ctl select{font:600 13px system-ui;color:#e0f2f0;background:#ffffff14;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;max-width:190px}
+#ctl button.on{background:#2fe0cf33;border-color:var(--cyan);color:#fff}
+#ctl select{background:#08242c}
+#sub{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;max-width:82%;text-align:center;font:600 30px/1.35 system-ui;color:#fff;background:rgba(2,5,18,.82);border:1px solid var(--line);padding:12px 26px;border-radius:16px;display:none;backdrop-filter:blur(6px);pointer-events:none}
+#sub.on{display:block}
+.aud:not(.ed) #timeline,.aud:not(.ed) #notes{display:none}
+body.pres #pres-hint{display:block}
+#pres-hint{display:none;position:absolute;left:12px;top:10px;z-index:7;font:700 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#041015;background:var(--amb);padding:4px 10px;border-radius:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.neg{position:relative;padding:26px 30px}.neg h3{font-size:32px;margin-bottom:8px}.neg p{font-size:25px;line-height:1.35}
+.neg .x{position:absolute;right:22px;top:16px;font:800 34px system-ui;color:var(--bad);opacity:.85}
+.wbars{display:flex;flex-direction:column;gap:12px}
+.wb{display:grid;grid-template-columns:230px 1fr 70px;gap:16px;align-items:center;font-size:27px}
+.wb .t{height:30px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}
+.wb .f{height:100%;border-radius:8px;background:linear-gradient(90deg,#5f8a90,#8fb3b8)}
+.wb.hi .f{background:linear-gradient(90deg,#ff8a1f,var(--amb))}.wb.hi{color:var(--amb);font-weight:700}
+.wb b{text-align:right;font-variant-numeric:tabular-nums}
+.mt{font-size:.6em;font-weight:500;opacity:.72;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<div id="app"><div id="view"><canvas id="fx"></canvas><div id="pres-hint">Consola del presentador</div><div id="sub"></div>
+<div id="stage">
+
+<!-- 1 PORTADA -->
+<section class="slide">
+  <div class="row" style="align-items:center;gap:26px"><div class="logo">⚕</div><div class="kicker">Trabajo Fin de Grado · Computación · UCLM</div></div>
+  <div class="col grow" style="justify-content:center">
+    <h1>Sistema de <span class="grad">codificación de diagnósticos clínicos</span> con la norma CIE-10</h1>
+    <p style="margin-top:46px;font-size:36px;color:var(--mut)">De un informe en texto libre a una propuesta de códigos, ordenada y revisable.</p>
+  </div>
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div><h3>David Martin Garcia</h3><p class="mut" style="font-size:26px">Tutor: José Antonio Cruz Lemus · Cotutor: Francisco Pascual Romero Chicharro</p></div>
+    <div class="mut" style="font-size:26px;text-align:right">Escuela Superior de Informática<br>Ciudad Real · Diciembre 2026</div>
+  </div>
+</section>
+
+<!-- 2 PROBLEMA -->
+<section class="slide">
+  <div class="kicker">El problema</div>
+  <h2>Codificar a mano <span class="grad">no escala</span></h2>
+  <div class="row grow" style="align-items:center">
+    <div class="card kpi step"><div class="big grad">69.823</div><div class="lab">códigos de diagnóstico<br>en la CIE-10-ES</div></div>
+    <div class="card kpi step"><div class="big grad">14 min</div><div class="lab">de media por alta<br>(10 más que con CIE-9)</div></div>
+    <div class="card kpi step"><div class="big grad">2016</div><div class="lab">referencia obligatoria<br>en España · RD 69/2015</div></div>
+  </div>
+  <p class="step" style="margin-top:30px;text-align:center;font-size:34px">Exige conocimiento especializado → <b class="amb">cuello de botella</b> difícil de escalar sin más personal.</p>
+</section>
+
+<!-- 3 OBJETIVO -->
+<section class="slide">
+  <div class="kicker">Objetivo</div>
+  <h2>Un asistente que <span class="grad">propone</span>; la persona <span class="amb">decide</span></h2>
+  <div class="flow step" style="margin-bottom:44px">
+    <div class="node"><b>📄 Informe</b><span>texto clínico libre en español</span></div><div class="arrow">→</div>
+    <div class="node"><b>🧠 Motor de IA</b><span>códigos ordenados + confianza</span></div><div class="arrow">→</div>
+    <div class="node"><b>🩺 Codificador</b><span>valida o rechaza cada código</span></div><div class="arrow">→</div>
+    <div class="node"><b>🧾 Registro</b><span>auditable, con versión del modelo</span></div>
+  </div>
+  <div class="row grow">
+    <div class="card grow step"><h3 class="ok">Dentro del alcance</h3>
+      <ul class="list" style="margin-top:14px"><li>Clasificador multilabel (BERT)</li><li>API REST de inferencia + backend con trazabilidad</li><li>Resumidor con LLM ligero · interfaz web</li></ul></div>
+    <div class="card grow step"><h3 class="bad">Fuera de alcance</h3>
+      <ul class="list" style="margin-top:14px"><li>Procedimientos (CIE-10-ES-PCS)</li><li>Uso clínico certificado</li><li>Medir el ahorro de tiempo real</li></ul></div>
+  </div>
+</section>
+
+<!-- 4 ESTADO DEL ARTE -->
+<section class="slide">
+  <div class="kicker">Contexto</div>
+  <h2>Del diccionario a los <span class="grad">modelos de lenguaje</span></h2>
+  <div class="tl" style="margin-bottom:36px">
+    <div class="card step"><div class="era">1990–2010</div><h3 style="margin:8px 0">Reglas a mano</h3><p style="font-size:26px">Ontologías (SNOMED-CT), lógica booleana. Rígidas ante la variabilidad del lenguaje.</p></div>
+    <div class="card step"><div class="era">2010–2018</div><h3 style="margin:8px 0">Estadística clásica</h3><p style="font-size:26px">SVM y Random Forest. Bien en CIE-9, flojos ante la granularidad de CIE-10.</p></div>
+    <div class="card step"><div class="era">2018–hoy</div><h3 style="margin:8px 0">Modelos de lenguaje</h3><p style="font-size:26px">Redes que leen el texto entero y entienden el contexto (BERT clínico).</p></div>
+  </div>
+  <div class="card step" style="border-color:#ffb92eaa;background:#ffb92e14">
+    <div class="row" style="align-items:center;gap:40px"><div class="big amb" style="font-size:120px">0,687</div>
+    <div><h3 class="amb">CodiEsp 2020 · equipo IAM: el mejor equilibrio de aciertos <span class="mt">(F1)</span>, con un diccionario</h3><p style="font-size:27px">En el orden de la lista <span class="mt">(MAP, métrica oficial)</span> fue segundo, con 0,521. Un diccionario acierta lo que conoce; el modelo ordena mejor. <b>→ Combinar ambos.</b></p></div></div>
+  </div>
+</section>
+
+<!-- 5 DATOS -->
+<section class="slide">
+  <div class="kicker">Datos</div>
+  <h2>Pocos informes, <span class="grad">muchísimos diagnósticos</span></h2>
+  <div class="row grow">
+    <div class="col" style="width:760px">
+      <div class="card step"><h3>📚 CodiEsp</h3><p style="font-size:27px">Informes clínicos en español anotados con códigos CIE-10-ES · <b>500 documentos</b></p></div>
+      <div class="card step"><h3>🔎 Catálogo oficial (eCIE-maps)</h3><p style="font-size:27px">Sin descarga pública: lo obtuve <b>analizando la interfaz web</b> del portal. <b>101.246</b> entradas de diagnóstico.</p></div>
+      <div class="card step" style="border-color:#ff7a90aa"><div class="row" style="align-items:center"><div class="big bad" style="font-size:96px">38 %</div><p style="font-size:26px">de los códigos distintos del test <b>no aparece</b> en entrenamiento (439 de 1.143)</p></div></div>
+    </div>
+    <div class="card grow step" style="display:flex;align-items:center;padding:22px"><img class="shot" src="/exposicion/assets/tfg_longtail.png" alt="Larga cola"></div>
+  </div>
+</section>
+
+<!-- 6 ARQUITECTURA -->
+<section class="slide">
+  <div class="kicker">Arquitectura</div>
+  <h2>Cuatro piezas, <span class="grad">todo auditable</span></h2>
+  <div class="arch step">
+    <div class="box"><div style="font-size:60px">🖥️</div><h3>Frontend</h3><small>Next.js 16 · React 19<br>TypeScript · Tailwind 4</small></div>
+    <div class="box"><div style="font-size:60px">⚙️</div><h3>Backend</h3><small>Elixir · Phoenix 1.8<br>CQRS + Event Sourcing</small></div>
+    <div class="box ai"><div style="font-size:60px">🧠</div><h3 class="amb">Motor IA</h3><small>FastAPI · RigoBERTa<br>+ diccionario · <b>POST /predict</b></small></div>
+    <div class="box"><div style="font-size:60px">✍️</div><h3>Resumidor</h3><small>LLM ligero GGUF Q4_K_M<br>en CPU · streaming</small></div>
+  </div>
+  <div class="arch step" style="margin-top:18px;margin-bottom:30px">
+    <div class="lnk">REST + WebSocket ⇄</div><div class="lnk">⇄ HTTP</div><div class="lnk">⇄ HTTP</div><div></div>
+  </div>
+  <div class="row step">
+    <div class="card grow center" style="text-align:center"><h3>🗄️ PostgreSQL</h3><p style="font-size:26px">usuarios · conversaciones · <b>event store</b></p></div>
+    <div class="card grow center" style="text-align:center"><h3>⚖️ Trazabilidad</h3><p style="font-size:26px">cada acción = evento inmutable<br>UE 2017/745</p></div>
+    <div class="card grow center" style="text-align:center"><h3>🐳 Despliegue</h3><p style="font-size:26px">Docker Compose · CI con e2e<br>monitorización</p></div>
+  </div>
+</section>
+
+<!-- 7 MODELO -->
+<section class="slide">
+  <div class="kicker">El modelo</div>
+  <h2>Un modelo de lenguaje médico, <span class="grad">entrenado con informes reales</span></h2>
+  <div class="row grow">
+    <div class="col" style="width:780px">
+      <div class="card step"><h3>Entrenamiento</h3>
+        <ul class="list" style="margin-top:12px;font-size:28px"><li>Aprende de informes ya codificados por profesionales</li><li>Más peso a los diagnósticos poco frecuentes</li><li>Aprende a <b>ordenar</b> los códigos, no solo a elegirlos</li><li>Entrenamiento por fases</li><li>Un umbral de confianza calibrado con datos nuevos</li></ul></div>
+      <div class="row step"><span class="pill c">1.767 códigos posibles</span><span class="pill c">varios códigos por informe</span><span class="pill a">5 modelos base comparados</span></div>
+    </div>
+    <div class="card grow step" style="display:flex;align-items:center;padding:22px"><img class="shot" src="/exposicion/assets/tfg_waterfall.png" alt="Contribución de cada técnica"></div>
+  </div>
+</section>
+
+<!-- LO QUE NO FUNCIONÓ -->
+<section class="slide">
+  <div class="kicker">Lo que probé</div>
+  <h2>También cuenta lo que <span class="grad">no funcionó</span></h2>
+  <div class="grid3">
+    <div class="card neg step"><div class="x">✕</div><h3>Datos sintéticos</h3><p>Retraducir los informes (es→en→es). No mejoró: el modelo parece aprender los giros de la retraducción.</p></div>
+    <div class="card neg step"><div class="x">✕</div><h3>Lote más grande</h3><p>Acumular gradiente hasta 64. Con 500 informes, el optimizador apenas recibe señal.</p></div>
+    <div class="card neg step"><div class="x">✕</div><h3>Menos preentrenamiento</h3><p>De 10 a 3 épocas: costó <b>2,5 puntos</b> de F1 con todo lo demás igual.</p></div>
+    <div class="card neg step"><div class="x">✕</div><h3>Umbral por código</h3><p>Probado y descartado: un único umbral global, calibrado con datos nuevos, funciona mejor.</p></div>
+    <div class="card neg step"><div class="x">✕</div><h3>Clasificador en cascada</h3><p>Por capítulos y luego por código. Con tan pocos datos, el plano fue más fiable.</p></div>
+    <div class="card neg step"><div class="x">✕</div><h3>Destilación</h3><p>Con 500 informes el modelo grande memoriza el corpus y el pequeño no hereda nada.</p></div>
+  </div>
+  <p class="step mut" style="margin-top:26px;text-align:center;font-size:28px">Cada descarte está medido y documentado en los anexos. Enseñó de qué depende realmente el resultado.</p>
+</section>
+
+<!-- 8 DOS MOTORES -->
+<section class="slide">
+  <div class="kicker">Idea central</div>
+  <h2>Dos motores que <span class="grad">se complementan</span></h2>
+  <div class="compare">
+    <div class="card step"><h3>📖 Diccionario</h3><p class="mut" style="font-size:25px">determinista, patrones clínicos</p>
+      <div class="mini"><div><b class="ok">0,672</b><span>aciertos <span class="mt">F1</span></span></div><div><b>0,709</b><span>cobertura</span></div><div><b class="bad">0,461</b><span>orden <span class="mt">MAP</span></span></div></div>
+      <p style="font-size:26px;margin-top:22px">Acierta el <b>bloque</b>, no sabe <b>ordenar</b> dentro de él.</p></div>
+    <div class="card step"><h3>🧠 Modelo de lenguaje</h3><p class="mut" style="font-size:25px">aprende de los informes</p>
+      <div class="mini"><div><b class="bad">0,526</b><span>aciertos <span class="mt">F1</span></span></div><div><b>0,462</b><span>cobertura</span></div><div><b class="ok">0,567</b><span>orden <span class="mt">MAP</span></span></div></div>
+      <p style="font-size:26px;margin-top:22px">Ordena mejor, pero elige peor el <b>bloque</b>.</p></div>
+  </div>
+  <div class="card step" style="margin-top:34px;text-align:center;border-color:#ffb92eaa;background:#ffb92e14">
+    <h3 class="amb" style="font-size:40px">⚡ Una sola lista combinada = lo que usa el sistema</h3>
+    <p style="font-size:30px;margin-top:8px">MAP 0,454 → <b class="amb">0,554</b> · <b>+10 puntos</b></p></div>
+  <p class="mut" style="font-size:22px;margin-top:14px;text-align:center">Nivel de bloque (3 caracteres), mismo test y mismas métricas.</p>
+</section>
+
+<!-- EXPLICABILIDAD -->
+<section class="slide">
+  <div class="kicker">Explicabilidad</div>
+  <h2>No una caja negra: <span class="grad">¿por qué ese código?</span></h2>
+  <div class="row grow">
+    <div class="card step" style="width:880px">
+      <h3>Código de dependencia del tabaco · palabras que más pesan</h3>
+      <p class="mut" style="font-size:24px;margin-bottom:14px">Caída de la confianza al tapar cada palabra (ejemplo real del conjunto de prueba)</p>
+      <div class="wbars">
+        <div class="wb hi"><span>cigarrillos</span><div class="t"><div class="f" style="width:100%"></div></div><b>0,41</b></div>
+        <div class="wb"><span>posteriormente</span><div class="t"><div class="f" style="width:39%"></div></div><b>0,16</b></div>
+        <div class="wb"><span>micciones</span><div class="t"><div class="f" style="width:34%"></div></div><b>0,14</b></div>
+        <div class="wb"><span>persistente</span><div class="t"><div class="f" style="width:29%"></div></div><b>0,12</b></div>
+        <div class="wb"><span>normales</span><div class="t"><div class="f" style="width:27%"></div></div><b>0,11</b></div>
+      </div>
+      <p style="font-size:25px;margin-top:16px">Acierta con la evidencia que buscaría un codificador, pero también señala palabras sin relación. Por eso se muestran como <b class="amb">pistas</b>, no como argumentos.</p>
+    </div>
+    <div class="col grow" style="justify-content:center">
+      <div class="card step"><h3>Cómo se calcula</h3><p style="font-size:26px">Se tapa cada palabra y se mide cuánto baja la confianza en el código. Los gradientes y la atención se probaron y se descartaron.</p></div>
+      <div class="card step"><h3>El coste, medido</h3><p style="font-size:26px">Justificar: <b class="bad">55 s</b> en CPU. Proponer: 0,3 s. Se separaron: los códigos salen al instante y las pistas, después (<b class="ok">16 s</b> CPU · <b class="ok">0,5 s</b> GPU).</p></div>
+      <div class="card step"><h3>Confianza relativa</h3><p style="font-size:26px">Las barras comparan los códigos de una misma consulta. No son probabilidades calibradas, y así se indica.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 RESULTADOS -->
+<section class="slide">
+  <div class="kicker">Resultados</div>
+  <h2>Segundo en <span class="grad">CodiEsp 2020</span> <span class="mt">· MAP</span></h2>
+  <div class="row grow">
+    <div class="bars grow" id="bars" style="justify-content:center">
+      <div class="br" data-v=".593"><span>IXA-AAA</span><div class="t"><div class="f"></div></div><span class="v">0,593</span></div>
+      <div class="br hl" data-v=".554"><span>Este trabajo · combinado</span><div class="t"><div class="f"></div></div><span class="v">0,554</span></div>
+      <div class="br" data-v=".521"><span>IAM</span><div class="t"><div class="f"></div></div><span class="v">0,521</span></div>
+      <div class="br" data-v=".519"><span>FLE</span><div class="t"><div class="f"></div></div><span class="v">0,519</span></div>
+      <div class="br" data-v=".517"><span>The Mental Strokers</span><div class="t"><div class="f"></div></div><span class="v">0,517</span></div>
+      <div class="br" data-v=".517"><span>LSI-UNED</span><div class="t"><div class="f"></div></div><span class="v">0,517</span></div>
+      <div class="br" data-v=".505"><span>Anuj</span><div class="t"><div class="f"></div></div><span class="v">0,505</span></div>
+      <div class="br" data-v=".488"><span>MEDIA</span><div class="t"><div class="f"></div></div><span class="v">0,488</span></div>
+      <div class="br" data-v=".482"><span>ICB-UMA</span><div class="t"><div class="f"></div></div><span class="v">0,482</span></div>
+      <div class="br hl" data-v=".454"><span>Este trabajo · solo el modelo</span><div class="t"><div class="f"></div></div><span class="v">0,454</span></div>
+      <div class="br" data-v=".449"><span>IMS</span><div class="t"><div class="f"></div></div><span class="v">0,449</span></div>
+    </div>
+    <div class="col" style="width:420px;justify-content:center">
+      <div class="card kpi step"><div class="big amb" style="font-size:96px">0,554</div><div class="lab">calidad de la lista <span class="mt">(MAP)</span><br><b>2.º posición</b> de 10</div></div>
+      <div class="card kpi step"><div class="big" style="font-size:96px">0,610</div><div class="lab">equilibrio aciertos/errores <span class="mt">(F1)</span><br>solo el modelo: 0,495 · IAM, el mejor: 0,687</div></div>
+    </div>
+  </div>
+  <p class="mut" style="font-size:22px;margin-top:10px">Calidad de la lista <span class="mt">(MAP)</span>: ¿aparece el código correcto arriba? 1 = siempre; es la métrica oficial. Aciertos y errores <span class="mt">(F1)</span>: con umbral fijo; los demás equipos entregan listas sin umbral, y su F1 no es comparable.</p>
+</section>
+
+<!-- 10 LIMITES -->
+<section class="slide">
+  <div class="kicker">Límites, sin maquillaje</div>
+  <h2>Lo que <span class="amb">no</span> hace todavía</h2>
+  <div class="row grow">
+    <div class="card grow step"><div class="big bad" style="font-size:110px">0,108</div><h3 style="margin:8px 0">enfermedades poco frecuentes</h3><p style="font-size:26px">Cobertura baja <span class="mt">(F1-macro)</span>: faltan datos, solo hay 500 informes.</p></div>
+    <div class="card grow step"><div class="big ok" style="font-size:110px">85,2 %</div><h3 style="margin:8px 0">falsos positivos útiles</h3><p style="font-size:26px">Aciertan al menos el <b>capítulo</b>: el revisor descarta el código pero conserva la pista.</p></div>
+    <div class="card grow step"><div class="big bad" style="font-size:110px">39 %</div><h3 style="margin:8px 0">omisiones sin señal</h3><p style="font-size:26px">Capítulos que el modelo ni toca. Bajar el umbral no lo arregla.</p></div>
+  </div>
+  <div class="row step" style="margin-top:28px"><span class="pill">Sin evaluación con usuarios</span><span class="pill">Ahorro de tiempo no medido</span><span class="pill">Solo validado sobre CodiEsp</span><span class="pill">Inferencia por lotes pendiente (RF4)</span></div>
+</section>
+
+<!-- 11 LO CONSTRUIDO -->
+<section class="slide">
+  <div class="kicker">Lo construido</div>
+  <h2>Lo que hay <span class="grad">detrás de clicoder.app</span></h2>
+  <div class="grid4">
+    <div class="card tile step"><div class="big grad">393</div><div class="lab">commits</div></div>
+    <div class="card tile step"><div class="big grad">900+</div><div class="lab">tests automáticos<br>Python · Elixir · React</div></div>
+    <div class="card tile step"><div class="big grad">78</div><div class="lab">ejecuciones de<br>entrenamiento comparadas</div></div>
+    <div class="card tile step"><div class="big grad">5</div><div class="lab">idiomas de interfaz<br>es · en · fr · it · de</div></div>
+    <div class="card tile step"><div class="big grad">16</div><div class="lab">anexos técnicos<br>y 7 decisiones (ADR)</div></div>
+    <div class="card tile step"><div class="big grad">11</div><div class="lab">tests e2e con captura<br>de cada paso, en CI</div></div>
+    <div class="card tile step"><div class="big grad">4</div><div class="lab">vídeos de demo<br>generados por guion</div></div>
+    <div class="card tile step"><div class="big grad">101.246</div><div class="lab">códigos del catálogo oficial,<br>para alimentar al diccionario</div></div>
+  </div>
+  <div class="chips step"><span class="pill c">🔍 Explicabilidad por términos</span><span class="pill c">✍️ Resumidor en CPU</span><span class="pill o">🛡️ RGPD: exportar y eliminar cuenta</span><span class="pill o">🗑️ Papelera e historial</span><span class="pill a">🎛️ Backoffice de motor y modelo</span><span class="pill a">📈 Grafana · Loki · Prometheus</span><span class="pill c">⚖️ Auditoría con Event Sourcing</span><span class="pill o">🔒 Límite de peticiones y cabeceras de seguridad</span><span class="pill a">🌐 Desplegado en clicoder.app (Cloudflare + Traefik)</span><span class="pill c">🔁 Guarda validaciones y rechazos para aprender de ellos</span></div>
+</section>
+
+<!-- 12 DEMO -->
+<section class="slide" style="padding-top:70px">
+  <div class="kicker">Demo</div>
+  <h2 style="font-size:54px;margin:8px 0 18px">Del informe a los códigos, <span class="grad">en la app</span></h2>
+  <div style="flex:1;display:flex;justify-content:center;align-items:flex-start"><video id="demo" muted src="/exposicion/demo.mp4" poster="/exposicion/assets/04-codigos-propuestos.png" controls preload="metadata" style="height:690px;width:auto;max-width:100%"></video></div>
+  <div class="chips step" style="margin-top:14px"><span class="pill c">1 · Pegar el informe</span><span class="pill c">2 · Códigos con confianza</span><span class="pill c">3 · Términos que lo justifican</span><span class="pill o">4 · Validar o rechazar · resumen</span></div>
+</section>
+
+<!-- 13 CIERRE -->
+<section class="slide">
+  <div class="kicker">Conclusiones</div>
+  <h2>Prototipo funcional, <span class="grad">viabilidad técnica probada</span></h2>
+  <div class="row grow">
+    <div class="card grow step"><h3 class="ok">✔ Conseguido</h3><ul class="list" style="margin-top:12px;font-size:28px"><li>Producto completo: 4 servicios, 5 idiomas, 900+ tests</li><li>MAP <b>0,554</b> · 2.º de CodiEsp-D 2020</li><li>Trazabilidad con Event Sourcing</li><li>Explicabilidad y resumidor en CPU</li></ul></div>
+    <div class="card grow step"><h3 class="cy" style="color:var(--cyan)">➜ Trabajo futuro</h3><ul class="list" style="margin-top:12px;font-size:28px"><li>Destilación con corpus no etiquetado</li><li>Ensamble de ejecuciones</li><li>Procedimientos (PCS)</li><li>Evaluación con codificadores reales</li></ul></div>
+    <div class="card step" style="width:430px;text-align:center"><div class="big grad" style="font-size:84px">≈ 12.500 €</div><p class="lab">coste estimado<br>(11.100–13.900 €)<br>376 h · 94 puntos de historia</p></div>
+  </div>
+  <div class="center col step" style="margin-top:34px;text-align:center"><h1 class="grad" style="font-size:84px">Gracias</h1><p class="mut" style="font-size:30px">¿Preguntas? · clicoder.app</p></div>
+</section>
+
+<div class="foot"><span>TFG · Codificación de diagnósticos CIE-10</span><span id="num"></span></div>
+</div>
+</div>
+<div id="timeline">
+  <div id="barwrap"><div id="bar"></div></div>
+  <div id="tl-top"><span id="tl-info"></span><span style="display:flex;align-items:center"><span id="ctl"><select id="vsel" title="Voz"></select><button id="bpub" title="Abrir la vista del público">📺 Público</button><button id="bvoz" title="V">🔊 Voz</button><button id="bsub" class="on" title="C">CC</button></span><span><b id="clock">00:00</b> / <span id="total">15:00</span> · <span id="pace"></span></span></span></div>
+  <div id="segs"><div id="head"></div></div>
+</div>
+<div id="notes"><div class="in"><div class="cur"><span class="h">Notas · diapositiva <span id="nn"></span></span><div id="ntxt"></div></div><div class="nx"><span class="h">Siguiente</span><div id="nnext"></div></div></div></div>
+</div>
+<div id="help"><div>
+<kbd>E</kbd>modo editor (en la vista del público: muestra reloj, notas y voz)<br><kbd>→ / Espacio</kbd>siguiente (revela pasos)<br><kbd>←</kbd>anterior<br><kbd>N</kbd>notas del orador<br><kbd>T</kbd>mostrar/ocultar línea de tiempo<br><kbd>S</kbd>pausar/reanudar reloj<br><kbd>R</kbd>reiniciar reloj<br><kbd>V</kbd>voz en off (lee el guion al ritmo del tiempo de la diapositiva; tú das siempre la salida)<br><kbd>C</kbd>subtítulos<br><kbd>P</kbd>play/pausa vídeo<br><kbd>F</kbd>pantalla completa<br><kbd>1-9, Inicio, Fin</kbd>saltar<br>Consola del presentador: <b>/exposicion?presentador</b> (misma pestaña del navegador, otra ventana; se sincronizan solas)<br><kbd>?</kbd>cerrar esta ayuda</div></div>
+
+<script>
+const PLAN=[[1.5,'Portada'],[0.75,'Problema'],[1,'Objetivo'],[0.75,'Contexto'],[1.25,'Datos'],[1,'Arquitectura'],[1,'Modelo'],[1,'Descartes'],[0.75,'Dos motores'],[1,'Explicabilidad'],[1,'Resultados'],[0.75,'Límites'],[1,'Construido'],[1.25,'Demo'],[1,'Cierre']];
+const $=id=>document.getElementById(id);
+const stage=$('stage'),view=$('view'),slides=[...document.querySelectorAll('.slide')],notes=$('notes');
+const TOTAL=PLAN.reduce((a,x)=>a+x[0],0)*60, CUM=[];PLAN.reduce((a,x)=>(CUM.push(a),a+x[0]*60),0);
+let i=0,elapsed=0,running=false,last=0,GUION=[],voiceOn=false,subOn=true,slideE0=0,timers=[],narrId=0;
+fetch('/exposicion/guion.json').then(r=>r.json()).then(j=>{GUION=j.diapositivas;updNotes()}).catch(()=>{});
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+$('total').textContent=fmt(TOTAL);
+
+/* escala */
+function fit(){const w=view.clientWidth,h=view.clientHeight,s=Math.min(w/1920,h/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);
+
+/* línea de tiempo */
+const segs=$('segs');
+PLAN.forEach((p,k)=>{const d=document.createElement('div');d.className='seg';d.style.flex=p[0]+' 1 0';d.innerHTML=`<div class="fill"></div><span>${k+1} · ${p[1]}</span>`;d.title=`${p[1]} · plan ${fmt(p[0]*60)}`;d.onclick=e=>{e.stopPropagation();go(k)};segs.appendChild(d)});
+const segEls=[...segs.querySelectorAll('.seg')];
+function tick(){
+  const now=performance.now();if(running){elapsed+=(now-last)/1000}last=now;
+  $('clock').textContent=fmt(elapsed);
+  const {B,before}=budgets(),here=spent[i]+Math.max(0,elapsed-slideE0),target=B[i],left=target-here,frac=Math.min(1,here/target);
+  const col=here>target?'#ff7a90':here>target*.85?'#ffb92e':'#6be28f';
+  segEls.forEach((el,k)=>{el.style.flex=B[k]+' 1 0';
+    el.querySelector('.fill').style.width=(k===i?frac*100:0)+'%';
+    el.classList.toggle('done',k<i);el.classList.toggle('cur',k===i);el.classList.toggle('over',k===i&&here>target)});
+  const c=segEls[i];$('head').style.left=(c.offsetLeft+frac*c.offsetWidth)+'px';
+  const bar=$('bar');bar.style.width=(frac*100)+'%';bar.style.background=col;
+  const base=PLAN[i][0]*60;
+  $('tl-info').innerHTML=`<b>${i+1}/${slides.length} · ${PLAN[i][1]}</b> · ⏱ a batir <b>${fmt(target)}</b>`+(Math.abs(target-base)>3?` <span style="opacity:.7">(guion ${fmt(base)})</span>`:'')+` · llevas <b style="color:${col}">${fmt(here)}</b> · `+(left>=0?`quedan <b style="color:${col}">${fmt(left)}</b>`:`<b style="color:#ff7a90">te pasas ${fmt(-left)}</b>`);
+  const pace=$('pace'),dev=before-CUM[i];
+  if(!running&&elapsed===0){pace.textContent='reloj parado · pulsa → para empezar';pace.className=''}
+  else if(elapsed>TOTAL){pace.textContent='⏱ fuera de tiempo +'+fmt(elapsed-TOTAL);pace.className='bad'}
+  else if(dev>5){pace.textContent='vas '+fmt(dev)+' por detrás: las siguientes se acortan';pace.className=dev>30?'bad':'warn'}
+  else if(dev<-5){pace.textContent='vas '+fmt(-dev)+' por delante: las siguientes se alargan';pace.className='ok'}
+  else{pace.textContent='a ritmo';pace.className='ok'}
+  requestAnimationFrame(tick)}
+const spent=PLAN.map(()=>0),visited=PLAN.map(()=>false);
+const eff=k=>visited[k]?spent[k]:PLAN[k][0]*60;
+function budgets(){let before=0,rest=0;for(let k=0;k<i;k++)before+=eff(k);for(let k=i;k<PLAN.length;k++)rest+=PLAN[k][0]*60;
+  const scale=Math.min(1.6,Math.max(.25,(TOTAL-before)/rest));
+  return{B:PLAN.map((p,k)=>k<i?Math.max(1,eff(k)):p[0]*60*scale),before,scale}}
+
+/* contadores */
+function parseEs(t){const m=t.trim().match(/^(≈ ?)?([\d.,]+)(.*)$/);if(!m)return null;let n=m[2],dec=0;
+  if(n.includes(',')){dec=n.split(',')[1].length;n=n.replace(/\./g,'').replace(',','.')}else if(/^\d{1,3}(\.\d{3})+$/.test(n)){n=n.replace(/\./g,'')}
+  const v=parseFloat(n);if(isNaN(v)||(!dec&&v>=1900&&v<=2100))return null;return{pre:m[1]||'',v,dec,suf:m[3]}}
+function counter(el){if(el._c===undefined)el._c=parseEs(el.textContent);const c=el._c;if(!c||el.dataset.final===undefined&&(el.dataset.final=el.textContent));
+  if(!c)return;const t0=performance.now(),D=1400;
+  (function f(now){const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3),v=c.v*e;
+    el.textContent=c.pre+v.toLocaleString('es-ES',{minimumFractionDigits:c.dec,maximumFractionDigits:c.dec})+c.suf;
+    if(k<1)requestAnimationFrame(f);else el.textContent=el.dataset.final})(t0)}
+
+const steps=s=>[...s.querySelectorAll('.step')];
+function animBars(s){s.querySelectorAll('.br').forEach((b,k)=>setTimeout(()=>b.querySelector('.f').style.width=(parseFloat(b.dataset.v)/0.6*100)+'%',250+k*90))}
+function resetBars(s){s.querySelectorAll('.br .f').forEach(f=>f.style.width='0')}
+const gt=k=>(GUION[k]&&GUION[k].texto)||'';
+function updNotes(){$('nn').textContent=(i+1)+' / '+slides.length+' · '+PLAN[i][1];$('ntxt').innerHTML='<b>'+fmt(PLAN[i][0]*60).slice(1)+'</b> '+gt(i);
+  $('nnext').innerHTML=i<slides.length-1?`<b>${i+2} · ${PLAN[i+1][1]}</b><br>${gt(i+1)}`:'— fin —'}
+function go(n,keep){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>{s.classList.toggle('on',k===n);s.classList.toggle('past',k<n)});
+  const s=slides[n];
+  if(i!==n){resetBars(slides[i]);const v=slides[i].querySelector('video');if(v)v.pause()}
+  if(i!==n){spent[i]+=Math.max(0,elapsed-slideE0);visited[i]=true}
+  i=n;
+  steps(s).forEach(e=>e.classList.toggle('show',!!keep));
+  if(s.querySelector('.br')){resetBars(s);animBars(s)}
+  if(!keep)s.querySelectorAll('.big').forEach(el=>{if(!steps(s).includes(el.closest('.step')))counter(el)});
+  updNotes();
+  slideE0=elapsed;sceneNow=SCENES[n]||[];if(voiceOn)narrate();else stopNarr()
+  $('num').textContent=(n+1)+' / '+slides.length;
+  
+  if(location.hash!=='#'+(n+1))history.replaceState(null,'','#'+(n+1));
+  sync();
+}
+function reveal(e){e.classList.add('show');e.querySelectorAll('.big').forEach(counter);if(e.classList.contains('big'))counter(e)}
+function start(){if(!running){running=true;last=performance.now()}}
+function next(){const s=slides[i],hidden=steps(s).filter(e=>!e.classList.contains('show'));
+  if(!running&&elapsed===0)start();
+  if(hidden.length){reveal(hidden[0]);sync();return}
+  go(i+1)}
+function prev(){const s=slides[i],shown=steps(s).filter(e=>e.classList.contains('show'));
+  if(shown.length){shown[shown.length-1].classList.remove('show');sync();return}
+  if(i>0)go(i-1,true)}
+
+/* ---------- voz en off + subtítulos + modo automático ---------- */
+const synth=window.speechSynthesis,vsel=$('vsel'),sub=$('sub');
+let voices=[];
+function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>/^es/i.test(v.lang));
+  const q=v=>(/natural|online|premium|enhanced|neural|google/i.test(v.name)?4:0)+(/^es[-_]ES/i.test(v.lang)?2:0)+(/m[oó]nica|paulina|jorge|diego|elvira|alvaro|álvaro|helena|laura/i.test(v.name)?1:0);
+  voices.sort((a,b)=>q(b)-q(a));
+  const saved=(()=>{try{return localStorage.getItem('expo_voz')}catch(e){return null}})();
+  vsel.innerHTML=voices.length?voices.map(v=>`<option value="${v.name}">${v.name} (${v.lang})</option>`).join(''):'<option>sin voces es</option>';
+  if(saved&&voices.some(v=>v.name===saved))vsel.value=saved}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}else{$('bvoz').disabled=true}
+vsel.onchange=()=>{try{localStorage.setItem('expo_voz',vsel.value)}catch(e){};if(voiceOn)narrate()};
+vsel.onclick=e=>e.stopPropagation();
+const sentences=t=>(t.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[t]).map(x=>x.trim()).filter(Boolean);
+function stopNarr(){narrId++;timers.forEach(clearTimeout);timers=[];if(synth)synth.cancel();sub.classList.remove('on')}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+function showSub(t){sub.textContent=t;sub.classList.toggle('on',subOn&&!!t);post({t:'sub',text:t,on:subOn})}
+function narrate(){
+  stopNarr();
+  const my=narrId,text=gt(i);
+  const plan=PLAN[i][0]*60000,s=slides[i],st=steps(s);
+  if(!voiceOn||!text)return;
+  const ss=sentences(text),words=text.split(/\s+/).length;
+  const natural=words/2.55;                         /* s a velocidad 1 (~150 palabras/min) */
+  const rate=Math.min(1.3,Math.max(.8,natural/(plan/1000*.9)));
+  const est=natural/rate,gap=Math.min(2.2,Math.max(.15,(plan/1000*.93-est)/ss.length));
+  const voice=voices.find(v=>v.name===vsel.value)||voices[0];
+  let k=0;
+  (function say(){
+    if(my!==narrId)return;
+    if(k>=ss.length){showSub('');return}
+    const u=new SpeechSynthesisUtterance(ss[k]);u.lang=(voice&&voice.lang)||'es-ES';if(voice)u.voice=voice;u.rate=rate;u.pitch=1;
+    u.onstart=()=>{if(my===narrId)showSub(ss[k])};
+    u.onend=()=>{if(my!==narrId)return;k++;later(say,gap*1000)};
+    u.onerror=()=>{if(my!==narrId)return;k++;later(say,gap*1000)};
+    synth.speak(u)})()}
+function setCtl(){$('bvoz').classList.toggle('on',voiceOn);$('bsub').classList.toggle('on',subOn)}
+function toggleVoz(){voiceOn=!voiceOn;if(voiceOn)start();setCtl();narrate()}
+function toggleSub(){subOn=!subOn;setCtl();sub.classList.toggle('on',subOn&&!!sub.textContent);post({t:'sub',text:sub.textContent,on:subOn})}
+$('bvoz').onclick=e=>{e.stopPropagation();toggleVoz()};$('bsub').onclick=e=>{e.stopPropagation();toggleSub()};
+function setNotes(on){notes.classList.toggle('on',on);setTimeout(fit,380);fit()}
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(['ArrowRight',' ','PageDown','Enter'].includes(k)&&e.target.tagName!=='VIDEO'){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+  else if(k==='Home')go(0);else if(k==='End')go(slides.length-1,true);
+  else if(/^[1-9]$/.test(k))go(+k-1);
+  else if(!PRES&&!document.body.classList.contains('ed')&&'ntsrvc'.includes(k.toLowerCase())&&k.length===1){}
+  else if(k==='n'||k==='N')setNotes(!notes.classList.contains('on'));
+  else if(k==='t'||k==='T'){const t=$('timeline');t.style.display=t.style.display==='none'?'':'none';fit()}
+  else if(k==='s'||k==='S'){running=!running;last=performance.now()}
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(k==='r'||k==='R'){elapsed=0;running=false}
+  else if(k==='p'||k==='P'){const v=slides[i].querySelector('video');if(v){if(v.paused){v.play().catch(()=>{});post({t:'vid',p:1})}else{v.pause();post({t:'vid',p:0})}}}
+  else if(k==='v'||k==='V')toggleVoz();
+  else if(k==='c'||k==='C')toggleSub();
+  else if(k==='?'){$('help').classList.toggle('on')}
+});
+addEventListener('click',e=>{if(e.target.closest('video,#help,#timeline,#notes'))return;if(e.clientX<innerWidth*.22)prev();else next()});
+new ResizeObserver(fit).observe(view);
+
+/* ---------- vista del público / consola del presentador, sincronizadas ---------- */
+const PRES=location.search.includes('presentador');
+document.body.classList.add(PRES?'pres':'aud');if(PRES)document.title='Presentador · '+document.title;
+const bc=('BroadcastChannel' in window)?new BroadcastChannel('exposicion-tfg'):null;let applying=false;
+const post=m=>{if(bc&&!applying)bc.postMessage(m)};
+const shownCount=()=>steps(slides[i]).filter(e=>e.classList.contains('show')).length;
+const sync=()=>post({t:'st',i,shown:shownCount()});
+function applyState(n,shown){applying=true;try{if(n!==i)go(n);
+  steps(slides[i]).forEach((e,k)=>{if(k<shown){if(!e.classList.contains('show'))reveal(e)}else e.classList.remove('show')})}finally{applying=false}}
+if(bc)bc.onmessage=ev=>{const m=ev.data||{};
+  if(m.t==='st')applyState(m.i,m.shown);
+  else if(m.t==='sub'){sub.textContent=m.text||'';sub.classList.toggle('on',!!m.on&&!!m.text)}
+  else if(m.t==='vid'){const v=slides[i].querySelector('video');if(v){if(m.p)v.play().catch(()=>{});else v.pause()}}
+  else if(m.t==='hello')sync()};
+$('bpub').onclick=e=>{e.stopPropagation();window.open(location.pathname+'#'+(i+1),'expo_publico','popup,width=1280,height=720')};
+document.addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E'){document.body.classList.toggle('ed');setTimeout(fit,50)}});
+
+/* fondo vivo: escenas médicas, difuminadas y por detrás del contenido */
+const SCENES=[['ecg','docs'],['docs','codes'],['docs','cross'],['molecules'],['docs','cells'],['net'],['net','cross'],['molecules','pills'],['codes','docs'],['docs','codes'],['ecg','cells'],['cells','pills'],['codes','cross'],['ecg','docs'],['ecg','cross','codes']];
+const CODES=['I10','E11.9','J45.9','J44.1','N18.3','I50.9','K21.9','E78.5','G47.33','F32.9','M54.5','C34.90','I25.10','R06.00','Z87.891','E66.9'];
+let sceneNow=[];const sa={ecg:0,cross:0,codes:0,molecules:0,docs:0,pills:0,cells:0,net:0};
+(function(){const c=$('fx'),x=c.getContext('2d');let W,H,off=0,t=0,cross=[],cod=[],cel=[],net=[],mol=[],dc=[],pl=[];
+  const R=(a,b)=>a+Math.random()*(b-a);
+  function rs(){W=c.width=view.clientWidth+40;H=c.height=view.clientHeight+40;
+    cross=Array.from({length:12},()=>({x:R(0,W),y:R(0,H),s:R(10,26),v:R(.15,.4)}));
+    cod=Array.from({length:22},()=>({x:R(0,W),y:R(0,H),v:R(.2,.6),t:CODES[Math.floor(Math.random()*CODES.length)],f:R(22,46)}));
+    cel=Array.from({length:16},()=>({x:R(0,W),y:R(0,H),r:R(18,60),vx:R(-.25,.25),vy:R(-.2,.2),k:Math.random()}));
+    mol=Array.from({length:7},()=>({x:R(0,W),y:R(0,H),r:R(26,48),a:R(0,6),w:R(-.003,.003),vx:R(-.25,.25),vy:R(-.2,.2)}));
+    dc=Array.from({length:8},()=>({x:R(0,W),y:R(0,H),w2:R(84,130),a:R(-.25,.25),w:R(-.0008,.0008),v:R(.15,.4)}));
+    pl=Array.from({length:11},()=>({x:R(0,W),y:R(0,H),l:R(28,50),a:R(0,6),w:R(-.006,.006),vx:R(-.3,.3),vy:R(-.25,.25)}));
+    net=Array.from({length:34},()=>({x:R(0,W),y:R(0,H),vx:R(-.3,.3),vy:R(-.3,.3)}))}
+  rs();new ResizeObserver(rs).observe(view);
+  function beat(u){const g=(c,w,a)=>a*Math.exp(-Math.pow((u-c)/w,2));return g(.18,.035,.12)-g(.37,.012,.16)+g(.40,.011,1)-g(.43,.013,.28)+g(.68,.06,.22)}
+  function ecg(y,amp,sp,per,al){x.beginPath();for(let px=0;px<=W;px+=3){const u=(((px+off*sp)%per)+per)%per/per,yy=y-beat(u)*amp;px?x.lineTo(px,yy):x.moveTo(px,yy)}
+    x.lineWidth=4;x.lineJoin='round';x.strokeStyle=`rgba(47,224,207,${al})`;x.stroke()}
+  (function f(){x.clearRect(0,0,W,H);off+=1.4;t+=.012;
+    for(const k in sa){sa[k]+=((sceneNow.includes(k)?1:0)-sa[k])*.04}
+    /* cruces suaves, siempre */
+    for(const q of cross){q.y-=q.v;if(q.y<-30){q.y=H+30;q.x=R(0,W)}const a=.10+.14*sa.cross;x.fillStyle=`rgba(47,224,207,${a})`;x.fillRect(q.x-q.s/6,q.y-q.s/2,q.s/3,q.s);x.fillRect(q.x-q.s/2,q.y-q.s/6,q.s,q.s/3)}
+    if(sa.ecg>.02){ecg(H*.9,H*.12,1,Math.max(520,W*.42),.5*sa.ecg);ecg(H*.1,H*.06,.6,Math.max(700,W*.55),.25*sa.ecg)}
+    if(sa.codes>.02){x.textAlign='left';for(const q of cod){q.y+=q.v;if(q.y>H+40){q.y=-40;q.x=R(0,W)}x.font=`600 ${q.f}px ui-monospace,Menlo,monospace`;x.fillStyle=`rgba(127,240,196,${.5*sa.codes})`;x.fillText(q.t,q.x,q.y)}}
+    if(sa.cells>.02){for(const q of cel){q.x+=q.vx;q.y+=q.vy;if(q.x<-80)q.x=W+80;if(q.x>W+80)q.x=-80;if(q.y<-80)q.y=H+80;if(q.y>H+80)q.y=-80;
+      x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fillStyle=`rgba(255,122,144,${.20*sa.cells})`;x.fill();x.lineWidth=3;x.strokeStyle=`rgba(255,122,144,${.45*sa.cells})`;x.stroke();
+      x.beginPath();x.arc(q.x+q.r*.2,q.y-q.r*.1,q.r*.34,0,7);x.fillStyle=`rgba(255,184,46,${.3*sa.cells})`;x.fill()}}
+    if(sa.molecules>.02){for(const m of mol){m.x+=m.vx;m.y+=m.vy;m.a+=m.w;if(m.x<-150)m.x=W+150;if(m.x>W+150)m.x=-150;if(m.y<-150)m.y=H+150;if(m.y>H+150)m.y=-150;
+      x.save();x.translate(m.x,m.y);x.rotate(m.a);const r=m.r;x.lineWidth=3;x.strokeStyle=`rgba(47,224,207,${.5*sa.molecules})`;
+      x.beginPath();for(let k=0;k<6;k++){const an=k*Math.PI/3,px=Math.cos(an)*r,py=Math.sin(an)*r;k?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.stroke();
+      x.beginPath();for(const k of [0,2,4]){const a1=k*Math.PI/3,a2=(k+1)*Math.PI/3,i=r*.78;x.moveTo(Math.cos(a1)*i+0,Math.sin(a1)*i);x.lineTo(Math.cos(a2)*i,Math.sin(a2)*i)}x.stroke();
+      x.beginPath();x.moveTo(r,0);x.lineTo(r*1.9,-r*.4);x.lineTo(r*2.6,r*.2);x.moveTo(-r,0);x.lineTo(-r*1.8,r*.5);x.stroke();
+      x.fillStyle=`rgba(255,122,144,${.7*sa.molecules})`;x.beginPath();x.arc(r*2.6,r*.2,r*.17,0,7);x.fill();x.fillStyle=`rgba(127,240,196,${.7*sa.molecules})`;x.beginPath();x.arc(-r*1.8,r*.5,r*.17,0,7);x.fill();x.restore()}}
+    if(sa.docs>.02){for(const q of dc){q.y-=q.v;q.a+=q.w;if(q.y<-120)q.y=H+120;
+      x.save();x.translate(q.x,q.y);x.rotate(q.a+Math.sin(t+q.x)*.04);const w=q.w2,h=q.w2*1.32;
+      x.fillStyle=`rgba(255,255,255,${.07*sa.docs})`;x.strokeStyle=`rgba(127,240,196,${.5*sa.docs})`;x.lineWidth=2.5;x.beginPath();x.roundRect(-w/2,-h/2,w,h,8);x.fill();x.stroke();
+      x.fillStyle=`rgba(47,224,207,${.5*sa.docs})`;x.fillRect(-w/2+10,-h/2+12,w*.45,6);
+      for(let l=0;l<6;l++){x.fillStyle=`rgba(200,210,255,${.28*sa.docs})`;x.fillRect(-w/2+10,-h/2+30+l*13,(l===3?w*.5:w*.78)-(l%3)*8,5)}
+      x.fillStyle=`rgba(255,184,46,${.65*sa.docs})`;x.fillRect(-w/2+10,-h/2+30+3*13-1,w*.5,7);
+      x.fillStyle=`rgba(107,226,143,${.7*sa.docs})`;x.beginPath();x.roundRect(w/2-44,-h/2+30+3*13-3,34,12,6);x.fill();x.restore()}}
+    if(sa.pills>.02){for(const q of pl){q.x+=q.vx;q.y+=q.vy;q.a+=q.w;if(q.x<-80)q.x=W+80;if(q.x>W+80)q.x=-80;if(q.y<-80)q.y=H+80;if(q.y>H+80)q.y=-80;
+      x.save();x.translate(q.x,q.y);x.rotate(q.a);const L=q.l,Rr=q.l*.32;
+      x.beginPath();x.roundRect(-L,-Rr,L,Rr*2,Rr);x.fillStyle=`rgba(255,184,46,${.45*sa.pills})`;x.fill();
+      x.beginPath();x.roundRect(0,-Rr,L,Rr*2,Rr);x.fillStyle=`rgba(255,255,255,${.3*sa.pills})`;x.fill();
+      x.lineWidth=3;x.strokeStyle=`rgba(255,184,46,${.6*sa.pills})`;x.beginPath();x.roundRect(-L,-Rr,L*2,Rr*2,Rr);x.stroke();x.restore()}}
+    if(sa.net>.02){for(const n of net){n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1}
+      for(let a=0;a<net.length;a++)for(let b2=a+1;b2<net.length;b2++){const dx=net[a].x-net[b2].x,dy=net[a].y-net[b2].y,d=dx*dx+dy*dy;if(d<42000){x.strokeStyle=`rgba(47,224,207,${.5*sa.net*(1-d/42000)})`;x.lineWidth=2;x.beginPath();x.moveTo(net[a].x,net[a].y);x.lineTo(net[b2].x,net[b2].y);x.stroke()}}
+      for(const n of net){x.fillStyle=`rgba(127,240,196,${.6*sa.net})`;x.beginPath();x.arc(n.x,n.y,5,0,7);x.fill()}}
+    requestAnimationFrame(f)})()})();
+
+addEventListener('hashchange',()=>{const n=(parseInt(location.hash.slice(1))||1)-1;if(n!==i)go(n)});
+fit();go((parseInt(location.hash.slice(1))||1)-1);requestAnimationFrame(tick);
+if(PRES)setNotes(true);
+post({t:'hello'});
+</script>
+</body>
+</html>
