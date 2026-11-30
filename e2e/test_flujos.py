@@ -125,3 +125,52 @@ class TestAnalisis:
         sesion.get_by_title(rx("eliminar conversación")).first.click()
         # El borrado no es destructivo: la conversación pasa a la papelera y se puede restaurar.
         expect(sesion.get_by_text(rx("papelera")).first).to_be_visible(timeout=15_000)
+
+
+class TestRecuperacionDeContrasena:
+    def test_el_reset_activa_una_cuenta_sin_confirmar(self, pagina, credenciales_nuevas):
+        import re
+        import time
+
+        import requests
+        from conftest import MAILPIT
+
+        rellenar_registro(pagina, credenciales_nuevas)
+        email = credenciales_nuevas["email"]
+        enlace_de_confirmacion(email)  # el correo de activación llegó, pero no lo usamos
+
+        # Sin confirmar, el login falla y ofrece reenviar la confirmación.
+        pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
+        pagina.locator('input[type="email"]').fill(email)
+        pagina.locator('input[type="password"]').fill(credenciales_nuevas["password"])
+        pagina.locator('button[type="submit"]').click()
+        expect(pagina.get_by_role("button", name=rx("reenviar"))).to_be_visible(
+            timeout=15_000
+        )
+
+        # Por el camino del reset: pedir enlace, recibirlo, fijar contraseña nueva.
+        pagina.get_by_role("button", name=rx("olvidado")).click()
+        pagina.locator('input[type="email"]').fill(email)
+        pagina.locator('button[type="submit"]').click()
+
+        enlace = None
+        limite = time.monotonic() + 20
+        while time.monotonic() < limite and not enlace:
+            for m in requests.get(
+                f"{MAILPIT}/api/v1/search", params={"query": f"to:{email}"}, timeout=5
+            ).json().get("messages", []):
+                texto = requests.get(f"{MAILPIT}/api/v1/message/{m['ID']}", timeout=5).json().get("Text", "")
+                hallado = re.search(r"https?://\S+/reset-password\?token=[\w.-]+", texto)
+                if hallado:
+                    enlace = hallado.group(0)
+                    break
+            time.sleep(0.5)
+        assert enlace, "No llegó el correo de restablecimiento"
+
+        pagina.goto(enlace, wait_until="networkidle")
+        pagina.locator('input[type="password"]').fill("otra-contrasena-123")
+        pagina.locator('button[type="submit"]').click()
+        # El reset equivale a la activación: entra con sesión iniciada.
+        expect(pagina.get_by_role("button", name=rx("cerrar sesión"))).to_be_visible(
+            timeout=30_000
+        )

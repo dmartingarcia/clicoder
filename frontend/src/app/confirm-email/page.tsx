@@ -21,7 +21,11 @@ function ConfirmEmailContent() {
       return;
     }
 
-    fetch(`${config.apiUrl}/auth/confirm/${token}`)
+    fetch(`${config.apiUrl}/auth/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    })
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) {

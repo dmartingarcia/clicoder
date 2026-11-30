@@ -185,4 +185,116 @@ defmodule App.AccountsTest do
       assert {:error, :not_found} = Accounts.update_locale(Ecto.UUID.generate(), "en")
     end
   end
+
+  describe "password reset" do
+    import Swoosh.TestAssertions
+
+    defp reset_token_from_email do
+      assert_receive {:email, email}, 1000
+      [_, token] = Regex.run(~r/reset-password\?token=([\w-]+)/, email.text_body)
+      token
+    end
+
+    test "request for unknown email returns :ok and sends nothing" do
+      assert :ok = Accounts.request_password_reset("nadie@example.com")
+      refute_email_sent()
+    end
+
+    test "second request within 5 minutes sends nothing" do
+      user = Fixtures.user_fixture()
+      assert :ok = Accounts.request_password_reset(user.email)
+      assert_receive {:email, _}, 1000
+      assert {:error, :too_soon} = Accounts.request_password_reset(user.email)
+      refute_email_sent()
+    end
+
+    test "rejects password over 72 bytes" do
+      user = Fixtures.user_fixture()
+      Accounts.request_password_reset(user.email)
+      token = reset_token_from_email()
+
+      assert {:error, %Ecto.Changeset{}} =
+               Accounts.reset_password(token, String.duplicate("a", 73))
+    end
+
+    test "reset changes password, consumes token and token is single-use" do
+      user = Fixtures.user_fixture()
+      assert :ok = Accounts.request_password_reset(user.email)
+      token = reset_token_from_email()
+
+      assert {:ok, _} = Accounts.reset_password(token, "nuevacontrasena123")
+      assert {:ok, _} = Accounts.authenticate(user.email, "nuevacontrasena123")
+      assert {:error, :invalid_token} = Accounts.reset_password(token, "otracontrasena123")
+    end
+
+    test "reset activates an unconfirmed account" do
+      user = Fixtures.unconfirmed_user_fixture()
+      assert :ok = Accounts.request_password_reset(user.email)
+      token = reset_token_from_email()
+
+      assert {:ok, updated} = Accounts.reset_password(token, "nuevacontrasena123")
+      assert updated.confirmed_at != nil
+      assert updated.confirmation_token == nil
+      assert {:ok, _} = Accounts.authenticate(user.email, "nuevacontrasena123")
+    end
+
+    test "rejects short password and keeps token valid" do
+      user = Fixtures.user_fixture()
+      Accounts.request_password_reset(user.email)
+      token = reset_token_from_email()
+
+      assert {:error, %Ecto.Changeset{}} = Accounts.reset_password(token, "corta")
+      assert {:ok, _} = Accounts.reset_password(token, "nuevacontrasena123")
+    end
+
+    test "rejects expired token" do
+      user = Fixtures.user_fixture()
+      Accounts.request_password_reset(user.email)
+      token = reset_token_from_email()
+
+      old = DateTime.utc_now() |> DateTime.add(-7200) |> DateTime.truncate(:second)
+      user |> Ecto.Changeset.change(reset_sent_at: old) |> App.Repo.update!()
+
+      assert {:error, :invalid_token} = Accounts.reset_password(token, "nuevacontrasena123")
+    end
+  end
+
+  describe "resend_confirmation/1" do
+    import Swoosh.TestAssertions
+
+    test "reenvia a cuenta sin confirmar" do
+      user = Fixtures.unconfirmed_user_fixture()
+      assert :ok = Accounts.resend_confirmation(user.email)
+      assert_receive {:email, email}, 1000
+      assert email.text_body =~ user.confirmation_token
+    end
+
+    test "un segundo reenvio dentro de 5 minutos se ignora, y pasado el plazo vuelve a enviar" do
+      user = Fixtures.unconfirmed_user_fixture()
+      # Alta reciente: ya cuenta como envio.
+      user
+      |> Ecto.Changeset.change(
+        confirmation_sent_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      )
+      |> App.Repo.update!()
+
+      assert {:error, :too_soon} = Accounts.resend_confirmation(user.email)
+      refute_email_sent()
+
+      old = DateTime.utc_now() |> DateTime.add(-301) |> DateTime.truncate(:second)
+      user |> Ecto.Changeset.change(confirmation_sent_at: old) |> App.Repo.update!()
+      assert :ok = Accounts.resend_confirmation(user.email)
+      assert_receive {:email, _}, 1000
+
+      assert {:error, :too_soon} = Accounts.resend_confirmation(user.email)
+      refute_email_sent()
+    end
+
+    test "no envia a confirmadas ni inexistentes" do
+      user = Fixtures.user_fixture()
+      assert :ok = Accounts.resend_confirmation(user.email)
+      assert :ok = Accounts.resend_confirmation("nadie@example.com")
+      refute_email_sent()
+    end
+  end
 end

@@ -17,7 +17,8 @@ interface AuthContextType {
   pendingEmail: string | null;
   /** False until localStorage has been read: avoids SSR/client mismatch */
   mounted: boolean;
-  login: (email: string, password: string) => Promise<{ error?: string }>;
+  login: (email: string, password: string) => Promise<{ error?: string; notConfirmed?: boolean }>;
+  resendConfirmation: (email: string) => Promise<{ error?: string; message?: string }>;
   register: (fields: {
     first_name: string;
     last_name: string;
@@ -25,6 +26,8 @@ interface AuthContextType {
     email: string;
     password: string;
   }) => Promise<{ error?: string }>;
+  forgotPassword: (email: string) => Promise<{ error?: string; message?: string }>;
+  resetPassword: (token: string, password: string) => Promise<{ error?: string }>;
   logout: () => void;
   clearPending: () => void;
 }
@@ -71,7 +74,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           body: JSON.stringify({ email, password }),
         });
         const data = await res.json();
-        if (!res.ok) return { error: data.error ?? 'Error al iniciar sesión' };
+        if (!res.ok)
+          return {
+            error: data.error ?? 'Error al iniciar sesión',
+            notConfirmed: data.code === 'email_not_confirmed',
+          };
         persist({ user: data.user, token: data.token });
         return {};
       } catch {
@@ -124,6 +131,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [persist]
   );
 
+  const resendConfirmation = useCallback(async (email: string) => {
+    try {
+      const res = await fetch(`${config.apiUrl}/auth/resend-confirmation`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) return { error: data.error ?? 'Error' };
+      return { message: data.message as string };
+    } catch {
+      return { error: 'No se pudo conectar con el servidor' };
+    }
+  }, []);
+
+  const forgotPassword = useCallback(async (email: string) => {
+    try {
+      const res = await fetch(`${config.apiUrl}/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) return { error: data.error ?? 'Error' };
+      return { message: data.message as string };
+    } catch {
+      return { error: 'No se pudo conectar con el servidor' };
+    }
+  }, []);
+
+  // Como /auth/confirm: el reset valido ya devuelve sesion (y activa la cuenta si seguia pendiente)
+  const resetPassword = useCallback(
+    async (token: string, password: string) => {
+      try {
+        const res = await fetch(`${config.apiUrl}/auth/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const firstError = data.errors
+            ? (Object.values(data.errors as Record<string, string[]>).flat()[0] as string)
+            : data.error;
+          return { error: firstError ?? 'Error' };
+        }
+        persist({ user: data.user, token: data.token });
+        return {};
+      } catch {
+        return { error: 'No se pudo conectar con el servidor' };
+      }
+    },
+    [persist]
+  );
+
   const clearPending = useCallback(() => setPendingEmail(null), []);
 
   const logout = useCallback(() => {
@@ -140,6 +202,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         mounted,
         login,
         register,
+        forgotPassword,
+        resendConfirmation,
+        resetPassword,
         logout,
         clearPending,
       }}

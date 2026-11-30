@@ -14,6 +14,9 @@ defmodule App.Accounts.User do
     field :locale, :string, default: "es"
     field :confirmation_token, :string
     field :confirmed_at, :utc_datetime
+    field :confirmation_sent_at, :utc_datetime
+    field :reset_token_hash, :string
+    field :reset_sent_at, :utc_datetime
     field :is_admin, :boolean, default: false
 
     timestamps(type: :utc_datetime)
@@ -29,6 +32,7 @@ defmodule App.Accounts.User do
     )
     |> validate_length(:username, min: 3, message: "mínimo 3 caracteres")
     |> validate_length(:password, min: 12, message: "mínimo 12 caracteres")
+    |> validate_length(:password, max: 72, count: :bytes, message: "máximo 72 bytes")
     |> unique_constraint(:email, message: "email ya registrado")
     |> unique_constraint(:username, message: "nombre de usuario no disponible")
     |> hash_password()
@@ -44,6 +48,38 @@ defmodule App.Accounts.User do
       confirmation_token: nil
     )
   end
+
+  def reset_request_changeset(user, token_hash) do
+    change(user,
+      reset_token_hash: token_hash,
+      reset_sent_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    )
+  end
+
+  @doc """
+  Aplica la nueva contraseña y consume el token. Si la cuenta seguia sin confirmar, el reset
+  la confirma: haber recibido el correo y abierto el enlace prueba el control del email, igual que
+  el correo de activacion.
+  """
+  def reset_password_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:password])
+    |> validate_required([:password])
+    |> validate_length(:password, min: 12, message: "mínimo 12 caracteres")
+    |> validate_length(:password, max: 72, count: :bytes, message: "máximo 72 bytes")
+    |> hash_password()
+    |> put_change(:reset_token_hash, nil)
+    |> put_change(:reset_sent_at, nil)
+    |> maybe_confirm(user)
+  end
+
+  defp maybe_confirm(changeset, %{confirmed_at: nil}) do
+    changeset
+    |> put_change(:confirmed_at, DateTime.utc_now() |> DateTime.truncate(:second))
+    |> put_change(:confirmation_token, nil)
+  end
+
+  defp maybe_confirm(changeset, _user), do: changeset
 
   defp hash_password(%{valid?: false} = changeset), do: changeset
 
