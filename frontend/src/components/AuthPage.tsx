@@ -7,12 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Stethoscope, Loader2, MailCheck, ShieldCheck } from 'lucide-react';
+import { toast } from 'sonner';
 import { PrivacyModal } from '@/components/PrivacyModal';
 
-type Mode = 'login' | 'register';
+type Mode = 'login' | 'register' | 'forgot';
 
 export function AuthPage() {
-  const { login, register, pendingEmail, clearPending } = useAuth();
+  const { login, register, forgotPassword, resendConfirmation, pendingEmail, clearPending } =
+    useAuth();
   const { t } = useI18n();
   const [mode, setMode] = useState<Mode>('login');
 
@@ -22,18 +24,41 @@ export function AuthPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [notConfirmed, setNotConfirmed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
 
   const handleSubmit = async (e: { preventDefault(): void }) => {
     e.preventDefault();
     setError('');
+    setInfo('');
+    setNotConfirmed(false);
     setLoading(true);
+    if (mode === 'forgot') {
+      const r = await forgotPassword(email);
+      if (r.error) setError(r.error);
+      else setInfo(r.message ?? t('auth.reset_sent'));
+      setLoading(false);
+      return;
+    }
     const result =
       mode === 'login'
         ? await login(email, password)
         : await register({ first_name: firstName, last_name: lastName, username, email, password });
     if (result.error) setError(result.error);
+    if ('notConfirmed' in result && result.notConfirmed) setNotConfirmed(true);
+    setLoading(false);
+  };
+
+  const handleResend = async () => {
+    setLoading(true);
+    const r = await resendConfirmation(email);
+    if (r.error) setError(r.error);
+    else {
+      setError('');
+      toast.success(r.message ?? t('auth.resend_sent'));
+    }
     setLoading(false);
   };
 
@@ -90,9 +115,10 @@ export function AuthPage() {
               onClick={() => {
                 setMode(m);
                 setError('');
+                setInfo('');
               }}
               className={`flex-1 py-3 text-sm font-medium transition-all border-b-2 -mb-px ${
-                mode === m
+                mode === m || (m === 'login' && mode === 'forgot')
                   ? 'border-blue-600 text-blue-600 bg-white'
                   : 'border-transparent text-gray-500 hover:text-gray-700 bg-gray-50'
               }`}
@@ -105,10 +131,22 @@ export function AuthPage() {
         <Card className="shadow-xl border-0">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg">
-              {t(mode === 'login' ? 'auth.welcome_back' : 'auth.create_account')}
+              {t(
+                mode === 'login'
+                  ? 'auth.welcome_back'
+                  : mode === 'forgot'
+                    ? 'auth.forgot_title'
+                    : 'auth.create_account'
+              )}
             </CardTitle>
             <CardDescription>
-              {t(mode === 'login' ? 'auth.enter_credentials' : 'auth.complete_form')}
+              {t(
+                mode === 'login'
+                  ? 'auth.enter_credentials'
+                  : mode === 'forgot'
+                    ? 'auth.forgot_desc'
+                    : 'auth.complete_form'
+              )}
             </CardDescription>
           </CardHeader>
 
@@ -172,23 +210,57 @@ export function AuthPage() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium text-gray-700">{t('auth.password')}</label>
-                <Input
-                  type="password"
-                  placeholder={
-                    mode === 'register' ? t('auth.password_placeholder_register') : '••••••••'
-                  }
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={loading}
-                />
-              </div>
+              {mode !== 'forgot' && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium text-gray-700">{t('auth.password')}</label>
+                  <Input
+                    type="password"
+                    placeholder={
+                      mode === 'register' ? t('auth.password_placeholder_register') : '••••••••'
+                    }
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    disabled={loading}
+                  />
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('forgot');
+                        setError('');
+                        setInfo('');
+                      }}
+                      className="text-xs text-blue-600 hover:underline"
+                    >
+                      {t('auth.forgot_link')}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {info && (
+                <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                  {info}
+                </p>
+              )}
 
               {error && (
                 <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
                   {error}
+                  {notConfirmed && (
+                    <>
+                      {' '}
+                      <button
+                        type="button"
+                        onClick={handleResend}
+                        disabled={loading}
+                        className="font-medium underline hover:no-underline"
+                      >
+                        {t('auth.resend_link')}
+                      </button>
+                    </>
+                  )}
                 </p>
               )}
 
@@ -212,7 +284,13 @@ export function AuthPage() {
                 disabled={loading}
               >
                 {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                {t(mode === 'login' ? 'auth.submit_login' : 'auth.submit_register')}
+                {t(
+                  mode === 'login'
+                    ? 'auth.submit_login'
+                    : mode === 'forgot'
+                      ? 'auth.forgot_submit'
+                      : 'auth.submit_register'
+                )}
               </Button>
             </form>
 
@@ -222,6 +300,7 @@ export function AuthPage() {
                 onClick={() => {
                   setMode(mode === 'login' ? 'register' : 'login');
                   setError('');
+                  setInfo('');
                 }}
                 className="text-blue-600 hover:underline font-medium"
               >

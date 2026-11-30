@@ -121,7 +121,10 @@ defmodule AppWeb.AuthController do
       {:error, :email_not_confirmed} ->
         conn
         |> put_status(:forbidden)
-        |> json(%{error: Translations.t(locale, "auth.error_not_confirmed")})
+        |> json(%{
+          error: Translations.t(locale, "auth.error_not_confirmed"),
+          code: "email_not_confirmed"
+        })
 
       {:error, :invalid_credentials} ->
         conn
@@ -131,13 +134,16 @@ defmodule AppWeb.AuthController do
   end
 
   operation(:confirm,
-    summary: "Confirmar email",
+    summary:
+      "Confirmar email (POST: un GET con efectos lo disparan los prefetch de los clientes de correo)",
     tags: ["Auth"],
-    parameters: [
-      OpenApiSpex.Operation.parameter(:token, :path, :string, "Token de confirmación",
-        required: true
-      )
-    ],
+    request_body:
+      {"Token de confirmación", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         properties: %{token: %OpenApiSpex.Schema{type: :string}},
+         required: [:token]
+       }, required: true},
     responses: [
       ok:
         {"Token y usuario confirmados", "application/json",
@@ -157,7 +163,7 @@ defmodule AppWeb.AuthController do
     ]
   )
 
-  def confirm(conn, %{"token" => token}) do
+  def confirm(conn, %{"token" => token}) when is_binary(token) do
     case Accounts.confirm_user(token) do
       {:ok, user} ->
         auth_token = Phoenix.Token.sign(AppWeb.Endpoint, "user auth", user.id)
@@ -167,6 +173,147 @@ defmodule AppWeb.AuthController do
         conn
         |> put_status(:not_found)
         |> json(%{error: "Token inválido o ya utilizado"})
+    end
+  end
+
+  def confirm(conn, _params) do
+    conn |> put_status(:not_found) |> json(%{error: "Token inválido o ya utilizado"})
+  end
+
+  operation(:resend_confirmation,
+    summary: "Reenviar el correo de activación",
+    tags: ["Auth"],
+    request_body:
+      {"Email", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         properties: %{email: %OpenApiSpex.Schema{type: :string, format: :email}},
+         required: [:email]
+       }, required: true},
+    responses: [
+      ok:
+        {"Reenviado (o nada que reenviar)", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{message: %OpenApiSpex.Schema{type: :string}}
+         }},
+      too_many_requests:
+        {"Ya se reenvió hace menos de 5 minutos", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{error: %OpenApiSpex.Schema{type: :string}}
+         }}
+    ]
+  )
+
+  def resend_confirmation(conn, params) do
+    locale = conn.assigns[:locale] || "es"
+
+    case Accounts.resend_confirmation(params["email"]) do
+      :ok ->
+        json(conn, %{message: Translations.t(locale, "auth.resend_sent")})
+
+      {:error, :too_soon} ->
+        conn
+        |> put_status(:too_many_requests)
+        |> json(%{error: Translations.t(locale, "auth.resend_too_soon")})
+    end
+  end
+
+  operation(:forgot_password,
+    summary: "Solicitar reset de contraseña",
+    tags: ["Auth"],
+    request_body:
+      {"Email", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         properties: %{email: %OpenApiSpex.Schema{type: :string, format: :email}},
+         required: [:email]
+       }, required: true},
+    responses: [
+      ok:
+        {"Enlace enviado (o nada que enviar)", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{message: %OpenApiSpex.Schema{type: :string}}
+         }},
+      too_many_requests:
+        {"Ya se pidió hace menos de 5 minutos", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{error: %OpenApiSpex.Schema{type: :string}}
+         }}
+    ]
+  )
+
+  def forgot_password(conn, params) do
+    locale = conn.assigns[:locale] || "es"
+
+    case Accounts.request_password_reset(params["email"]) do
+      :ok ->
+        json(conn, %{message: Translations.t(locale, "auth.reset_sent")})
+
+      {:error, :too_soon} ->
+        conn
+        |> put_status(:too_many_requests)
+        |> json(%{error: Translations.t(locale, "auth.reset_too_soon")})
+    end
+  end
+
+  operation(:reset_password,
+    summary: "Fijar nueva contraseña con el token del correo (también activa la cuenta)",
+    tags: ["Auth"],
+    request_body:
+      {"Token y nueva contraseña", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         properties: %{
+           token: %OpenApiSpex.Schema{type: :string},
+           password: %OpenApiSpex.Schema{type: :string, format: :password}
+         },
+         required: [:token, :password]
+       }, required: true},
+    responses: [
+      ok:
+        {"Contraseña cambiada; devuelve sesión", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             token: %OpenApiSpex.Schema{type: :string},
+             user: %OpenApiSpex.Schema{type: :object}
+           }
+         }},
+      not_found:
+        {"Token inválido o caducado", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{error: %OpenApiSpex.Schema{type: :string}}
+         }},
+      unprocessable_entity:
+        {"Contraseña no válida", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{errors: %OpenApiSpex.Schema{type: :object}}
+         }}
+    ]
+  )
+
+  def reset_password(conn, params) do
+    locale = conn.assigns[:locale] || "es"
+
+    case Accounts.reset_password(params["token"], params["password"]) do
+      {:ok, user} ->
+        auth_token = Phoenix.Token.sign(AppWeb.Endpoint, "user auth", user.id)
+        json(conn, %{token: auth_token, user: format_user(user)})
+
+      {:error, :invalid_token} ->
+        conn
+        |> put_status(:not_found)
+        |> json(%{error: Translations.t(locale, "auth.reset_invalid")})
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        errors = Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+        conn |> put_status(:unprocessable_entity) |> json(%{errors: errors})
     end
   end
 

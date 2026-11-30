@@ -35,7 +35,10 @@ defmodule AppWeb.Router do
       pipe_through [:rate_limited]
       post "/auth/register", AuthController, :register
       post "/auth/login", AuthController, :login
-      get "/auth/confirm/:token", AuthController, :confirm
+      post "/auth/confirm", AuthController, :confirm
+      post "/auth/resend-confirmation", AuthController, :resend_confirmation
+      post "/auth/forgot-password", AuthController, :forgot_password
+      post "/auth/reset-password", AuthController, :reset_password
     end
 
     get "/translations/:locale", TranslationController, :show

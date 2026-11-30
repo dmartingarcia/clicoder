@@ -2,6 +2,7 @@ defmodule AppWeb.AuthControllerTest do
   use AppWeb.ConnCase, async: true
 
   import App.Fixtures
+  alias App.Accounts
 
   describe "register/2" do
     test "returns 201 and pending_confirmation status on success", %{conn: conn} do
@@ -168,7 +169,7 @@ defmodule AppWeb.AuthControllerTest do
       user = unconfirmed_user_fixture()
       token = user.confirmation_token
 
-      conn = get(conn, "/api/auth/confirm/#{token}")
+      conn = post(conn, "/api/auth/confirm", %{"token" => token})
 
       body = json_response(conn, 200)
       assert Map.has_key?(body, "token")
@@ -176,7 +177,7 @@ defmodule AppWeb.AuthControllerTest do
     end
 
     test "invalid token returns 404", %{conn: conn} do
-      conn = get(conn, "/api/auth/confirm/invalid-token-that-does-not-exist")
+      conn = post(conn, "/api/auth/confirm", %{"token" => "invalid-token-that-does-not-exist"})
 
       assert %{"error" => _msg} = json_response(conn, 404)
     end
@@ -187,7 +188,7 @@ defmodule AppWeb.AuthControllerTest do
 
       App.Accounts.confirm_user(token)
 
-      conn = get(conn, "/api/auth/confirm/#{token}")
+      conn = post(conn, "/api/auth/confirm", %{"token" => token})
       assert %{"error" => _msg} = json_response(conn, 404)
     end
   end
@@ -343,6 +344,65 @@ defmodule AppWeb.AuthControllerTest do
 
         assert json_response(respuesta, 200)["locale"] == locale
       end
+    end
+  end
+
+  describe "forgot_password/2 y reset_password/2" do
+    test "forgot-password responde 200 igual exista o no el email", %{conn: conn} do
+      user = user_fixture()
+
+      assert %{"message" => _} =
+               conn
+               |> post("/api/auth/forgot-password", %{"email" => user.email})
+               |> json_response(200)
+
+      assert %{"message" => _} =
+               conn
+               |> post("/api/auth/forgot-password", %{"email" => "nadie@example.com"})
+               |> json_response(200)
+    end
+
+    test "segundo forgot-password en menos de 5 min devuelve 429", %{conn: conn} do
+      user = user_fixture()
+      conn |> post("/api/auth/forgot-password", %{"email" => user.email}) |> json_response(200)
+      conn = post(conn, "/api/auth/forgot-password", %{"email" => user.email})
+      assert %{"error" => _} = json_response(conn, 429)
+    end
+
+    test "reset-password con token inválido devuelve 404", %{conn: conn} do
+      conn =
+        post(conn, "/api/auth/reset-password", %{
+          "token" => "nope",
+          "password" => "nuevacontrasena123"
+        })
+
+      assert %{"error" => _} = json_response(conn, 404)
+    end
+
+    test "reset-password con contraseña corta devuelve 422", %{conn: conn} do
+      user = user_fixture()
+      Accounts.request_password_reset(user.email)
+      assert_receive {:email, email}, 1000
+      [_, token] = Regex.run(~r/reset-password\?token=([\w-]+)/, email.text_body)
+
+      conn = post(conn, "/api/auth/reset-password", %{"token" => token, "password" => "corta"})
+      assert %{"errors" => %{"password" => _}} = json_response(conn, 422)
+    end
+
+    test "reset-password válido devuelve sesión y activa cuenta sin confirmar", %{conn: conn} do
+      user = unconfirmed_user_fixture()
+      Accounts.request_password_reset(user.email)
+      assert_receive {:email, email}, 1000
+      [_, token] = Regex.run(~r/reset-password\?token=([\w-]+)/, email.text_body)
+
+      conn =
+        post(conn, "/api/auth/reset-password", %{
+          "token" => token,
+          "password" => "nuevacontrasena123"
+        })
+
+      assert %{"token" => _, "user" => %{"email" => _}} = json_response(conn, 200)
+      assert Accounts.get_user(user.id).confirmed_at != nil
     end
   end
 end

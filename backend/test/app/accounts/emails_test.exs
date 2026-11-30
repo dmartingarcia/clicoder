@@ -96,4 +96,21 @@ defmodule App.Accounts.EmailsTest do
       end)
     end
   end
+
+  describe "fallo de envio" do
+    test "devuelve {:error, _} sin lanzar cuando el adaptador falla" do
+      old = Application.get_env(:app, App.Mailer)
+      Application.put_env(:app, App.Mailer, adapter: __MODULE__.AdaptadorRoto)
+      on_exit(fn -> Application.put_env(:app, App.Mailer, old) end)
+
+      assert {:error, _} = Emails.send_confirmation(user_fixture())
+      assert {:error, _} = Emails.send_password_reset(user_fixture(), "tok")
+    end
+  end
+
+  defmodule AdaptadorRoto do
+    use Swoosh.Adapter
+
+    def deliver(_email, _config), do: {:error, "rechazado para ana@example.com"}
+  end
 end
