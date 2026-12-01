@@ -120,6 +120,19 @@ video{width:100%;border-radius:22px;border:1px solid var(--line);box-shadow:0 30
 #sub{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;max-width:82%;text-align:center;font:600 30px/1.35 system-ui;color:#fff;background:rgba(2,5,18,.82);border:1px solid var(--line);padding:12px 26px;border-radius:16px;display:none;backdrop-filter:blur(6px);pointer-events:none}
 #sub.on{display:block}
 .aud:not(.ed) #timeline,.aud:not(.ed) #notes{display:none}
+.big{white-space:nowrap}
+.links{display:flex;gap:22px;justify-content:center;margin-top:18px}
+.links a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 26px;border:1px solid #2fe0cf66;border-radius:14px;background:#2fe0cf14;color:#fff;font:600 28px system-ui;text-decoration:none}
+.links a small{font:500 16px system-ui;color:#b4ccd0}
+.links a:hover{background:#2fe0cf33}
+#mini{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;pointer-events:none;opacity:.55}
+.aud:not(.ed) #mini{display:block}
+#mini-t{display:flex;justify-content:flex-end;gap:14px;padding:0 10px 2px;font:600 11px/1 system-ui;color:#b4ccd0;font-variant-numeric:tabular-nums}
+#mini-t .ok{color:var(--ok)} #mini-t .warn{color:var(--amb)} #mini-t .bad{color:var(--bad)}
+#mini-s{display:flex;gap:2px;height:4px}
+#mini-s i{position:relative;display:block;background:#ffffff1f;overflow:hidden;min-width:0}
+#mini-s i b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--cyan)}
+#mini-s i.done{background:#6be28f66} #mini-s i.over b{background:var(--bad)}
 body.pres #pres-hint{display:block}
 #pres-hint{display:none;position:absolute;left:12px;top:10px;z-index:7;font:700 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#041015;background:var(--amb);padding:4px 10px;border-radius:8px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
@@ -204,7 +217,7 @@ body.pres #pres-hint{display:block}
     <div class="col" style="width:760px">
       <div class="card step"><h3>📚 CodiEsp</h3><p style="font-size:27px">Informes clínicos en español anotados con códigos CIE-10-ES · <b>500 documentos</b></p></div>
       <div class="card step"><h3>🔎 Catálogo oficial (eCIE-maps)</h3><p style="font-size:27px">Sin descarga pública: lo obtuve <b>analizando la interfaz web</b> del portal. <b>101.246</b> entradas de diagnóstico.</p></div>
-      <div class="card step" style="border-color:#ff7a90aa"><div class="row" style="align-items:center"><div class="big bad" style="font-size:96px">38 %</div><p style="font-size:26px">de los códigos distintos del test <b>no aparece</b> en entrenamiento (439 de 1.143)</p></div></div>
+      <div class="card step" style="border-color:#ff7a90aa"><div class="row" style="align-items:center"><div class="big bad" style="font-size:96px;white-space:nowrap">38 %</div><p style="font-size:26px">de los códigos distintos del test <b>no aparece</b> en entrenamiento (439 de 1.143)</p></div></div>
     </div>
     <div class="card grow step" style="display:flex;align-items:center;padding:22px"><img class="shot" src="/exposicion/assets/tfg_longtail.png" alt="Larga cola"></div>
   </div>
@@ -372,9 +385,10 @@ body.pres #pres-hint{display:block}
   <div class="row grow">
     <div class="card grow step"><h3 class="ok">✔ Conseguido</h3><ul class="list" style="margin-top:12px;font-size:28px"><li>Producto completo: 4 servicios, 5 idiomas, 900+ tests</li><li>MAP <b>0,554</b> · 2.º de CodiEsp-D 2020</li><li>Trazabilidad con Event Sourcing</li><li>Explicabilidad y resumidor en CPU</li></ul></div>
     <div class="card grow step"><h3 class="cy" style="color:var(--cyan)">➜ Trabajo futuro</h3><ul class="list" style="margin-top:12px;font-size:28px"><li>Destilación con corpus no etiquetado</li><li>Ensamble de ejecuciones</li><li>Procedimientos (PCS)</li><li>Evaluación con codificadores reales</li></ul></div>
-    <div class="card step" style="width:430px;text-align:center"><div class="big grad" style="font-size:84px">≈ 12.500 €</div><p class="lab">coste estimado<br>(11.100–13.900 €)<br>376 h · 94 puntos de historia</p></div>
+    <div class="card step" style="width:430px;text-align:center"><div class="big grad" style="font-size:72px">≈ 12.500 €</div><p class="lab">coste estimado<br>(11.100–13.900 €)<br>376 h · 94 puntos de historia</p></div>
   </div>
-  <div class="center col step" style="margin-top:34px;text-align:center"><h1 class="grad" style="font-size:84px">Gracias</h1><p class="mut" style="font-size:30px">¿Preguntas? · clicoder.app</p></div>
+  <div class="center col step" style="margin-top:34px;text-align:center"><h1 class="grad" style="font-size:84px">Gracias</h1><p class="mut" style="font-size:30px">¿Preguntas?</p>
+    <div class="links"><a href="https://clicoder.app" target="_blank" rel="noopener">clicoder.app<small>web y landing</small></a><a href="https://clicoder.app/app" target="_blank" rel="noopener">clicoder.app/app<small>el codificador</small></a><a href="https://clicoder.app/codes/I10" target="_blank" rel="noopener">clicoder.app/codes/I10<small>ficha de un código</small></a></div></div>
 </section>
 
 <div class="foot"><span>TFG · Codificación de diagnósticos CIE-10</span><span id="num"></span></div>
@@ -385,6 +399,7 @@ body.pres #pres-hint{display:block}
   <div id="tl-top"><span id="tl-info"></span><span style="display:flex;align-items:center"><span id="ctl"><select id="vsel" title="Voz"></select><button id="bpub" title="Abrir la vista del público">📺 Público</button><button id="bvoz" title="V">🔊 Voz</button><button id="bsub" class="on" title="C">CC</button></span><span><b id="clock">00:00</b> / <span id="total">15:00</span> · <span id="pace"></span></span></span></div>
   <div id="segs"><div id="head"></div></div>
 </div>
+<div id="mini"><div id="mini-t"></div><div id="mini-s"></div></div>
 <div id="notes"><div class="in"><div class="cur"><span class="h">Notas · diapositiva <span id="nn"></span></span><div id="ntxt"></div></div><div class="nx"><span class="h">Siguiente</span><div id="nnext"></div></div></div></div>
 </div>
 <div id="help"><div>
@@ -408,6 +423,8 @@ addEventListener('resize',fit);
 const segs=$('segs');
 PLAN.forEach((p,k)=>{const d=document.createElement('div');d.className='seg';d.style.flex=p[0]+' 1 0';d.innerHTML=`<div class="fill"></div><span>${k+1} · ${p[1]}</span>`;d.title=`${p[1]} · plan ${fmt(p[0]*60)}`;d.onclick=e=>{e.stopPropagation();go(k)};segs.appendChild(d)});
 const segEls=[...segs.querySelectorAll('.seg')];
+PLAN.forEach(()=>$('mini-s').appendChild(document.createElement('i')).appendChild(document.createElement('b')));
+const miniEls=[...$('mini-s').children];
 function tick(){
   const now=performance.now();if(running){elapsed+=(now-last)/1000}last=now;
   $('clock').textContent=fmt(elapsed);
@@ -417,6 +434,9 @@ function tick(){
     el.querySelector('.fill').style.width=(k===i?frac*100:0)+'%';
     el.classList.toggle('done',k<i);el.classList.toggle('cur',k===i);el.classList.toggle('over',k===i&&here>target)});
   const c=segEls[i];$('head').style.left=(c.offsetLeft+frac*c.offsetWidth)+'px';
+  miniEls.forEach((el,k)=>{el.style.flex=B[k]+' 1 0';el.firstChild.style.width=(k===i?frac*100:0)+'%';
+    el.classList.toggle('done',k<i);el.classList.toggle('over',k===i&&here>target)});
+  $('mini-t').innerHTML=`<span>${i+1}/${slides.length} ${PLAN[i][1]}</span><span class="${here>target?'bad':here>target*.85?'warn':'ok'}">${left>=0?fmt(left):'+'+fmt(-left)}</span><span>${fmt(elapsed)} / ${fmt(TOTAL)}</span>`;
   const bar=$('bar');bar.style.width=(frac*100)+'%';bar.style.background=col;
   const base=PLAN[i][0]*60;
   $('tl-info').innerHTML=`<b>${i+1}/${slides.length} · ${PLAN[i][1]}</b> · ⏱ a batir <b>${fmt(target)}</b>`+(Math.abs(target-base)>3?` <span style="opacity:.7">(guion ${fmt(base)})</span>`:'')+` · llevas <b style="color:${col}">${fmt(here)}</b> · `+(left>=0?`quedan <b style="color:${col}">${fmt(left)}</b>`:`<b style="color:#ff7a90">te pasas ${fmt(-left)}</b>`);
