@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
+import { Download, ShieldCheck, Trash2 } from 'lucide-react';
 import { FAQ } from '@/lib/faq';
 import { serif } from '@/lib/fonts';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
-import { LandingSearch } from '@/components/landing/LandingSearch';
 import { HeaderCta } from '@/components/landing/HeaderCta';
+import { LandingSearch } from '@/components/landing/LandingSearch';
+import { Logo } from '@/components/Logo';
 import './landing.css';
 
 const TITLE = 'Clicoder · Códigos CIE-10 a partir de tus informes clínicos';
 const DESCRIPTION =
-  'Pega un informe clínico y obtén códigos CIE-10-ES sugeridos que tú validas o rechazas, con historial auditado. Busca y navega el catálogo completo, sin registrarte.';
+  'Pega un informe clínico y obtén diagnósticos CIE-10-ES sugeridos que tú validas o rechazas, con historial. Busca y navega el catálogo sin registrarte.';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -44,432 +47,320 @@ export default function Landing() {
     <div className={`lp ${serif.variable}`}>
       <script
         type="application/ld+json"
-        // '<' escapado para que el contenido no pueda cerrar la etiqueta <script>
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <a className="lp-skip" href="#contenido">
         Saltar al contenido
       </a>
-      <div className="lp-w">
-        <header className="lp-header">
+
+      <header className="lp-nav">
+        <div className="lp-w lp-navin">
           <Link href="/" className="lp-logo">
-            <span className="lp-mk" aria-hidden />
+            <Logo size={46} />
             Clicoder
           </Link>
-          <nav className="lp-nav" aria-label="Principal">
-            <a className="h" href="#como-funciona">
-              Cómo funciona
-            </a>
-            <a className="h" href="#catalogo">
-              Catálogo
-            </a>
-            <a className="h" href="#buscar">
-              Buscar
-            </a>
-            <a className="h" href="#preguntas">
-              Preguntas
-            </a>
-            <HeaderCta />
+          <nav className="lp-links" aria-label="Principal">
+            <a href="#catalogo">Catálogo</a>
+            <a href="#producto">Producto</a>
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="#preguntas">Preguntas</a>
           </nav>
-        </header>
-      </div>
+          <div className="lp-navcta">
+            <HeaderCta />
+            <Link href="/app" prefetch={false} className="lp-btn p">
+              Empezar ahora
+            </Link>
+          </div>
+        </div>
+      </header>
 
       <main id="contenido">
-        <div className="lp-w">
-          <div className="lp-hero">
-            <div>
-              <h1>
-                Del informe al código, <em>sin perder el criterio.</em>
-              </h1>
-              <p className="lp-lead">
-                Pega la nota clínica. Te proponemos códigos CIE-10-ES; tú decides cuáles valen, y de
-                cada decisión queda constancia.
-              </p>
-              <div className="lp-cta">
-                <Link href="/app" prefetch={false} className="lp-pill lg">
-                  Probar con un informe →
-                </Link>
-                <a href="#buscar" className="lp-link">
-                  Buscar un código
-                </a>
-              </div>
+        <section className="lp-hero">
+          <div className="lp-w">
+            <span className="lp-badge">
+              <b>CIE-10-ES</b>Buscador público, sin registrarte
+            </span>
+            <h1>
+              Pega el informe.
+              <br />
+              <em>Recibe los códigos CIE&#8209;10.</em>
+            </h1>
+            <p className="lp-sub">
+              Un asistente de IA propone los diagnósticos CIE&#8209;10 a partir del texto libre. Tú
+              validas o rechazas cada uno, y todo queda registrado.
+            </p>
+            <div className="lp-cta">
+              <Link href="/app" prefetch={false} className="lp-btn p lg">
+                Empezar ahora →
+              </Link>
+              <a href="#catalogo" className="lp-btn o lg">
+                Explorar el catálogo
+              </a>
             </div>
-            <div>
-              <div className="lp-note">
-                <div className="lp-tag">
-                  <span>Informe · urgencias</span>
-                  <span>3 códigos</span>
+            <p className="lp-fine">Tus datos son tuyos: expórtalos o elimínalos cuando quieras.</p>
+            <div className="lp-shot">
+              <div className="lp-frame">
+                <div className="lp-bar">
+                  <i />
+                  <i />
+                  <i />
+                  <span>clicoder.app/app</span>
                 </div>
-                <p>
-                  Varón de 68 años, fumador, que acude por <mark>disnea de esfuerzo</mark>
-                  <sup>1</sup> y tos productiva de tres semanas. Antecedentes de{' '}
-                  <mark>hipertensión arterial</mark>
-                  <sup>2</sup> y <mark>diabetes mellitus tipo 2</mark>
-                  <sup>3</sup> en tratamiento.
-                </p>
-                <div className="lp-row">
-                  <i>1</i>
-                  <b>R06.09</b>
-                  <span>Otras disneas</span>
-                  <span className="s">VALIDADO</span>
-                </div>
-                <div className="lp-row">
-                  <i>2</i>
-                  <b>I10</b>
-                  <span>Hipertensión esencial</span>
-                  <span className="s">VALIDADO</span>
-                </div>
-                <div className="lp-row">
-                  <i>3</i>
-                  <b>E11.9</b>
-                  <span>Diabetes mellitus tipo 2 sin complicaciones</span>
-                  <span className="s r">RECHAZADO</span>
+                <div className="img">
+                  <Image
+                    src="/landing/informe.png"
+                    width={1920}
+                    height={1080}
+                    priority
+                    unoptimized
+                    alt="Captura de la aplicación: un informe clínico analizado con tres diagnósticos propuestos, cada uno con su confianza y botones para validar o rechazar"
+                  />
+                  <div className="lp-fade" />
                 </div>
               </div>
-              <p className="lp-fine">Ejemplo ilustrativo, con datos ficticios.</p>
+              <div className="lp-float a" aria-hidden>
+                <div className="d" style={{ background: '#dcfce7', color: '#15803d' }}>
+                  ✓
+                </div>
+                <div>
+                  Validado<small>I10 · Hipertensión esencial</small>
+                </div>
+              </div>
+              <div className="lp-float b" aria-hidden>
+                <div className="d" style={{ background: '#e0e7ff', color: '#1d4fd0', width: 44 }}>
+                  94%
+                </div>
+                <div>
+                  Confianza<small>con los términos que la originan</small>
+                </div>
+              </div>
             </div>
           </div>
+        </section>
 
-          <section className="lp-section" id="como-funciona">
-            <div className="lp-idx">
-              <h2 className="lp-idxh">01 — Cómo funciona</h2>
-              <span>3 pasos</span>
+        <section className="lp-sec" id="catalogo">
+          <div className="lp-w">
+            <div className="lp-head">
+              <span className="lp-eyebrow">Catálogo</span>
+              <h2>
+                Toda la CIE&#8209;10&#8209;ES,
+                <br />
+                <em>a unas pulsaciones.</em>
+              </h2>
+              <p className="lp-lead">
+                Diagnósticos y procedimientos, buscables por código o por palabra. Sin registrarte.
+              </p>
             </div>
-            <div className="lp-step">
-              <div className="n" aria-hidden>
-                1
-              </div>
-              <div>
-                <h3>Pega el informe</h3>
-                <p>
-                  Texto libre, tal como lo escribes. Sin plantillas ni campos obligatorios:
-                  urgencias, alta, evolución.
-                </p>
-              </div>
-              <div className="lp-mini">
-                <div className="lp-tag">Nuevo análisis</div>
-                <div className="lp-ta">
-                  Mujer de 54 años con dolor torácico opresivo de inicio brusco, irradiado a brazo
-                  izquierdo
-                  <span className="lp-caret" aria-hidden />
-                </div>
-              </div>
+            <LandingSearch />
+          </div>
+        </section>
+
+        <section className="lp-sec" id="producto">
+          <div className="lp-w">
+            <div className="lp-head">
+              <span className="lp-eyebrow">Qué hace</span>
+              <h2>
+                Menos tiempo codificando.
+                <br />
+                <em>Más criterio clínico.</em>
+              </h2>
+              <p className="lp-lead">
+                Una herramienta de apoyo pensada para quien codifica a diario.
+              </p>
             </div>
-            <div className="lp-step">
-              <div className="n" aria-hidden>
-                2
-              </div>
-              <div>
-                <h3>Revisa lo que propone</h3>
+            <div className="lp-bento">
+              <div className="lp-card c7">
+                <h3>Propone, con su porqué.</h3>
                 <p>
-                  Cada código llega con su descripción, su jerarquía y un enlace a su ficha en el
-                  catálogo.
+                  Cada código llega con su confianza, los términos del informe que lo originan y su
+                  jerarquía. Validas con un clic o rechazas indicando el motivo.
                 </p>
-              </div>
-              <div className="lp-mini">
-                <div className="lp-tag">Códigos sugeridos</div>
-                <div className="lp-chip">
-                  <b>R07.89</b>
-                  <em>Otro dolor torácico</em>
-                  <span>R07</span>
-                </div>
-                <div className="lp-chip">
-                  <b>I20.0</b>
-                  <em>Angina inestable</em>
-                  <span>I20</span>
-                </div>
-                <div className="lp-chip">
-                  <b>R07.9</b>
-                  <em>Dolor torácico no especificado</em>
-                  <span>R07</span>
+                <div className="lp-vis lp-shotc">
+                  <Image
+                    src="/landing/codigos.png"
+                    width={640}
+                    height={320}
+                    unoptimized
+                    alt="Dos diagnósticos propuestos, con su confianza, los términos detectados y los botones Validar y Rechazar"
+                  />
                 </div>
               </div>
-            </div>
-            <div className="lp-step">
-              <div className="n" aria-hidden>
-                3
-              </div>
-              <div>
-                <h3>Valida o rechaza</h3>
+              <div className="lp-card c5 lp-dark">
+                <h3>Cada código, en su sitio.</h3>
                 <p>
-                  Un clic para validar. Rechazar exige un motivo, para que la decisión se entienda
-                  meses después.
+                  Del capítulo a la subcategoría. Entra en cualquier código y ve de dónde cuelga y
+                  qué hay debajo.
                 </p>
+                <nav
+                  className="lp-tree"
+                  aria-label="Jerarquía de J45 Asma: capítulo J, bloque J40–J47 y subcódigos"
+                >
+                  <span className="l">
+                    <Link href="/codes/J" prefetch={false} className="c">
+                      J
+                    </Link>{' '}
+                    <span className="d">Aparato respiratorio</span>
+                  </span>
+                  <span className="l">
+                    └ <span className="c">J40–J47</span>
+                  </span>
+                  <span className="l">
+                    {'  '}└{' '}
+                    <Link href="/codes/J45" prefetch={false} className="cur">
+                      J45 Asma
+                    </Link>
+                  </span>
+                  <span className="l">
+                    {'    '}├{' '}
+                    <Link href="/codes/J45.2" prefetch={false} className="c">
+                      J45.2
+                    </Link>{' '}
+                    <span className="d">leve intermitente</span>
+                  </span>
+                  <span className="l">
+                    {'    '}├{' '}
+                    <Link href="/codes/J45.3" prefetch={false} className="c">
+                      J45.3
+                    </Link>{' '}
+                    <span className="d">leve persistente</span>
+                  </span>
+                  <span className="l">
+                    {'    '}└{' '}
+                    <Link href="/codes/J45.9" prefetch={false} className="c">
+                      J45.9
+                    </Link>{' '}
+                    <span className="d">no especificada</span>
+                  </span>
+                </nav>
               </div>
-              <div className="lp-mini">
-                <div className="lp-tag">Rechazar I20.0</div>
-                <div className="lp-reject">
-                  <small>MOTIVO</small>
+              <div className="lp-card c6">
+                <h3>Todo queda registrado.</h3>
+                <p>
+                  Qué se validó o rechazó, cuándo y por qué. Cada análisis es una conversación que
+                  retomas.
+                </p>
+                <div className="lp-vis lp-log">
+                  <p className="lp-tag">
+                    <span>Historial · ejemplo</span>
+                  </p>
                   <div>
-                    Sin evidencia de angina inestable en el informe; solo dolor de características
-                    atípicas.
+                    <span className="lp-pillk ok">VALIDADO</span>
+                    <span>I10 Hipertensión esencial</span>
+                  </div>
+                  <div>
+                    <span className="lp-pillk no">RECHAZADO</span>
+                    <span>
+                      E11.9 Diabetes tipo 2<small>Motivo: el informe indica diabetes tipo 1.</small>
+                    </span>
+                  </div>
+                  <div>
+                    <span className="lp-pillk ok">VALIDADO</span>
+                    <span>E10.9 Diabetes tipo 1</span>
                   </div>
                 </div>
               </div>
-            </div>
-          </section>
-        </div>
-
-        <div className="lp-dark" id="catalogo">
-          <div className="lp-w">
-            <div className="lp-idx">
-              <span>02 — Catálogo</span>
-              <span>CIE-10-ES</span>
-            </div>
-            <div className="lp-two">
-              <div>
-                <h2>Cada código, en su sitio.</h2>
-                <p>
-                  Entra en cualquier código y ve de dónde cuelga y qué hay debajo. Del capítulo a la
-                  subcategoría, con diagnósticos, procedimientos y sustancias químicas en el mismo
-                  catálogo.
-                </p>
-                <p>
-                  <Link href="/codes/J45" prefetch={false} className="lp-link">
-                    Ver un ejemplo: J45 Asma →
-                  </Link>
-                </p>
-              </div>
-              <nav
-                className="lp-tree"
-                aria-label="Jerarquía de J45 Asma: capítulo J, bloque J40–J47 y subcódigos"
-              >
-                <span className="l">
-                  <Link href="/codes/J" prefetch={false} className="c">
-                    J
-                  </Link>{' '}
-                  <span className="d">Aparato respiratorio</span>
-                </span>
-                <span className="l">
-                  └ <span className="c">J40–J47</span>{' '}
-                  <span className="d">Vías respiratorias inferiores</span>
-                </span>
-                <span className="l">
-                  {' '}
-                  └{' '}
-                  <Link href="/codes/J45" prefetch={false} className="cur">
-                    J45 Asma
-                  </Link>
-                </span>
-                <span className="l">
-                  {' '}
-                  ├{' '}
-                  <Link href="/codes/J45.2" prefetch={false} className="c">
-                    J45.2
-                  </Link>{' '}
-                  <span className="d">leve intermitente</span>
-                </span>
-                <span className="l">
-                  {' '}
-                  ├{' '}
-                  <Link href="/codes/J45.3" prefetch={false} className="c">
-                    J45.3
-                  </Link>{' '}
-                  <span className="d">leve persistente</span>
-                </span>
-                <span className="l">
-                  {' '}
-                  ├{' '}
-                  <Link href="/codes/J45.4" prefetch={false} className="c">
-                    J45.4
-                  </Link>{' '}
-                  <span className="d">moderada persistente</span>
-                </span>
-                <span className="l">
-                  {' '}
-                  └{' '}
-                  <Link href="/codes/J45.9" prefetch={false} className="c">
-                    J45.9
-                  </Link>{' '}
-                  <span className="d">no especificada</span>
-                </span>
-              </nav>
-            </div>
-          </div>
-        </div>
-
-        <div className="lp-w">
-          <section className="lp-section">
-            <div className="lp-idx">
-              <span>03 — Buscador</span>
-              <span>sin registro</span>
-            </div>
-            <div className="lp-sec">
-              <div>
-                <h2>Busca por código o por palabra.</h2>
-                <p>
-                  Escribe <span className="lp-mono">J45</span> o simplemente «asma». Verás los
-                  códigos que empiezan por lo que escribes o cuya descripción lo contiene, cada uno
-                  con su ficha y su jerarquía.
-                </p>
-                <ul className="lp-list">
+              <div className="lp-card c6">
+                <h3>Tus datos, tuyos.</h3>
+                <p>Los informes se asocian solo a tu cuenta.</p>
+                <ul className="lp-vis lp-data">
                   <li>
-                    <b>Por código</b> — <span className="lp-mono">J45</span> lista todo lo que
-                    cuelga de él
+                    <Download size={20} aria-hidden />
+                    Exporta todo lo que hay en tu cuenta
                   </li>
                   <li>
-                    <b>Por palabra</b> — «hipertensión» encuentra las descripciones que la mencionan
+                    <Trash2 size={20} aria-hidden />
+                    Elimina tu cuenta y sus datos cuando quieras
                   </li>
                   <li>
-                    <b>Sin cuenta</b> — el buscador y las fichas son públicos
+                    <ShieldCheck size={20} aria-hidden />
+                    Anonimiza el informe antes de pegarlo
                   </li>
                 </ul>
-              </div>
-              <LandingSearch />
-            </div>
-          </section>
-
-          <section className="lp-section">
-            <div className="lp-idx">
-              <span>04 — Auditoría</span>
-              <span />
-            </div>
-            <div className="lp-sec">
-              <div className="lp-mini lp-log">
-                <div className="lp-tag">Historial · ejemplo</div>
-                <div>
-                  <time>10:42</time>
+                <div className="lp-langs" aria-label="Idiomas de la interfaz">
                   <span>
-                    <b className="ok">VALIDADO</b> I10 Hipertensión esencial
+                    <b>ES</b>Español
                   </span>
-                </div>
-                <div>
-                  <time>10:43</time>
                   <span>
-                    <b className="no">RECHAZADO</b> E11.9 Diabetes mellitus tipo 2
-                    <i>Motivo: el informe indica diabetes tipo 1.</i>
+                    <b>EN</b>English
                   </span>
-                </div>
-                <div>
-                  <time>10:51</time>
                   <span>
-                    <b className="ok">VALIDADO</b> E10.9 Diabetes mellitus tipo 1
+                    <b>FR</b>Français
                   </span>
-                </div>
-              </div>
-              <div>
-                <h2>Cada decisión, con su motivo.</h2>
-                <p>
-                  Qué código se validó o rechazó, cuándo y por qué. Si alguien pregunta por qué un
-                  informe se codificó así, la respuesta está en el historial.
-                </p>
-                <p>
-                  Cada análisis es una conversación que puedes retomar, y las borradas pasan por una
-                  papelera antes de eliminarse.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="lp-section">
-            <div className="lp-idx">
-              <span>05 — Idiomas</span>
-              <span>5</span>
-            </div>
-            <div className="lp-sec">
-              <div>
-                <h2>Interfaz en cinco idiomas.</h2>
-                <p>
-                  Español, inglés, francés, italiano y alemán. Las descripciones de los códigos son
-                  las oficiales de la CIE-10-ES, en español.
-                </p>
-              </div>
-              <div className="lp-mini">
-                <div className="lp-langs">
-                  <span className="k">ES</span>
-                  <span className="v">
-                    <b>Validar</b> <span>· Rechazar · Nuevo análisis</span>
+                  <span>
+                    <b>IT</b>Italiano
                   </span>
-                  <span className="k">EN</span>
-                  <span className="v">
-                    <b>Validate</b> <span>· Reject · New analysis</span>
-                  </span>
-                  <span className="k">FR</span>
-                  <span className="v">
-                    <b>Valider</b> <span>· Rejeter · Nouvelle analyse</span>
-                  </span>
-                  <span className="k">IT</span>
-                  <span className="v">
-                    <b>Valida</b> <span>· Rifiuta · Nuova analisi</span>
-                  </span>
-                  <span className="k">DE</span>
-                  <span className="v">
-                    <b>Validieren</b> <span>· Ablehnen · Neue Analyse</span>
+                  <span>
+                    <b>DE</b>Deutsch
                   </span>
                 </div>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="lp-section">
-            <div className="lp-idx">
-              <h2 className="lp-idxh">06 — Para quién</h2>
-              <span />
+        <section className="lp-sec lp-band" id="como-funciona">
+          <div className="lp-w">
+            <div className="lp-head">
+              <span className="lp-eyebrow">Cómo funciona</span>
+              <h2>
+                Tres pasos. <em>Tú al mando.</em>
+              </h2>
             </div>
-            <div className="lp-who">
-              <div>
-                <h3>Médicos</h3>
-                <p>Que codifican sus propios informes y quieren hacerlo rápido y con criterio.</p>
+            <div className="lp-steps">
+              <div className="lp-step">
+                <span className="n" aria-hidden>
+                  1
+                </span>
+                <h3>Pega el informe</h3>
+                <p>Texto libre, tal como lo escribes. Sin plantillas.</p>
               </div>
-              <div>
-                <h3>Codificadores y documentalistas</h3>
-                <p>Que revisan y necesitan trazabilidad de cada código asignado.</p>
+              <div className="lp-step">
+                <span className="n" aria-hidden>
+                  2
+                </span>
+                <h3>Revisa las propuestas</h3>
+                <p>Diagnósticos con su confianza y los términos que los justifican.</p>
               </div>
-              <div>
-                <h3>Estudiantes</h3>
-                <p>Que aprenden la CIE-10 navegando su jerarquía y buscando por descripción.</p>
+              <div className="lp-step">
+                <span className="n" aria-hidden>
+                  3
+                </span>
+                <h3>Valida o rechaza</h3>
+                <p>Un clic para validar. Rechazar pide un motivo.</p>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="lp-section">
-            <div className="lp-idx">
-              <h2 className="lp-idxh">07 — Tus datos</h2>
-              <span />
+        <section className="lp-sec" id="preguntas">
+          <div className="lp-w lp-faqgrid">
+            <div className="lp-left">
+              <span className="lp-eyebrow">Preguntas</span>
+              <h2>
+                Preguntas
+                <br />
+                <em>frecuentes.</em>
+              </h2>
+              <p className="lp-lead">Lo esencial antes de empezar.</p>
             </div>
-            <dl className="lp-dl">
-              <div>
-                <dt>Tuyos, y de nadie más</dt>
-                <dd>Los informes se asocian solo a tu cuenta.</dd>
-              </div>
-              <div>
-                <dt>Los exportas</dt>
-                <dd>Descarga todo lo que hay en tu cuenta cuando quieras.</dd>
-              </div>
-              <div>
-                <dt>Los borras</dt>
-                <dd>Elimina tu cuenta y sus datos desde la propia aplicación.</dd>
-              </div>
-              <div>
-                <dt>Datos clínicos</dt>
-                <dd>
-                  Te recomendamos no pegar datos identificativos del paciente: anonimiza el informe
-                  antes.
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="lp-section lp-faq" id="preguntas">
-            <div className="lp-idx" style={{ marginBottom: 8 }}>
-              <h2 className="lp-idxh">08 — Preguntas</h2>
-              <span />
+            <div className="lp-faq">
+              {FAQ.map(({ q, a }, i) => (
+                <details key={q} open={i === 0}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
             </div>
-            {FAQ.map(({ q, a }, i) => (
-              <details key={q} open={i === 0}>
-                <summary>{q}</summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </section>
+          </div>
+        </section>
 
-          <section className="lp-big">
+        <div className="lp-w">
+          <section className="lp-final">
             <h2>
-              Pega el próximo
-              <br />
-              informe.
+              Empieza con tu <em>próximo informe.</em>
             </h2>
-            <Link href="/app" prefetch={false} className="lp-pill lg">
+            <p>Crea tu cuenta y analiza el primero en un minuto.</p>
+            <Link href="/app" prefetch={false} className="lp-btn p lg">
               Crear cuenta →
             </Link>
           </section>
@@ -478,11 +369,36 @@ export default function Landing() {
 
       <footer className="lp-foot">
         <div className="lp-w">
-          <span>
-            © 2026 Clicoder · Herramienta de apoyo a la codificación.
-            <br />
-            No sustituye el criterio clínico ni constituye consejo médico.
-          </span>
+          <div className="lp-fg">
+            <div>
+              <Link href="/" className="lp-logo" style={{ fontSize: 20 }}>
+                <Logo size={34} />
+                Clicoder
+              </Link>
+              <p style={{ maxWidth: 300, marginTop: 14 }}>
+                Asistente de codificación CIE-10-ES para informes clínicos.
+              </p>
+            </div>
+            <div>
+              <p className="lp-fh">Producto</p>
+              <a href="#como-funciona">Cómo funciona</a>
+              <a href="#catalogo">Catálogo</a>
+              <a href="#preguntas">Preguntas</a>
+            </div>
+            <div>
+              <p className="lp-fh">Cuenta</p>
+              <Link href="/app" prefetch={false}>
+                Acceder
+              </Link>
+              <Link href="/app" prefetch={false}>
+                Crear cuenta
+              </Link>
+            </div>
+          </div>
+          <div className="lp-disc">
+            <span>© 2026 Clicoder</span>
+            <span>Herramienta de apoyo a la codificación. No sustituye el criterio clínico.</span>
+          </div>
         </div>
       </footer>
     </div>

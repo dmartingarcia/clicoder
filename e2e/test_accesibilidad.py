@@ -146,7 +146,7 @@ class TestEstructura:
 
     def test_los_controles_decorativos_no_se_anuncian(self, pagina):
         landing(pagina)
-        assert pagina.locator("span.lp-mk").get_attribute("aria-hidden") is not None
+        assert pagina.locator("svg.lp-mk").first.get_attribute("aria-hidden") is not None
         assert pagina.locator("h2:visible").count() >= 5
 
 
@@ -248,8 +248,8 @@ class TestResponsive:
     def test_los_botones_principales_son_tocables_en_movil(self, pagina):
         pagina.set_viewport_size({"width": 390, "height": 844})
         landing(pagina)
-        for nombre in ("Probar con un informe", "Crear cuenta"):
-            caja = pagina.get_by_role("link", name=re.compile(nombre)).first.bounding_box()
+        for zona, nombre in ((".lp-hero", "Empezar ahora"), (".lp-final", "Crear cuenta")):
+            caja = pagina.locator(zona).get_by_role("link", name=re.compile(nombre)).first.bounding_box()
             assert caja["height"] >= 44, f"«{nombre}» mide {caja['height']}px de alto (mínimo 44)"
         caja = pagina.get_by_role("searchbox").bounding_box()
         assert caja["height"] >= 44, f"el buscador mide {caja['height']}px de alto"
@@ -268,13 +268,15 @@ class TestResponsive:
     def test_con_movimiento_reducido_no_hay_animaciones(self, pagina):
         pagina.emulate_media(reduced_motion="reduce")
         landing(pagina)
-        assert pagina.locator(".lp-caret").evaluate("e => getComputedStyle(e).animationName") == "none"
+        assert pagina.locator(".lp-float").first.evaluate("e => getComputedStyle(e).animationName") == "none"
         pagina_inexistente(pagina)
         assert pagina.locator(".lp-ecg circle").evaluate("e => getComputedStyle(e).animationName") == "none"
         assert pagina.locator(".lp-ecg path").evaluate("e => getComputedStyle(e).animationName") == "none"
 
-    def test_con_movimiento_normal_el_electro_se_dibuja(self, pagina):
+    def test_con_movimiento_normal_las_animaciones_funcionan(self, pagina):
         pagina.emulate_media(reduced_motion="no-preference")
+        landing(pagina)
+        assert pagina.locator(".lp-float").first.evaluate("e => getComputedStyle(e).animationName") != "none"
         pagina_inexistente(pagina)
         assert pagina.locator(".lp-ecg path").evaluate("e => getComputedStyle(e).animationName") != "none"
 

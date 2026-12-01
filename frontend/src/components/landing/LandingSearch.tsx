@@ -2,13 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Search } from 'lucide-react';
 import { searchCie10, type Cie10Result } from '@/lib/cie10';
 
-const SUGGESTIONS = ['J45', 'asma', 'hipertensión', 'diabetes'];
+const SUGGESTIONS = ['J45', 'hipertensión', 'fractura fémur', 'hidromorfona', 'neumonía'];
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
 
-/** Buscador público: prefijo de código o texto contenido en la descripción (lo que hace la API). */
+const KIND: Record<Cie10Result['type'], string> = {
+  diagnosis: 'Diagnóstico',
+  procedure: 'Procedimiento',
+  chemical: 'Sustancia',
+};
+
 export function LandingSearch() {
   const [q, setQ] = useState('');
   const [found, setFound] = useState<{ term: string; items: Cie10Result[] } | null>(null);
@@ -33,32 +39,24 @@ export function LandingSearch() {
 
   return (
     <div className="lp-search" id="buscar">
-      <label htmlFor="lp-q" className="lp-tag">
-        <span>Buscar en la CIE-10-ES</span>
+      <label htmlFor="lp-q" className="lp-sr">
+        Buscar en la CIE-10-ES por código o por palabra
       </label>
-      <input
-        id="lp-q"
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="J45, asma, hipertensión…"
-        autoComplete="off"
-        spellCheck={false}
-        aria-controls="lp-results"
-      />
+      <div className="lp-bin">
+        <Search aria-hidden size={22} />
+        <input
+          id="lp-q"
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Busca por código o palabra…"
+          autoComplete="off"
+          spellCheck={false}
+          aria-controls="lp-results"
+        />
+      </div>
       <div className="lp-res" id="lp-results" aria-live="polite">
-        {!active && (
-          <>
-            <p className="lp-hint">Prueba con:</p>
-            <div className="lp-sugg">
-              {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" onClick={() => setQ(s)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+        {!active && <p className="lp-hint">Escribe al menos dos letras para buscar.</p>}
         {loading && <p className="lp-hint">Buscando…</p>}
         {active && !loading && items.length === 0 && (
           <p className="lp-hint">Sin resultados para «{term}».</p>
@@ -71,8 +69,16 @@ export function LandingSearch() {
           >
             <b>{r.code}</b>
             <em>{r.description}</em>
-            {r.type === 'chemical' && <span className="lp-kind">Sustancia</span>}
+            <span className="lp-kind">{KIND[r.type]}</span>
           </Link>
+        ))}
+      </div>
+      <div className="lp-chips">
+        <span>Prueba con</span>
+        {SUGGESTIONS.map((s) => (
+          <button key={s} type="button" onClick={() => setQ(s)}>
+            {s}
+          </button>
         ))}
       </div>
     </div>

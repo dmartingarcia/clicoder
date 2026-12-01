@@ -14,8 +14,8 @@ from conftest import FRONTEND, iniciar_sesion
 class TestLanding:
     def test_la_portada_es_la_landing_y_tiene_su_contenido(self, pagina):
         pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
-        expect(pagina.get_by_role("heading", level=1)).to_contain_text("Del informe al código")
-        expect(pagina.get_by_role("link", name="Probar con un informe")).to_be_visible()
+        expect(pagina.get_by_role("heading", level=1)).to_contain_text("Pega el informe")
+        expect(pagina.get_by_role("link", name=re.compile("Empezar ahora")).first).to_be_visible()
         expect(pagina.get_by_role("heading", name="Cada código, en su sitio.")).to_be_visible()
         assert "Clicoder" in pagina.title()
 
@@ -27,7 +27,7 @@ class TestLanding:
         bloques = re.findall(r'application/ld\+json">(.*?)</script>', html, re.S)
         datos = json.loads(bloques[0])
         faq = next(d for d in datos if d["@type"] == "FAQPage")
-        assert len(faq["mainEntity"]) == 6
+        assert len(faq["mainEntity"]) == 7
         # Las respuestas del FAQ son contenido visible, no solo JSON-LD.
         expect(pagina.get_by_text("¿Qué es la CIE-10?")).to_be_visible()
 
@@ -65,7 +65,7 @@ class TestLanding:
 
     def test_el_boton_principal_lleva_a_la_app_con_su_login(self, pagina):
         pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
-        pagina.get_by_role("link", name="Probar con un informe").click()
+        pagina.locator(".lp-hero").get_by_role("link", name=re.compile("Empezar ahora")).click()
         pagina.wait_for_url(re.compile("/app$"))
         expect(pagina.locator('input[type="email"]')).to_be_visible()
 
