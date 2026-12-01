@@ -424,7 +424,7 @@ function SuggestionCard({ content }: { content: string }) {
               <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-purple-200 rounded-lg shadow-lg overflow-hidden">
                 {suggestions.map((s) => (
                   <button
-                    key={s.code}
+                    key={`${s.type}-${s.code}-${s.description}`}
                     type="button"
                     onMouseDown={(e) => {
                       e.preventDefault();

@@ -64,9 +64,14 @@ export function LandingSearch() {
           <p className="lp-hint">Sin resultados para «{term}».</p>
         )}
         {items.map((r) => (
-          <Link key={r.code} href={`/codes/${r.code}`} prefetch={false}>
+          <Link
+            key={`${r.type}-${r.code}-${r.description}`}
+            href={`/codes/${r.code}`}
+            prefetch={false}
+          >
             <b>{r.code}</b>
             <em>{r.description}</em>
+            {r.type === 'chemical' && <span className="lp-kind">Sustancia</span>}
           </Link>
         ))}
       </div>

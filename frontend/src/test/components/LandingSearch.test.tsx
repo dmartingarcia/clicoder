@@ -49,6 +49,24 @@ describe('LandingSearch', () => {
     expect(screen.getByRole('link', { name: /J45\.2/ })).toHaveAttribute('href', '/codes/J45.2');
   });
 
+  it('shows a substance found by name, flagged as such, linking to its first code', async () => {
+    mockSearch([
+      {
+        code: 'T40.2X1',
+        description: 'hidromorfona',
+        type: 'chemical',
+        metadata: { all_codes: ['T40.2X1'] },
+      },
+      result('T40.2X1', 'Envenenamiento por otros opiáceos'),
+    ]);
+    renderWithProviders(<LandingSearch />);
+    await typeAndWait('hidromorfona');
+    expect(screen.getByText('Sustancia')).toBeInTheDocument();
+    const enlaces = screen.getAllByRole('link', { name: /T40\.2X1/ });
+    expect(enlaces).toHaveLength(2);
+    expect(enlaces[0]).toHaveAttribute('href', '/codes/T40.2X1');
+  });
+
   it('debounces: only the last term is queried', async () => {
     mockSearch([result('J45', 'Asma')]);
     renderWithProviders(<LandingSearch />);
