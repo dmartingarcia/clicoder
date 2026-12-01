@@ -49,6 +49,15 @@ class TestLanding:
         pagina.wait_for_url(re.compile("/codes/J45.2$"))
         expect(pagina.get_by_text("Asma leve intermitente").first).to_be_visible()
 
+    def test_el_buscador_encuentra_una_sustancia_por_su_nombre(self, pagina):
+        pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
+        pagina.get_by_role("searchbox").fill("hidromorfona")
+        fila = pagina.locator("#lp-results a").filter(has_text="hidromorfona")
+        expect(fila).to_be_visible()
+        expect(fila.get_by_text("Sustancia")).to_be_visible()
+        fila.click()
+        pagina.wait_for_url(re.compile("/codes/T40.2X1$"))
+
     def test_el_buscador_avisa_si_no_hay_resultados(self, pagina):
         pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
         pagina.get_by_role("searchbox").fill("zzzzqqq")

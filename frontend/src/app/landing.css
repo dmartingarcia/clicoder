@@ -163,3 +163,4 @@
 
 .lp-row>*{min-width:0}
 @media (max-width:760px){.lp-row{grid-template-columns:20px 64px 1fr}.lp-row .s{grid-column:2 / -1}}
+.lp-res .lp-kind{margin-left:auto;font:500 11px var(--font-geist-mono),monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:#eef2ff;border-radius:4px;padding:2px 8px;white-space:nowrap}
