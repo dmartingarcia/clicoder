@@ -9,7 +9,7 @@ const expand = (hex: string) =>
   hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join('')}` : hex;
 
 const vars = Object.fromEntries(
-  [...css.matchAll(/--([a-z]+):(#[0-9a-fA-F]{3,6})(?![0-9a-fA-F])/g)].map((m) => [
+  [...css.matchAll(/--([a-z0-9]+):(#[0-9a-fA-F]{3,6})(?![0-9a-fA-F])/g)].map((m) => [
     m[1],
     expand(m[2]),
   ])
@@ -34,33 +34,34 @@ const v = (name: string) => {
 
 // [descripción, color de texto, fondo, mínimo]. 4.5 = AA texto normal; 3 = AA texto grande y componentes.
 const PAIRS: [string, () => string, () => string, number][] = [
-  ['texto principal sobre papel', () => v('ink'), () => v('paper'), 4.5],
-  ['texto atenuado sobre papel', () => v('mute'), () => v('paper'), 4.5],
+  ['texto principal sobre el fondo', () => v('ink'), () => v('bg'), 4.5],
+  ['texto secundario sobre el fondo', () => v('soft'), () => v('bg'), 4.5],
+  ['texto atenuado sobre el fondo', () => v('mute'), () => v('bg'), 4.5],
   ['texto atenuado sobre tarjeta', () => v('mute'), () => v('card'), 4.5],
-  ['texto secundario sobre papel', () => v('soft'), () => v('paper'), 4.5],
-  ['acento sobre papel', () => v('accent'), () => v('paper'), 4.5],
-  ['acento sobre tarjeta', () => v('accent'), () => v('card'), 4.5],
-  ['acento sobre el degradado del héroe', () => v('accent'), () => '#ebefff', 4.5],
-  ['texto atenuado sobre el degradado del héroe', () => v('mute'), () => '#ebefff', 4.5],
-  ['blanco sobre botón (reposo)', () => '#ffffff', () => v('ink'), 4.5],
-  ['blanco sobre botón (hover)', () => '#ffffff', () => v('accent'), 4.5],
-  ['texto sobre resaltado', () => v('ink'), () => v('mark'), 4.5],
-  ['rechazado sobre tarjeta', () => '#b4341c', () => v('card'), 4.5],
-  ['rechazado sobre su caja', () => '#b4341c', () => '#fdf3ef', 4.5],
-  ['texto sobre la caja de rechazo', () => v('soft'), () => '#fdf3ef', 4.5],
-  ['texto atenuado sobre fila resaltada', () => v('mute'), () => '#eef2ff', 4.5],
-  ['acento sobre fila resaltada', () => v('accent'), () => '#eef2ff', 4.5],
-  ['párrafo sobre bloque oscuro', () => '#b9c1ee', () => v('dark'), 4.5],
-  ['rótulo sobre bloque oscuro', () => '#8f98cf', () => v('dark'), 4.5],
-  ['texto atenuado del árbol', () => '#8f98cf', () => '#131a49', 4.5],
-  ['códigos del árbol', () => '#67e8f9', () => '#131a49', 4.5],
-  ['texto de la fila actual del árbol', () => v('ink'), () => v('mark'), 4.5],
+  ['texto atenuado sobre etiqueta', () => v('mute'), () => v('chip'), 4.5],
+  ['azul de énfasis sobre el fondo', () => '#1d4fd0', () => v('bg'), 4.5],
+  ['azul de énfasis sobre tarjeta', () => '#1d4fd0', () => v('card'), 4.5],
+  ['azul de énfasis sobre etiqueta', () => '#1d4fd0', () => v('chip'), 4.5],
+  ['azul sobre el fondo (texto de gran tamaño en cursiva)', () => v('blue'), () => v('bg'), 3],
+  ['blanco sobre botón primario (hover)', () => '#ffffff', () => '#1d4fd0', 4.5],
+  ['blanco sobre botón primario (reposo)', () => '#ffffff', () => v('blue'), 4.5],
+  ['blanco sobre botón de la banda final', () => '#1d2f94', () => '#ffffff', 4.5],
+  ['blanco sobre la banda final, zona clara', () => '#ffffff', () => '#3560e0', 4.5],
+  ['blanco sobre la banda final, zona oscura', () => '#ffffff', () => '#2f2bb0', 4.5],
+  ['validado sobre su sello', () => '#15803d', () => '#dcfce7', 4.5],
+  ['rechazado sobre su sello', () => '#b91c1c', () => '#fee2e2', 4.5],
+  ['párrafo sobre tarjeta oscura (inicio)', () => '#b7c0ee', () => v('navy'), 4.5],
+  ['párrafo sobre tarjeta oscura (fin)', () => '#b7c0ee', () => '#17205a', 4.5],
+  ['texto atenuado del árbol', () => '#aab3e8', () => '#0a1030', 4.5],
+  ['códigos del árbol', () => '#67e8f9', () => '#0a1030', 4.5],
+  ['fila actual del árbol', () => v('ink'), () => '#b6eefb', 4.5],
+  ['marco del buscador', () => v('blue'), () => v('card'), 3],
   ['filetes y bordes de campos', () => v('ink'), () => v('card'), 3],
 ];
 
 describe('contraste WCAG 2.2 AA de la landing', () => {
   it('lee la paleta del CSS', () => {
-    for (const k of ['paper', 'ink', 'mute', 'accent', 'card', 'dark', 'mark', 'soft']) {
+    for (const k of ['bg', 'ink', 'mute', 'blue', 'card', 'navy', 'chip', 'soft']) {
       expect(vars[k]).toBeDefined();
     }
   });
@@ -68,9 +69,5 @@ describe('contraste WCAG 2.2 AA de la landing', () => {
   it.each(PAIRS)('%s', (_name, fg, bg, min) => {
     const ratio = contrast(fg(), bg());
     expect(ratio, `${fg()} sobre ${bg()} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(min);
-  });
-
-  it('el borde del buscador (ink) se distingue del fondo', () => {
-    expect(contrast(v('ink'), v('card'))).toBeGreaterThanOrEqual(3);
   });
 });

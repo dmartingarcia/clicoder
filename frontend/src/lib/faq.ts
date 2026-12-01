@@ -4,8 +4,12 @@ export const FAQ: { q: string; a: string }[] = [
     a: 'La Clasificación Internacional de Enfermedades, décima revisión, es el estándar de la OMS para codificar diagnósticos. En España se usa la modificación clínica CIE-10-ES, que además incluye procedimientos.',
   },
   {
-    q: '¿En qué se diferencia CIE-10-ES de la de la OMS?',
+    q: '¿En qué se diferencia la CIE-10-ES de la versión de la OMS?',
     a: 'Es la adaptación española: más específica y con codificación de procedimientos. Clicoder trabaja sobre ella.',
+  },
+  {
+    q: '¿Qué códigos propone el análisis?',
+    a: 'Diagnósticos. El buscador y las fichas incluyen además los procedimientos de la CIE-10-ES.',
   },
   {
     q: '¿Qué fiabilidad tienen las sugerencias?',

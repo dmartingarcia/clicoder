@@ -12,11 +12,10 @@ const hasSession = () => {
   }
 };
 
-/** "Acceder" para visitantes; "Ir a la app" si ya hay sesión guardada. */
 export function HeaderCta() {
   const loggedIn = useSyncExternalStore(subscribe, hasSession, () => false);
   return (
-    <Link href="/app" className="lp-pill">
+    <Link href="/app" prefetch={false} className="lp-btn g">
       {loggedIn ? 'Ir a la app' : 'Acceder'}
     </Link>
   );

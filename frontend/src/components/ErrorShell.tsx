@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Logo } from '@/components/Logo';
 import { serif } from '@/lib/fonts';
 import '@/app/landing.css';
 
@@ -30,7 +31,7 @@ export function ErrorShell({ tag, title, lead, pulse = 'flat', sheet, actions, c
       <div className="lp-w">
         <header className="lp-header">
           <Link href="/" className="lp-logo">
-            <span className="lp-mk" aria-hidden />
+            <Logo size={40} />
             Clicoder
           </Link>
         </header>
