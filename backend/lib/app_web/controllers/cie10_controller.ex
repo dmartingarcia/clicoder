@@ -177,7 +177,8 @@ defmodule AppWeb.Cie10Controller do
         |> json(%{error: "Code not found"})
 
       entry ->
-        json(conn, %{result: format_result(entry)})
+        result = entry |> format_result() |> Map.put(:substances, substances_for(entry.code))
+        json(conn, %{result: result})
     end
   end
 
@@ -324,6 +325,15 @@ defmodule AppWeb.Cie10Controller do
         where: ^words_match(q, :name),
         order_by: [asc: fragment("length(?)", s.name), asc: s.name],
         limit: ^limit
+    )
+  end
+
+  defp substances_for(code) do
+    Repo.all(
+      from s in Cie10Substance,
+        where: fragment("? = ANY(?)", ^code, s.codes),
+        order_by: fragment("lower(?)", s.name),
+        select: s.name
     )
   end
 
