@@ -29,10 +29,10 @@ function memoria() {
   const [, minutos] = buscar(t.objetivo, /(\d+)~?minutos de media/, f.objetivo);
   const [, informes, objetivo] = buscar(
     t.conclusiones,
-    /entrenado sobre (\d+) documentos con ([\d.]+) códigos objetivo/,
+    /entrenado sobre (\d+) documentos con ([\d.]+) códigos objetivo/i,
     f.conclusiones,
   );
-  const [, candidatos, evaluados] = buscar(t.conclusiones, /de (\w+) modelos candidatos, (\w+) evaluados/, f.conclusiones);
+  const [, candidatos, evaluados] = buscar(t.conclusiones, /(\w+) modelos candidatos, (\w+) evaluados/, f.conclusiones);
   const [, pivotes] = buscar(t.plan, /tres pivotes \(([A-Z, ]+)\)/, f.plan);
   const [, porPivote] = buscar(t.plan, /cada pivote genera (\d+) paráfrasis/, f.plan);
   buscar(t.plan, /se descartó porque empeoró/, f.plan);
