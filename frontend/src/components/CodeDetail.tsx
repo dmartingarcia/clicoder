@@ -220,6 +220,24 @@ export function CodeDetail({ code, entry, initialChildren: children, ancestors }
           </Card>
         )}
 
+        {entry?.substances && entry.substances.length > 0 && (
+          <Card className="p-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-3">
+              {t('cie10.substances')} ({entry.substances.length})
+            </h2>
+            <ul className="flex flex-wrap gap-1.5">
+              {entry.substances.map((name) => (
+                <li
+                  key={name}
+                  className="text-xs text-gray-700 bg-gray-100 rounded px-2 py-1 leading-snug"
+                >
+                  {name}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+
         {(ancestors.length > 0 || children.length > 0) && (
           <Card className="p-4">
             <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-3 flex items-center gap-1">

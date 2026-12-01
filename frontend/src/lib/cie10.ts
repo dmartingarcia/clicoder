@@ -5,6 +5,7 @@ export interface Cie10Result {
   description: string;
   type: 'diagnosis' | 'procedure' | 'chemical';
   metadata: Record<string, unknown>;
+  substances?: string[];
 }
 
 export async function searchCie10(q: string, limit = 8): Promise<Cie10Result[]> {

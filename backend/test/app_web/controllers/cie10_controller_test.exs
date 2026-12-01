@@ -119,6 +119,23 @@ defmodule AppWeb.Cie10ControllerTest do
     end
   end
 
+  describe "show/2 con sustancias" do
+    test "lista los nombres de las sustancias que apuntan al código", %{conn: conn} do
+      Repo.insert!(%Cie10Substance{name: "morfina", codes: ["A00", "A00.1"]})
+      Repo.insert!(%Cie10Substance{name: "Hidromorfona", codes: ["A00"]})
+      Repo.insert!(%Cie10Substance{name: "otra", codes: ["Z99"]})
+
+      result = json_response(get(conn, ~p"/api/cie10/codes/A00"), 200)["result"]
+
+      assert result["substances"] == ["Hidromorfona", "morfina"]
+    end
+
+    test "sin sustancias devuelve una lista vacía", %{conn: conn} do
+      result = json_response(get(conn, ~p"/api/cie10/codes/A00.0"), 200)["result"]
+      assert result["substances"] == []
+    end
+  end
+
   describe "search/2 de sustancias" do
     setup do
       Repo.insert!(%Cie10Substance{

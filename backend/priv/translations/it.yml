@@ -173,6 +173,7 @@ cie10:
   variant_codes: "Codici varianti"
   subcategories: "Sottocategorie"
   hierarchy: "Gerarchia"
+  substances: "Sostanze"
   expand: "Espandi"
   collapse: "Comprimi"
   category: "Categoria"
