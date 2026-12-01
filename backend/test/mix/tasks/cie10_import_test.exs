@@ -60,6 +60,25 @@ defmodule Mix.Tasks.Cie10.ImportTest do
     assert Repo.get_by(Cie10Code, code: "T51.3X1").type == "chemical"
   end
 
+  # En el catálogo real, 1.458 de los 1.476 códigos de la tabla de químicos son también códigos de
+  # diagnóstico (T40.2X1...). Importar los químicos no puede sobrescribir esos diagnósticos con el
+  # nombre de la sustancia: el buscador y las fichas mostrarían "hidromorfona" en vez del diagnóstico.
+  test "los químicos no pisan a un diagnóstico que comparte código", %{dir: dir} do
+    File.write!(
+      Path.join(dir, "cie10-es-diagnoses.csv"),
+      @diagnosticos <> "T51.3X1,Efecto tóxico de otros alcoholes,0,0,0,1,0,0,\n"
+    )
+
+    Import.run([dir])
+
+    pisado = Repo.get_by(Cie10Code, code: "T51.3X1")
+    assert pisado.type == "diagnosis"
+    assert pisado.description == "Efecto tóxico de otros alcoholes"
+
+    # Un código que solo existe como químico sí se importa.
+    assert Repo.get_by(Cie10Code, code: "T51.3X2").type == "chemical"
+  end
+
   test "conserva los indicadores clínicos de cada diagnóstico", %{dir: dir} do
     Import.run([dir])
 
