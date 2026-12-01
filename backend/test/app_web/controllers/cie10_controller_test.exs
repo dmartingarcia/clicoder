@@ -118,6 +118,18 @@ defmodule AppWeb.Cie10ControllerTest do
     end
   end
 
+  describe "índices de búsqueda" do
+    test "existen los índices de trigramas", %{conn: _conn} do
+      %{rows: rows} =
+        Repo.query!(
+          "SELECT indexname FROM pg_indexes WHERE tablename = 'cie10_codes' AND indexname LIKE '%trgm%'"
+        )
+
+      nombres = rows |> List.flatten() |> Enum.sort()
+      assert nombres == ["cie10_codes_code_trgm_idx", "cie10_codes_description_trgm_idx"]
+    end
+  end
+
   describe "children/2 has_children" do
     test "flags children that have descendants", %{conn: conn} do
       Repo.insert!(%Cie10Code{
