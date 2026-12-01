@@ -73,8 +73,13 @@
   },
   {
    "titulo": "Cierre",
-   "minutos": 1.0,
-   "texto": "Para terminar. Hay un prototipo completo, desde que se lee el informe hasta que el codificador decide, con trazabilidad, y un resultado que queda segundo en la comparativa de referencia. Con una salvedad honesta: es viabilidad técnica, y la utilidad clínica sigue sin medirse. ¿Lo siguiente? Probarlo con codificadores de verdad y medir cuánto tiempo ahorran, ampliar a procedimientos, aprender de sus correcciones y entrenar con más informes, que es donde más margen hay. El coste estimado fue de unos doce mil quinientos euros y trescientas setenta y seis horas de trabajo. Y ahora sí, mil gracias a mis directores, a Raquel, a mi madre y al tribunal por su tiempo. Estaré encantado de responder a todas las preguntas."
+   "minutos": 0.75,
+   "texto": "Para terminar. Hay un prototipo completo, desde que se lee el informe hasta que el codificador decide, con trazabilidad, y un resultado que queda segundo en la comparativa de referencia. Con una salvedad honesta: es viabilidad técnica, y la utilidad clínica sigue sin medirse. ¿Lo siguiente? Probarlo con codificadores de verdad y medir cuánto tiempo ahorran, ampliar a procedimientos, aprender de sus correcciones y entrenar con más informes, que es donde más margen hay. El coste estimado fue de unos doce mil quinientos euros y trescientas setenta y seis horas de trabajo."
+  },
+  {
+   "titulo": "Gracias",
+   "minutos": 0.25,
+   "texto": "Y ahora sí: mil gracias a mis directores, a Raquel, a mi madre y al tribunal por su tiempo. Estaré encantado de responder a todas las preguntas."
   }
  ]
 }
