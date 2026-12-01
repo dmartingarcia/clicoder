@@ -3,6 +3,8 @@ import { getSitemapPage } from '@/lib/cie10-server';
 import { SITE_URL } from '@/lib/site';
 import { SITEMAP_PAGE_SIZE } from '@/lib/sitemap-config';
 
+const LEGAL_PATHS = ['/aviso-legal', '/privacidad', '/cookies'];
+
 export const dynamic = 'force-dynamic';
 
 export async function generateSitemaps() {
@@ -25,6 +27,14 @@ export default async function sitemap(props: {
   }));
   // La landing va solo en el primer sitemap.
   return id === 0
-    ? [{ url: SITE_URL, changeFrequency: 'monthly', priority: 1 }, ...entries]
+    ? [
+        { url: SITE_URL, changeFrequency: 'monthly', priority: 1 },
+        ...LEGAL_PATHS.map((p) => ({
+          url: `${SITE_URL}${p}`,
+          changeFrequency: 'yearly' as const,
+          priority: 0.2,
+        })),
+        ...entries,
+      ]
     : entries;
 }

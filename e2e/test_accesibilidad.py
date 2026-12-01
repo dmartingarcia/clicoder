@@ -72,6 +72,11 @@ def ficha(pagina):
     pagina.get_by_role("tree").wait_for()
 
 
+def ficha_con_sustancias(pagina):
+    pagina.goto(f"{FRONTEND}/codes/T40.2X1", wait_until="networkidle")
+    pagina.get_by_role("heading", name=re.compile("Sustancias")).wait_for()
+
+
 def ficha_con_arbol_expandido(pagina):
     ficha(pagina)
     pagina.get_by_role("treeitem").filter(has_text="J45.3").last.get_by_role("button").first.click()
@@ -90,15 +95,31 @@ def acceso_app(pagina):
     pagina.goto(f"{FRONTEND}/app", wait_until="networkidle")
 
 
+def legal_aviso(pagina):
+    pagina.goto(f"{FRONTEND}/aviso-legal", wait_until="networkidle")
+
+
+def legal_privacidad(pagina):
+    pagina.goto(f"{FRONTEND}/privacidad", wait_until="networkidle")
+
+
+def legal_cookies(pagina):
+    pagina.goto(f"{FRONTEND}/cookies", wait_until="networkidle")
+
+
 ESTADOS = [
     landing,
     landing_con_resultados,
     landing_faq_abierto,
     ficha,
     ficha_con_arbol_expandido,
+    ficha_con_sustancias,
     ficha_inexistente,
     pagina_inexistente,
     acceso_app,
+    legal_aviso,
+    legal_privacidad,
+    legal_cookies,
 ]
 
 
@@ -238,7 +259,7 @@ class TestTeclado:
 
 
 class TestResponsive:
-    @pytest.mark.parametrize("estado", [landing, ficha, pagina_inexistente, acceso_app], ids=lambda f: f.__name__)
+    @pytest.mark.parametrize("estado", [landing, ficha, pagina_inexistente, acceso_app, legal_privacidad, legal_cookies], ids=lambda f: f.__name__)
     def test_reflujo_a_320_px_sin_scroll_horizontal(self, pagina, estado):
         pagina.set_viewport_size({"width": 320, "height": 640})
         estado(pagina)
