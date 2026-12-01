@@ -3,6 +3,7 @@ defmodule AppWeb.Cie10ControllerTest do
 
   alias App.Repo
   alias App.Cie10Code
+  alias App.Cie10Substance
 
   setup do
     Repo.insert!(%Cie10Code{
@@ -118,15 +119,82 @@ defmodule AppWeb.Cie10ControllerTest do
     end
   end
 
+  describe "search/2 de sustancias" do
+    setup do
+      Repo.insert!(%Cie10Substance{
+        name: "Hidromorfona",
+        codes: ["T40.2X1", "T40.2X2", "T40.2X3"],
+        notes: "opiáceo"
+      })
+
+      Repo.insert!(%Cie10Substance{name: "Etanol, alcohol de", codes: ["T51.0X1"]})
+
+      Repo.insert!(%Cie10Code{
+        code: "T51.0X1A",
+        description: "Efecto tóxico de etanol, accidental",
+        type: "diagnosis",
+        metadata: %{}
+      })
+
+      :ok
+    end
+
+    test "encuentra la sustancia por su nombre con sus códigos", %{conn: conn} do
+      [resultado] =
+        json_response(get(conn, ~p"/api/cie10/search?q=hidromorfona"), 200)["results"]
+
+      assert resultado["type"] == "chemical"
+      assert resultado["description"] == "Hidromorfona"
+      assert resultado["code"] == "T40.2X1"
+      assert resultado["metadata"]["all_codes"] == ["T40.2X1", "T40.2X2", "T40.2X3"]
+    end
+
+    test "ignora tildes y mayúsculas en el nombre", %{conn: conn} do
+      resultados = json_response(get(conn, ~p"/api/cie10/search?q=HIDROMORFONA"), 200)["results"]
+      assert [%{"description" => "Hidromorfona"}] = resultados
+    end
+
+    test "la sustancia cuyo nombre empieza por lo escrito va antes que los diagnósticos", %{
+      conn: conn
+    } do
+      [primero | _] = json_response(get(conn, ~p"/api/cie10/search?q=etanol"), 200)["results"]
+      assert primero["type"] == "chemical"
+    end
+
+    test "sin filtro mezcla códigos y sustancias", %{conn: conn} do
+      tipos =
+        conn
+        |> get(~p"/api/cie10/search?q=etanol")
+        |> json_response(200)
+        |> Map.fetch!("results")
+        |> Enum.map(& &1["type"])
+        |> Enum.sort()
+
+      assert tipos == ["chemical", "diagnosis"]
+    end
+
+    test "con type=diagnosis no devuelve sustancias", %{conn: conn} do
+      resultados =
+        json_response(get(conn, ~p"/api/cie10/search?q=etanol&type=diagnosis"), 200)["results"]
+
+      assert Enum.all?(resultados, &(&1["type"] == "diagnosis"))
+    end
+  end
+
   describe "índices de búsqueda" do
     test "existen los índices de trigramas", %{conn: _conn} do
       %{rows: rows} =
         Repo.query!(
-          "SELECT indexname FROM pg_indexes WHERE tablename = 'cie10_codes' AND indexname LIKE '%trgm%'"
+          "SELECT indexname FROM pg_indexes WHERE tablename IN ('cie10_codes', 'cie10_substances') AND indexname LIKE '%trgm%'"
         )
 
       nombres = rows |> List.flatten() |> Enum.sort()
-      assert nombres == ["cie10_codes_code_trgm_idx", "cie10_codes_description_trgm_idx"]
+
+      assert nombres == [
+               "cie10_codes_code_trgm_idx",
+               "cie10_codes_description_trgm_idx",
+               "cie10_substances_name_trgm_idx"
+             ]
     end
   end
 
@@ -207,10 +275,12 @@ defmodule AppWeb.Cie10ControllerTest do
     end
 
     test "filters by type=chemical", %{conn: conn} do
-      conn = get(conn, "/api/cie10/search?q=T51&type=chemical")
+      Repo.insert!(%Cie10Substance{name: "1-Propanol", codes: ["T51.3X1", "T51.3X2"]})
+
+      conn = get(conn, "/api/cie10/search?q=Propanol&type=chemical")
       %{"results" => results} = json_response(conn, 200)
 
-      assert Enum.all?(results, &(&1["type"] == "chemical"))
+      assert [%{"type" => "chemical", "description" => "1-Propanol"}] = results
     end
 
     test "respects limit parameter", %{conn: conn} do

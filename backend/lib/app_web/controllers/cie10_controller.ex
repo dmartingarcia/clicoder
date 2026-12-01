@@ -5,6 +5,7 @@ defmodule AppWeb.Cie10Controller do
   import Ecto.Query, only: [from: 2, dynamic: 1, dynamic: 2]
   alias App.Repo
   alias App.Cie10Code
+  alias App.Cie10Substance
 
   @max_results 20
   @default_results 10
@@ -253,7 +254,6 @@ defmodule AppWeb.Cie10Controller do
     end
   end
 
-  # Tildes que se ignoran al buscar en la descripción (la ñ no: cambia el significado).
   @accent_map %{"á" => "a", "é" => "e", "í" => "i", "ó" => "o", "ú" => "u", "ü" => "u"}
   @max_words 6
 
@@ -261,8 +261,7 @@ defmodule AppWeb.Cie10Controller do
     s |> String.downcase() |> String.replace(Map.keys(@accent_map), &Map.fetch!(@accent_map, &1))
   end
 
-  # Cada palabra debe aparecer en la descripción, en cualquier orden y sin importar mayúsculas ni tildes.
-  defp description_matches(q) do
+  defp words_match(q, field) do
     q
     |> fold_accents()
     |> String.split(~r/\s+/, trim: true)
@@ -271,11 +270,11 @@ defmodule AppWeb.Cie10Controller do
       pattern = "%#{sanitize(word)}%"
 
       dynamic(
-        [c],
+        [r],
         ^acc and
           fragment(
             "translate(lower(?), 'áéíóúü', 'aeiouu') LIKE ?",
-            c.description,
+            field(r, ^field),
             ^pattern
           )
       )
@@ -283,9 +282,28 @@ defmodule AppWeb.Cie10Controller do
   end
 
   defp run_search(q, limit, type_filter) do
+    type = if type_filter in ~w(diagnosis procedure chemical), do: type_filter
+
+    codes = if type in [nil, "diagnosis", "procedure"], do: search_codes(q, limit, type), else: []
+    substances = if type in [nil, "chemical"], do: search_substances(q, limit), else: []
+
+    folded = fold_accents(String.trim(q))
+
+    {by_name, others} =
+      Enum.split_with(substances, &String.starts_with?(fold_accents(&1.name), folded))
+
+    [
+      Enum.map(by_name, &format_substance/1),
+      Enum.map(codes, &format_result/1),
+      Enum.map(others, &format_substance/1)
+    ]
+    |> Enum.concat()
+    |> Enum.take(limit)
+  end
+
+  defp search_codes(q, limit, type) do
     prefix = "#{sanitize(q)}%"
-    words_match = description_matches(q)
-    matches = dynamic([c], ilike(c.code, ^prefix) or ^words_match)
+    matches = dynamic([c], ilike(c.code, ^prefix) or ^words_match(q, :description))
 
     base =
       from c in Cie10Code,
@@ -297,14 +315,25 @@ defmodule AppWeb.Cie10Controller do
         ],
         limit: ^limit
 
-    query =
-      if type_filter && type_filter in ~w(diagnosis procedure chemical) do
-        from c in base, where: c.type == ^type_filter
-      else
-        base
-      end
+    Repo.all(if type, do: from(c in base, where: c.type == ^type), else: base)
+  end
 
-    Repo.all(query)
+  defp search_substances(q, limit) do
+    Repo.all(
+      from s in Cie10Substance,
+        where: ^words_match(q, :name),
+        order_by: [asc: fragment("length(?)", s.name), asc: s.name],
+        limit: ^limit
+    )
+  end
+
+  defp format_substance(s) do
+    %{
+      code: List.first(s.codes),
+      description: s.name,
+      type: "chemical",
+      metadata: %{all_codes: s.codes, notes: s.notes}
+    }
   end
 
   defp format_result(entry) do

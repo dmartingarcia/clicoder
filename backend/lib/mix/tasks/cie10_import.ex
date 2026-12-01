@@ -123,47 +123,41 @@ defmodule Mix.Tasks.Cie10.Import do
   end
 
   defp import_chemicals(path) do
-    Logger.info("Importing chemicals from #{path}")
+    Logger.info("Importing substances from #{path}")
 
-    rows =
-      path
-      |> File.stream!(read_ahead: 100_000)
-      |> CsvParser.parse_stream(skip_headers: true)
-      |> Stream.flat_map(fn row ->
-        [_area, c1, c2, c3, c4, c5, c6, _codes, description | rest] = pad(row, 18)
+    path
+    |> File.stream!(read_ahead: 100_000)
+    |> CsvParser.parse_stream(skip_headers: true)
+    |> Stream.map(fn row ->
+      [_area, c1, c2, c3, c4, c5, c6, _codes, name | rest] = pad(row, 18)
 
-        level = Enum.at(rest, 5, "") |> String.trim()
-        notes = Enum.at(rest, 6, "") |> String.trim()
+      codes =
+        [c1, c2, c3, c4, c5, c6]
+        |> Enum.map(&(&1 |> String.trim() |> String.trim_trailing("-") |> String.upcase()))
+        |> Enum.reject(&(&1 == ""))
 
-        codes =
-          [c1, c2, c3, c4, c5, c6]
-          |> Enum.map(&String.trim/1)
-          |> Enum.reject(&(&1 == "" or &1 == "-" or &1 == "--"))
+      %{
+        name: clean(name),
+        codes: codes,
+        notes: rest |> Enum.at(5, "") |> String.trim(),
+        inserted_at: now(),
+        updated_at: now()
+      }
+    end)
+    |> Stream.filter(&(&1.name != "" and &1.codes != []))
+    |> Stream.chunk_every(@batch_size)
+    |> Enum.reduce(0, fn batch, acc ->
+      {inserted, _} =
+        App.Repo.insert_all(App.Cie10Substance, Enum.uniq_by(batch, & &1.name),
+          on_conflict: {:replace, [:codes, :notes, :updated_at]},
+          conflict_target: :name
+        )
 
-        all_codes = Enum.map(codes, &String.upcase/1)
-
-        Enum.map(all_codes, fn code ->
-          %{
-            code: code,
-            description: clean(description),
-            type: "chemical",
-            metadata: %{
-              all_codes: all_codes,
-              level: parse_int(level),
-              notes: notes
-            },
-            inserted_at: now(),
-            updated_at: now()
-          }
-        end)
-      end)
-      |> Stream.filter(fn r -> r.code != "" and r.description != "" end)
-
-    bulk_insert(rows, :nothing)
+      acc + inserted
+    end)
   end
 
-  # Los químicos comparten código con diagnósticos (1.458 de 1.476): nunca deben pisar lo ya importado.
-  defp bulk_insert(stream, on_conflict \\ {:replace, [:description, :metadata, :updated_at]}) do
+  defp bulk_insert(stream) do
     total =
       stream
       |> Stream.chunk_every(@batch_size)
@@ -172,7 +166,7 @@ defmodule Mix.Tasks.Cie10.Import do
 
         {inserted, _} =
           App.Repo.insert_all(App.Cie10Code, unique_batch,
-            on_conflict: on_conflict,
+            on_conflict: {:replace, [:description, :metadata, :updated_at]},
             conflict_target: :code
           )
 
