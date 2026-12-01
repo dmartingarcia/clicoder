@@ -159,10 +159,11 @@ defmodule Mix.Tasks.Cie10.Import do
       end)
       |> Stream.filter(fn r -> r.code != "" and r.description != "" end)
 
-    bulk_insert(rows)
+    bulk_insert(rows, :nothing)
   end
 
-  defp bulk_insert(stream) do
+  # Los químicos comparten código con diagnósticos (1.458 de 1.476): nunca deben pisar lo ya importado.
+  defp bulk_insert(stream, on_conflict \\ {:replace, [:description, :metadata, :updated_at]}) do
     total =
       stream
       |> Stream.chunk_every(@batch_size)
@@ -171,7 +172,7 @@ defmodule Mix.Tasks.Cie10.Import do
 
         {inserted, _} =
           App.Repo.insert_all(App.Cie10Code, unique_batch,
-            on_conflict: {:replace, [:description, :metadata, :updated_at]},
+            on_conflict: on_conflict,
             conflict_target: :code
           )
 
