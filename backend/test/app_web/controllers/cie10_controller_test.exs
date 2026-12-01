@@ -81,6 +81,43 @@ defmodule AppWeb.Cie10ControllerTest do
     end
   end
 
+  describe "search/2 con varias palabras y tildes" do
+    setup do
+      for {code, desc} <- [
+            {"I10", "Hipertensión esencial (primaria)"},
+            {"J45.3", "Asma leve persistente"},
+            {"J45.2", "Asma leve intermitente"}
+          ] do
+        Repo.insert!(%Cie10Code{code: code, description: desc, type: "diagnosis", metadata: %{}})
+      end
+
+      :ok
+    end
+
+    defp codes_for(conn, q) do
+      conn
+      |> get(~p"/api/cie10/search?#{[q: q]}")
+      |> json_response(200)
+      |> Map.fetch!("results")
+      |> Enum.map(& &1["code"])
+    end
+
+    test "ignora tildes y mayúsculas", %{conn: conn} do
+      assert "I10" in codes_for(conn, "hipertension")
+      assert "I10" in codes_for(conn, "HIPERTENSIÓN")
+    end
+
+    test "exige todas las palabras, en cualquier orden", %{conn: conn} do
+      resultado = codes_for(conn, "persistente asma")
+      assert "J45.3" in resultado
+      refute "J45.2" in resultado
+    end
+
+    test "una palabra que no está en la descripción no devuelve nada", %{conn: conn} do
+      assert codes_for(conn, "asma zzzz") == []
+    end
+  end
+
   describe "children/2 has_children" do
     test "flags children that have descendants", %{conn: conn} do
       Repo.insert!(%Cie10Code{
