@@ -394,6 +394,12 @@ export default function Landing() {
                 Crear cuenta
               </Link>
             </div>
+            <div>
+              <p className="lp-fh">Legal</p>
+              <Link href="/aviso-legal">Aviso legal</Link>
+              <Link href="/privacidad">Privacidad</Link>
+              <Link href="/cookies">Cookies</Link>
+            </div>
           </div>
           <div className="lp-disc">
             <span>© 2026 Clicoder</span>

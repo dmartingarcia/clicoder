@@ -92,3 +92,56 @@ class TestLanding:
             r"<loc>https?://[^/<]+</loc>", sitemap
         )
         pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
+
+
+class TestFichaConSustancias:
+    def test_la_ficha_de_un_codigo_lista_las_sustancias_que_apuntan_a_el(self, pagina):
+        pagina.goto(f"{FRONTEND}/codes/T40.2X1", wait_until="networkidle")
+        expect(pagina.get_by_role("heading", name=re.compile("Sustancias"))).to_be_visible()
+        expect(pagina.locator("main").get_by_text("hidromorfona")).to_be_visible()
+
+    def test_una_ficha_sin_sustancias_no_muestra_la_tarjeta(self, pagina):
+        pagina.goto(f"{FRONTEND}/codes/J45", wait_until="networkidle")
+        pagina.get_by_role("tree").wait_for()
+        expect(pagina.get_by_role("heading", name=re.compile("Sustancias"))).to_have_count(0)
+
+    def test_buscar_la_sustancia_lleva_a_su_ficha_donde_aparece(self, pagina):
+        pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
+        pagina.get_by_role("searchbox").fill("hidromorfona")
+        pagina.locator("#lp-results a").first.click()
+        pagina.wait_for_url(re.compile("/codes/T40.2X1$"))
+        expect(pagina.locator("main").get_by_text("hidromorfona")).to_be_visible()
+
+
+class TestPaginasLegales:
+    RUTAS = {
+        "/aviso-legal": "Aviso legal",
+        "/privacidad": "Política de privacidad",
+        "/cookies": "Política de cookies",
+    }
+
+    def test_las_tres_paginas_existen_con_su_titulo_y_el_contacto(self, pagina):
+        for ruta, titulo in self.RUTAS.items():
+            pagina.goto(f"{FRONTEND}{ruta}", wait_until="networkidle")
+            expect(pagina.get_by_role("heading", level=1)).to_have_text(titulo)
+            expect(pagina.locator("main").get_by_role("link", name="info@clicoder.app").first).to_be_visible()
+            assert titulo.split()[-1].lower() in pagina.title().lower()
+
+    def test_la_landing_enlaza_a_las_tres(self, pagina):
+        pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
+        pie = pagina.locator("footer")
+        for nombre, ruta in (("Aviso legal", "/aviso-legal"), ("Privacidad", "/privacidad"), ("Cookies", "/cookies")):
+            assert pie.get_by_role("link", name=nombre).get_attribute("href") == ruta
+
+    def test_la_politica_de_cookies_declara_lo_que_se_usa_de_verdad(self, pagina):
+        pagina.goto(f"{FRONTEND}/cookies", wait_until="networkidle")
+        tabla = pagina.get_by_role("table")
+        for nombre in ("cie10_session", "cie10_auth", "cie10_locale"):
+            expect(tabla.get_by_text(nombre, exact=False).first).to_be_visible()
+        expect(pagina.get_by_text("no usa cookies de seguimiento")).to_be_visible()
+
+    def test_navegar_entre_las_paginas_legales(self, pagina):
+        pagina.goto(f"{FRONTEND}/privacidad", wait_until="networkidle")
+        pagina.get_by_role("navigation", name="Documentos legales").get_by_role("link", name="Cookies").click()
+        pagina.wait_for_url(re.compile("/cookies$"))
+        expect(pagina.get_by_role("heading", level=1)).to_have_text("Política de cookies")
