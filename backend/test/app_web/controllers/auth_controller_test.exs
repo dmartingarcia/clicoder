@@ -4,6 +4,27 @@ defmodule AppWeb.AuthControllerTest do
   import App.Fixtures
   alias App.Accounts
 
+  describe "session/2" do
+    test "returns the user id for a valid token", %{conn: conn} do
+      user = user_fixture()
+      {k, v} = auth_header(user)
+
+      conn = conn |> put_req_header(k, v) |> get("/api/auth/session")
+
+      assert %{"user_id" => id} = json_response(conn, 200)
+      assert id == user.id
+    end
+
+    test "returns 401 without a valid token", %{conn: conn} do
+      assert conn |> get("/api/auth/session") |> response(401)
+
+      assert conn
+             |> put_req_header("authorization", "Bearer garbage")
+             |> get("/api/auth/session")
+             |> response(401)
+    end
+  end
+
   describe "register/2" do
     test "returns 201 and pending_confirmation status on success", %{conn: conn} do
       unique = System.unique_integer([:positive])

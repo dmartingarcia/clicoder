@@ -317,6 +317,23 @@ defmodule AppWeb.AuthController do
     end
   end
 
+  operation(:session,
+    summary: "Comprobar que el token es válido y devolver el id de usuario",
+    tags: ["Auth"],
+    security: [%{"bearer_auth" => []}],
+    responses: [
+      ok:
+        {"Sesión válida", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{user_id: %OpenApiSpex.Schema{type: :string}}
+         }}
+    ]
+  )
+
+  # Lo usa el proxy del frontend para distinguir usuarios logueados (otro límite de ritmo).
+  def session(conn, _params), do: json(conn, %{user_id: conn.assigns[:current_user_id]})
+
   operation(:update_locale,
     summary: "Actualizar idioma del usuario",
     tags: ["Auth"],

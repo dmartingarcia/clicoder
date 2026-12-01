@@ -35,7 +35,7 @@ function ConfirmEmailContent() {
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ user: data.user, token: data.token }));
         setStatus('success');
-        setTimeout(() => router.push('/'), 1500);
+        setTimeout(() => router.push('/app'), 1500);
       })
       .catch(() => {
         setStatus('error');
@@ -67,7 +67,7 @@ function ConfirmEmailContent() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="text-center space-y-4">
         <p className="text-red-600 font-semibold">{errorMsg}</p>
-        <Link href="/" className="text-blue-600 text-sm underline">
+        <Link href="/app" className="text-blue-600 text-sm underline">
           Volver al inicio
         </Link>
       </div>

@@ -32,7 +32,7 @@ function ResetPasswordContent() {
       return;
     }
     setDone(true);
-    setTimeout(() => router.push('/'), 1500);
+    setTimeout(() => router.push('/app'), 1500);
   };
 
   if (!token) {
@@ -40,7 +40,7 @@ function ResetPasswordContent() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center space-y-4">
           <p className="text-red-600 font-semibold">{t('auth.reset_invalid')}</p>
-          <Link href="/" className="text-blue-600 text-sm underline">
+          <Link href="/app" className="text-blue-600 text-sm underline">
             {t('auth.back_to_login')}
           </Link>
         </div>

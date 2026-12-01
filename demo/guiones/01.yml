@@ -11,7 +11,7 @@ textos:
 pasos:
   - js: { modulo: js/retraso_ws.mjs, args: { resumen: "Varón de 68 años, fumador de 20 cigarrillos al día, con disnea de esfuerzo progresiva y tos productiva de tres semanas. Antecedentes de hipertensión arterial y diabetes mellitus tipo 2 en tratamiento. En la exploración, crepitantes bibasales y saturación basal del 91 %. Se proponen hipertensión esencial, diabetes mellitus tipo 2 y asma, pendientes de revisión médica." } }
   - js: { modulo: js/admin.mjs, args: { accion: preparar } }
-  - ir: /
+  - ir: /app
   - pausa: 600
   - captura: portada
   - rotulo: { titulo: "Clicoder, codificación con IA", sub: "Codifica informes clínicos en segundos", ms: 3800 }
@@ -90,7 +90,7 @@ pasos:
   - esperar: { texto: "Motor actualizado correctamente", max: 15 }
   - rotulo: { titulo: "Solo diccionario", sub: "Reglas deterministas, sin GPU y al instante · MAP 0,145", ms: 3600 }
   - captura: admin-diccionario
-  - ir: /
+  - ir: /app
   - clic: "rol=button[name=/nuevo análisis/i]"
   - esperar: { selector: '[placeholder*="informe" i]', max: 30 }
   - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 3 }
@@ -106,7 +106,7 @@ pasos:
   - esperar: { texto: "Motor actualizado correctamente", max: 15 }
   - rotulo: { titulo: "Solo clasificador (BERT)", sub: "Red neuronal multi-label, ordena dentro del bloque · MAP 0,454", ms: 3600 }
   - captura: admin-bert
-  - ir: /
+  - ir: /app
   - clic: "rol=button[name=/nuevo análisis/i]"
   - esperar: { selector: '[placeholder*="informe" i]', max: 30 }
   - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 3 }
@@ -122,7 +122,7 @@ pasos:
   - esperar: { texto: "Motor actualizado correctamente", max: 15 }
   - rotulo: { titulo: "Fusión: clasificador + diccionario", sub: "El diccionario suma confianza · MAP 0,554, la mejor medida", ms: 3600 }
   - captura: admin-fusion
-  - ir: /
+  - ir: /app
   - clic: "rol=button[name=/nuevo análisis/i]"
   - esperar: { selector: '[placeholder*="informe" i]', max: 30 }
   - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 3 }
@@ -141,7 +141,7 @@ pasos:
   - clic: 'button:has-text("Aplicar y recargar modelo")'
   - esperar: { texto: "Summarizer recargado correctamente", max: 60 }
   - captura: admin-resumidor
-  - ir: /
+  - ir: /app
   - clic: "rol=button[name=/nuevo análisis/i]"
   - esperar: { selector: '[placeholder*="informe" i]', max: 30 }
   - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 3 }

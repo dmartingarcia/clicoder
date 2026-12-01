@@ -25,6 +25,7 @@ export async function fetchCie10Code(code: string): Promise<Cie10Result | null> 
 
 export interface Cie10Child extends Cie10Result {
   is_virtual: boolean;
+  has_children?: boolean;
 }
 
 export interface Cie10ChildrenResult {

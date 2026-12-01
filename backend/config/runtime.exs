@@ -4,6 +4,8 @@ if System.get_env("PHX_SERVER") do
   config :app, AppWeb.Endpoint, server: true
 end
 
+config :app, :sitemap_token, System.get_env("SITEMAP_TOKEN")
+
 if config_env() == :prod do
   config :app, :trust_proxy_headers, System.get_env("TRUST_PROXY_HEADERS") in ~w(true 1)
 

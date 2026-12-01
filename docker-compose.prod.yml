@@ -12,6 +12,7 @@ services:
     environment:
       - AI_ADMIN_TOKEN=${AI_ADMIN_TOKEN:?AI_ADMIN_TOKEN no definido en .env}
       - TRUST_PROXY_HEADERS=true
+      - SITEMAP_TOKEN=${SITEMAP_TOKEN:?SITEMAP_TOKEN no definido en .env}
 
   ai_engine:
     ports: !reset []
@@ -20,6 +21,8 @@ services:
 
   frontend:
     ports: !reset []
+    environment:
+      - SITEMAP_TOKEN=${SITEMAP_TOKEN:?SITEMAP_TOKEN no definido en .env}
     build:
       target: runner
       args:

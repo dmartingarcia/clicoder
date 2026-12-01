@@ -110,6 +110,7 @@ services:
       - SEED_ADMIN_EMAIL=${SEED_ADMIN_EMAIL:?SEED_ADMIN_EMAIL no definido en .env}
       - SEED_ADMIN_PASSWORD=${SEED_ADMIN_PASSWORD:?SEED_ADMIN_PASSWORD no definido en .env}
       - SENTRY_DSN=${SENTRY_DSN:-}
+      - SITEMAP_TOKEN=${SITEMAP_TOKEN:-}
     volumes:
       - ./backend:/app
       - ./training/csv_import_scripts/cie10-csvs:/data/cie10-csvs:ro
@@ -137,6 +138,11 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    environment:
+      # Runtime, solo servidor: SSR habla con el backend por la red interna.
+      - INTERNAL_API_URL=http://backend:4000/api
+      - DOMAIN=${DOMAIN:-localhost}
+      - SITEMAP_TOKEN=${SITEMAP_TOKEN:-}
     ports:
       - "${FRONTEND_PORT}:3000"
     healthcheck:

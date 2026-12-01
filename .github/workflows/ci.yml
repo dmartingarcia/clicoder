@@ -441,7 +441,7 @@ jobs:
       - name: Preparar la base de datos
         run: |
           docker compose -f docker-compose.yml -f docker-compose.mock.yml -f docker-compose.ci.yml run --rm --no-deps backend \
-            sh -c "mix ecto.create && mix ecto.migrate && mix event_store.create && mix event_store.init && mix run priv/repo/seeds.exs"
+            sh -c "mix ecto.create && mix ecto.migrate && mix event_store.create && mix event_store.init && mix run priv/repo/seeds.exs && mix run priv/repo/e2e_seeds.exs"
 
       - name: Levantar la aplicacion con el motor simulado
         run: |

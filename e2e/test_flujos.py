@@ -140,7 +140,7 @@ class TestRecuperacionDeContrasena:
         enlace_de_confirmacion(email)  # el correo de activación llegó, pero no lo usamos
 
         # Sin confirmar, el login falla y ofrece reenviar la confirmación.
-        pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
+        pagina.goto(f"{FRONTEND}/app", wait_until="networkidle")
         pagina.locator('input[type="email"]').fill(email)
         pagina.locator('input[type="password"]').fill(credenciales_nuevas["password"])
         pagina.locator('button[type="submit"]').click()
