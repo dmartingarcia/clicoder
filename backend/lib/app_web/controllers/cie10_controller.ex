@@ -2,7 +2,7 @@ defmodule AppWeb.Cie10Controller do
   use AppWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
-  import Ecto.Query, only: [from: 2]
+  import Ecto.Query, only: [from: 2, dynamic: 1, dynamic: 2]
   alias App.Repo
   alias App.Cie10Code
 
@@ -253,13 +253,43 @@ defmodule AppWeb.Cie10Controller do
     end
   end
 
+  # Tildes que se ignoran al buscar en la descripción (la ñ no: cambia el significado).
+  @accent_map %{"á" => "a", "é" => "e", "í" => "i", "ó" => "o", "ú" => "u", "ü" => "u"}
+  @max_words 6
+
+  defp fold_accents(s) do
+    s |> String.downcase() |> String.replace(Map.keys(@accent_map), &Map.fetch!(@accent_map, &1))
+  end
+
+  # Cada palabra debe aparecer en la descripción, en cualquier orden y sin importar mayúsculas ni tildes.
+  defp description_matches(q) do
+    q
+    |> fold_accents()
+    |> String.split(~r/\s+/, trim: true)
+    |> Enum.take(@max_words)
+    |> Enum.reduce(dynamic(true), fn word, acc ->
+      pattern = "%#{sanitize(word)}%"
+
+      dynamic(
+        [c],
+        ^acc and
+          fragment(
+            "translate(lower(?), 'áéíóúü', 'aeiouu') LIKE ?",
+            c.description,
+            ^pattern
+          )
+      )
+    end)
+  end
+
   defp run_search(q, limit, type_filter) do
     prefix = "#{sanitize(q)}%"
-    anywhere = "%#{sanitize(q)}%"
+    words_match = description_matches(q)
+    matches = dynamic([c], ilike(c.code, ^prefix) or ^words_match)
 
     base =
       from c in Cie10Code,
-        where: ilike(c.code, ^prefix) or ilike(c.description, ^anywhere),
+        where: ^matches,
         order_by: [
           asc: fragment("CASE WHEN ? ILIKE ? THEN 0 ELSE 1 END", c.code, ^prefix),
           asc: fragment("length(?)", c.code),
