@@ -121,9 +121,9 @@ video{width:100%;border-radius:22px;border:1px solid var(--line);box-shadow:0 30
 #sub.on{display:block}
 .aud:not(.ed) #timeline,.aud:not(.ed) #notes{display:none}
 .big{white-space:nowrap}
-.links{display:flex;gap:22px;justify-content:center;margin-top:18px}
-.links a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 26px;border:1px solid #2fe0cf66;border-radius:14px;background:#2fe0cf14;color:#fff;font:600 28px system-ui;text-decoration:none}
-.links a small{font:500 16px system-ui;color:#b4ccd0}
+.links{display:flex;gap:18px;justify-content:center;margin-top:12px}
+.links a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 26px;border:1px solid #2fe0cf66;border-radius:12px;background:#2fe0cf14;color:#fff;font:600 30px system-ui;text-decoration:none}
+.links a small{font:500 14px system-ui;color:#b4ccd0}
 .links a:hover{background:#2fe0cf33}
 #mini{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;pointer-events:none;opacity:.55}
 .aud:not(.ed) #mini{display:block}
@@ -387,9 +387,16 @@ body.pres #pres-hint{display:block}
     <div class="card grow step"><h3 class="cy" style="color:var(--cyan)">➜ Trabajo futuro</h3><ul class="list" style="margin-top:12px;font-size:28px"><li>Destilación con corpus no etiquetado</li><li>Ensamble de ejecuciones</li><li>Procedimientos (PCS)</li><li>Evaluación con codificadores reales</li></ul></div>
     <div class="card step" style="width:430px;text-align:center"><div class="big grad" style="font-size:72px">≈ 12.500 €</div><p class="lab">coste estimado<br>(11.100–13.900 €)<br>376 h · 94 puntos de historia</p></div>
   </div>
-  <div class="center col step" style="margin-top:34px;text-align:center"><h1 class="grad" style="font-size:84px">Gracias</h1><p class="mut" style="font-size:30px">¿Preguntas?</p>
-    <div class="links"><a href="https://clicoder.app" target="_blank" rel="noopener">clicoder.app<small>web y landing</small></a><a href="https://clicoder.app/app" target="_blank" rel="noopener">clicoder.app/app<small>el codificador</small></a><a href="https://clicoder.app/codes/I10" target="_blank" rel="noopener">clicoder.app/codes/I10<small>ficha de un código</small></a></div></div>
 </section>
+
+<section class="slide">
+  <div class="center col grow" style="text-align:center;justify-content:center">
+    <h1 class="grad step" style="font-size:150px">Gracias</h1>
+    <p class="mut step" style="font-size:40px;margin-bottom:30px">¿Preguntas?</p>
+    <div class="step" style="font-size:26px"><div class="links"><a href="https://clicoder.app" target="_blank" rel="noopener">clicoder.app<small>web y landing</small></a><a href="https://clicoder.app/codes/I10" target="_blank" rel="noopener">clicoder.app/codes/I10<small>ficha de un código</small></a><a href="https://api.clicoder.app/docs" target="_blank" rel="noopener">api.clicoder.app/docs<small>API (Swagger)</small></a></div><div class="links"><a href="https://api.clicoder.app/admin/login" target="_blank" rel="noopener">api.clicoder.app/admin/login<small>backoffice</small></a><a href="https://grafana.clicoder.app" target="_blank" rel="noopener">grafana.clicoder.app<small>métricas y logs</small></a><a href="https://traefik.clicoder.app" target="_blank" rel="noopener">traefik.clicoder.app<small>proxy y rutas</small></a></div></div>
+  </div>
+</section>
+
 
 <div class="foot"><span>TFG · Codificación de diagnósticos CIE-10</span><span id="num"></span></div>
 </div>
@@ -406,7 +413,7 @@ body.pres #pres-hint{display:block}
 <kbd>E</kbd>modo editor (en la vista del público: muestra reloj, notas y voz)<br><kbd>→ / Espacio</kbd>siguiente (revela pasos)<br><kbd>←</kbd>anterior<br><kbd>N</kbd>notas del orador<br><kbd>T</kbd>mostrar/ocultar línea de tiempo<br><kbd>S</kbd>pausar/reanudar reloj<br><kbd>R</kbd>reiniciar reloj<br><kbd>V</kbd>voz en off (lee el guion al ritmo del tiempo de la diapositiva; tú das siempre la salida)<br><kbd>C</kbd>subtítulos<br><kbd>P</kbd>play/pausa vídeo<br><kbd>F</kbd>pantalla completa<br><kbd>1-9, Inicio, Fin</kbd>saltar<br>Consola del presentador: <b>/exposicion?presentador</b> (misma pestaña del navegador, otra ventana; se sincronizan solas)<br><kbd>?</kbd>cerrar esta ayuda</div></div>
 
 <script>
-const PLAN=[[1.5,'Portada'],[0.75,'Problema'],[1,'Objetivo'],[0.75,'Contexto'],[1.25,'Datos'],[1,'Arquitectura'],[1,'Modelo'],[1,'Descartes'],[0.75,'Dos motores'],[1,'Explicabilidad'],[1,'Resultados'],[0.75,'Límites'],[1,'Construido'],[1.25,'Demo'],[1,'Cierre']];
+const PLAN=[[1.5,'Portada'],[0.75,'Problema'],[1,'Objetivo'],[0.75,'Contexto'],[1.25,'Datos'],[1,'Arquitectura'],[1,'Modelo'],[1,'Descartes'],[0.75,'Dos motores'],[1,'Explicabilidad'],[1,'Resultados'],[0.75,'Límites'],[1,'Construido'],[1.25,'Demo'],[0.75,'Cierre'],[0.25,'Gracias']];
 const $=id=>document.getElementById(id);
 const stage=$('stage'),view=$('view'),slides=[...document.querySelectorAll('.slide')],notes=$('notes');
 const TOTAL=PLAN.reduce((a,x)=>a+x[0],0)*60, CUM=[];PLAN.reduce((a,x)=>(CUM.push(a),a+x[0]*60),0);
@@ -574,7 +581,7 @@ $('bpub').onclick=e=>{e.stopPropagation();window.open(location.pathname+'#'+(i+1
 document.addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E'){document.body.classList.toggle('ed');setTimeout(fit,50)}});
 
 /* fondo vivo: escenas médicas, difuminadas y por detrás del contenido */
-const SCENES=[['ecg','docs'],['docs','codes'],['docs','cross'],['molecules'],['docs','cells'],['net'],['net','cross'],['molecules','pills'],['codes','docs'],['docs','codes'],['ecg','cells'],['cells','pills'],['codes','cross'],['ecg','docs'],['ecg','cross','codes']];
+const SCENES=[['ecg','docs'],['docs','codes'],['docs','cross'],['molecules'],['docs','cells'],['net'],['net','cross'],['molecules','pills'],['codes','docs'],['docs','codes'],['ecg','cells'],['cells','pills'],['codes','cross'],['ecg','docs'],['ecg','cross','codes'],['ecg','docs','molecules']];
 const CODES=['I10','E11.9','J45.9','J44.1','N18.3','I50.9','K21.9','E78.5','G47.33','F32.9','M54.5','C34.90','I25.10','R06.00','Z87.891','E66.9'];
 let sceneNow=[];const sa={ecg:0,cross:0,codes:0,molecules:0,docs:0,pills:0,cells:0,net:0};
 (function(){const c=$('fx'),x=c.getContext('2d');let W,H,off=0,t=0,cross=[],cod=[],cel=[],net=[],mol=[],dc=[],pl=[];
