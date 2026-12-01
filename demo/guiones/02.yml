@@ -11,7 +11,7 @@ textos:
 
 pasos:
   - js: { modulo: js/retraso_ws.mjs }
-  - ir: /
+  - ir: /app
   - pausa: 500
   - rotulo: { titulo: "Tus datos, bajo control", sub: "Registro con confirmación por correo y aviso de privacidad", ms: 3400 }
   - clic: "rol=button[name=/^(registr|sign up|crear)/i]"

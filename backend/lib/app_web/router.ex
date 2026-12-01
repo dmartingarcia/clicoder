@@ -46,6 +46,7 @@ defmodule AppWeb.Router do
     post "/ai/count-tokens", AiController, :count_tokens
 
     get "/cie10/search", Cie10Controller, :search
+    get "/cie10/codes", Cie10Controller, :index
     get "/cie10/codes/:code/children", Cie10Controller, :children
     get "/cie10/codes/:code", Cie10Controller, :show
 
@@ -55,6 +56,7 @@ defmodule AppWeb.Router do
     delete "/conversations/:conversation_id", ConversationController, :delete
     delete "/conversations/:conversation_id/purge", ConversationController, :purge
     put "/conversations/:conversation_id/restore", ConversationController, :restore
+    get "/auth/session", AuthController, :session
     put "/users/locale", AuthController, :update_locale
     get "/users/export", AuthController, :export
     delete "/users/account", AuthController, :delete_account

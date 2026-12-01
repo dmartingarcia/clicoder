@@ -84,7 +84,7 @@ def credenciales_nuevas() -> dict:
 
 def rellenar_registro(pag: Page, datos: dict) -> None:
     """Abre la pestaña de registro y envía el formulario."""
-    pag.goto(f"{FRONTEND}/", wait_until="networkidle")
+    pag.goto(f"{FRONTEND}/app", wait_until="networkidle")
     pag.get_by_role("button", name=rx(r"^(registr|sign up|crear)")).first.click()
     pag.get_by_placeholder("Juan").fill(datos["first_name"])
     pag.get_by_placeholder("García López").fill(datos["last_name"])
@@ -140,7 +140,7 @@ def cuenta_confirmada(navegador, credenciales_nuevas) -> dict:
 
 
 def iniciar_sesion(pag: Page, datos: dict) -> None:
-    pag.goto(f"{FRONTEND}/", wait_until="networkidle")
+    pag.goto(f"{FRONTEND}/app", wait_until="networkidle")
     pag.locator('input[type="email"]').fill(datos["email"])
     pag.locator('input[type="password"]').fill(datos["password"])
     pag.locator('button[type="submit"]').click()

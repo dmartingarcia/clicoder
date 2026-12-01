@@ -35,6 +35,17 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'cie10_auth';
+// Cookie de sesión: la leen las navegaciones a /codes/* (el proxy no puede ver localStorage) para aplicar el límite de usuario logueado.
+export const SESSION_COOKIE = 'cie10_session';
+const SESSION_MAX_AGE_S = 3600;
+
+function syncSessionCookie(token: string | null) {
+  if (typeof document === 'undefined') return;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = token
+    ? `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${SESSION_MAX_AGE_S}; SameSite=Lax${secure}`
+    : `${SESSION_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+}
 
 function loadFromStorage(): { user: AuthUser; token: string } | null {
   if (typeof window === 'undefined') return null;
@@ -55,6 +66,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // También cubre sesiones anteriores a la cookie: al abrir la app se vuelve a escribir.
+  useEffect(() => {
+    syncSessionCookie(auth?.token ?? null);
+  }, [auth?.token]);
 
   const persist = useCallback((data: { user: AuthUser; token: string } | null) => {
     setAuth(data);

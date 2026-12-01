@@ -36,6 +36,82 @@ defmodule AppWeb.Cie10ControllerTest do
     :ok
   end
 
+  describe "index/2" do
+    setup %{conn: conn} do
+      previous = Application.get_env(:app, :sitemap_token)
+      Application.put_env(:app, :sitemap_token, "tok-test")
+      on_exit(fn -> Application.put_env(:app, :sitemap_token, previous) end)
+      {:ok, conn: put_req_header(conn, "x-sitemap-token", "tok-test")}
+    end
+
+    test "rejects missing or wrong token", %{conn: conn} do
+      bad = put_req_header(conn, "x-sitemap-token", "otro")
+      assert get(bad, ~p"/api/cie10/codes") |> json_response(403)
+
+      none = delete_req_header(conn, "x-sitemap-token")
+      assert get(none, ~p"/api/cie10/codes") |> json_response(403)
+    end
+
+    test "denies everything when no token is configured", %{conn: conn} do
+      Application.put_env(:app, :sitemap_token, "")
+      assert get(conn, ~p"/api/cie10/codes") |> json_response(403)
+    end
+
+    test "lists codes paginated with totals", %{conn: conn} do
+      conn = get(conn, ~p"/api/cie10/codes?per_page=2&page=1")
+      body = json_response(conn, 200)
+
+      assert length(body["codes"]) == 2
+      assert body["total"] == 4
+      assert body["total_pages"] == 2
+      assert body["page"] == 1
+      assert [%{"code" => _, "updated_at" => _} | _] = body["codes"]
+    end
+
+    test "second page returns the remaining codes", %{conn: conn} do
+      conn = get(conn, ~p"/api/cie10/codes?per_page=3&page=2")
+      assert length(json_response(conn, 200)["codes"]) == 1
+    end
+
+    test "invalid params fall back to defaults", %{conn: conn} do
+      conn = get(conn, ~p"/api/cie10/codes?per_page=abc&page=-4")
+      body = json_response(conn, 200)
+      assert body["page"] == 1
+      assert body["per_page"] == 5000
+    end
+  end
+
+  describe "children/2 has_children" do
+    test "flags children that have descendants", %{conn: conn} do
+      Repo.insert!(%Cie10Code{
+        code: "A01",
+        description: "Fiebre tifoidea",
+        type: "diagnosis",
+        metadata: %{}
+      })
+
+      Repo.insert!(%Cie10Code{
+        code: "A01.0",
+        description: "Fiebre tifoidea sin mas",
+        type: "diagnosis",
+        metadata: %{}
+      })
+
+      Repo.insert!(%Cie10Code{
+        code: "A01.00",
+        description: "Subtipo",
+        type: "diagnosis",
+        metadata: %{}
+      })
+
+      body = conn |> get(~p"/api/cie10/codes/A01/children") |> json_response(200)
+      assert [%{"code" => "A01.0", "has_children" => true}] = body["children"]
+
+      body = conn |> get(~p"/api/cie10/codes/A01.0/children") |> json_response(200)
+      assert [%{"code" => "A01.00", "has_children" => false}] = body["children"]
+    end
+  end
+
   describe "search/2" do
     test "returns results matching code prefix", %{conn: conn} do
       conn = get(conn, "/api/cie10/search?q=A00")

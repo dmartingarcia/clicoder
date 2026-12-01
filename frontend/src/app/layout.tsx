@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { I18nProvider } from '@/contexts/I18nContext';
 import { Toaster } from 'sonner';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -15,8 +16,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Clasificador CIE-10',
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: 'Asistente de codificación médica impulsado por IA',
+  openGraph: { siteName: SITE_NAME, locale: 'es_ES', type: 'website' },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({

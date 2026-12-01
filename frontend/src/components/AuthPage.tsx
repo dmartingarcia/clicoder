@@ -64,7 +64,7 @@ export function AuthPage() {
 
   if (pendingEmail) {
     return (
-      <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+      <main className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
         <Card className="w-full max-w-md shadow-xl border-0 text-center">
           <CardContent className="pt-10 pb-10 px-8 flex flex-col items-center gap-4">
             <div className="h-16 w-16 rounded-2xl bg-blue-100 flex items-center justify-center">
@@ -74,7 +74,7 @@ export function AuthPage() {
             <p className="text-sm text-gray-500 max-w-xs">
               {t('auth.check_email_body', { email: pendingEmail })}
             </p>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-600">
               {t('auth.check_spam')}{' '}
               <button
                 onClick={() => {
@@ -89,12 +89,12 @@ export function AuthPage() {
             </p>
           </CardContent>
         </Card>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
       {showPrivacy && <PrivacyModal onClose={() => setShowPrivacy(false)} />}
 
       <div className="w-full max-w-md">
@@ -310,6 +310,6 @@ export function AuthPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   );
 }
