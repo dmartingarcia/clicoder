@@ -1637,6 +1637,8 @@ Mailpit (email dev) & Mailpit & \texttt{http://localhost:8025} \\
 \end{tabular}
 \end{table}
 
+En producción la aplicación está desplegada en \url{https://clicoder.app}, con la API en \texttt{api.clicoder.app}.
+
 \Needspace{5\baselineskip}
 \textbf{Despliegue.} El sistema se sirve desde una estación de trabajo propia, publicada en Internet mediante un túnel de Cloudflare, con el mismo Docker Compose del entorno de desarrollo más Traefik como proxy inverso (Anexo~\ref{cap:AnexoI}). Cloudflare protege el dominio como primera línea de defensa frente a bots, \emph{scraping} y denegación de servicio, y genera el certificado TLS público, de modo que el sistema no gestiona certificados ni usa Let's Encrypt. Traefik enruta cada servicio según etiquetas declaradas en los contenedores. La primera instalación se hace con \texttt{make setup}, que borra los volúmenes y por eso no se repite; cada despliegue posterior es \texttt{make deploy GPU=1 TUNNEL=1}. La justificación de coste frente a un servicio en la nube y la portabilidad de la arquitectura se detallan en el Anexo~\ref{cap:AnexoI}.
 

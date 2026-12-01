@@ -350,6 +350,7 @@
 \newcommand{\@tituloCortoAlt}[1]{\newcommand{\tituloCortoAlt}{#1}}
 \newcommand{\@autoria}[1]{\newcommand{\autoria}{#1}\renewcommand{\author}{#1}}
 \newcommand{\@email}[1]{\newcommand{\email}{\url{#1}}}
+\newcommand{\@urlApp}[1]{\newcommand{\urlApp}{#1}}
 \newcommand{\@autorline}[1]{\newcommand{\autorline}{#1}}
 \newcommand{\@tutline}[1]{\newcommand{\tutline}{#1}}
 \newcommand{\@cotutline}[1]{\newcommand{\cotutline}{#1}}
@@ -530,7 +531,8 @@
 			
 			{\Large \textsf{\titulo}}\\[1.5cm]%			
 						
-			{\large \textsf{\autoria}} \\[12cm]
+			{\large \textsf{\autoria}} \\[0.6cm]
+			{\small \textsf{\url{\urlApp}}} \\[11.4cm]
 		
 			{\large \textsf{\cityTF, \mesTF{} de \yearTF}}
 		\end{center}
