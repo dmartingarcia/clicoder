@@ -597,7 +597,7 @@ export async function cuentaDemo(v, { nueva = false } = {}) {
     } catch {}
   });
   const p = await ctx.newPage();
-  await p.goto(v.base + '/', { waitUntil: 'load' });
+  await p.goto(v.base + '/app', { waitUntil: 'load' });
   await p.getByRole('button', { name: rx('^(registr|sign up|crear)') }).first().click();
   await p.getByPlaceholder('Juan').fill(datos.first_name);
   await p.getByPlaceholder('García López').fill(datos.last_name);
@@ -632,7 +632,7 @@ async function enlaceConfirmacion(email, espera = 30000) {
 
 export async function iniciarSesion(v, cuenta, { lento = true } = {}) {
   const { page } = v;
-  await page.goto(v.base + '/', { waitUntil: 'load' });
+  await page.goto(v.base + '/app', { waitUntil: 'load' });
   const email = page.locator('input[type="email"]');
   const pass = page.locator('input[type="password"]');
   if (lento) {

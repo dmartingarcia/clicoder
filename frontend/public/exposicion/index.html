@@ -125,6 +125,9 @@ video{width:100%;border-radius:22px;border:1px solid var(--line);box-shadow:0 30
 .links a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 26px;border:1px solid #2fe0cf66;border-radius:12px;background:#2fe0cf14;color:#fff;font:600 30px system-ui;text-decoration:none}
 .links a small{font:500 14px system-ui;color:#b4ccd0}
 .links a:hover{background:#2fe0cf33}
+#fsb{display:none;position:fixed;right:10px;bottom:22px;z-index:60;width:26px;height:26px;border:0;border-radius:6px;background:#ffffff14;color:#b4ccd0;font:16px/26px system-ui;cursor:pointer;opacity:.45;padding:0}
+#fsb:hover{opacity:1;background:#2fe0cf33;color:#fff}
+.aud:not(.ed) #fsb{display:block}
 #mini{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;pointer-events:none;opacity:.55}
 .aud:not(.ed) #mini{display:block}
 #mini-t{display:flex;justify-content:flex-end;gap:14px;padding:0 10px 2px;font:600 11px/1 system-ui;color:#b4ccd0;font-variant-numeric:tabular-nums}
@@ -403,14 +406,15 @@ body.pres #pres-hint{display:block}
 </div>
 <div id="timeline">
   <div id="barwrap"><div id="bar"></div></div>
-  <div id="tl-top"><span id="tl-info"></span><span style="display:flex;align-items:center"><span id="ctl"><select id="vsel" title="Voz"></select><button id="bpub" title="Abrir la vista del público">📺 Público</button><button id="bvoz" title="V">🔊 Voz</button><button id="bsub" class="on" title="C">CC</button></span><span><b id="clock">00:00</b> / <span id="total">15:00</span> · <span id="pace"></span></span></span></div>
+  <div id="tl-top"><span id="tl-info"></span><span style="display:flex;align-items:center"><span id="ctl"><select id="vsel" title="Voz"></select><button id="bpub" title="Abrir la vista del público">📺 Público</button><button id="bfs" title="F · también doble clic">⛶ Pantalla completa</button><button id="bvoz" title="V">🔊 Voz</button><button id="bsub" class="on" title="C">CC</button></span><span><b id="clock">00:00</b> / <span id="total">15:00</span> · <span id="pace"></span></span></span></div>
   <div id="segs"><div id="head"></div></div>
 </div>
+<button id="fsb" title="Pantalla completa (F)" aria-label="Pantalla completa">⛶</button>
 <div id="mini"><div id="mini-t"></div><div id="mini-s"></div></div>
 <div id="notes"><div class="in"><div class="cur"><span class="h">Notas · diapositiva <span id="nn"></span></span><div id="ntxt"></div></div><div class="nx"><span class="h">Siguiente</span><div id="nnext"></div></div></div></div>
 </div>
 <div id="help"><div>
-<kbd>E</kbd>modo editor (en la vista del público: muestra reloj, notas y voz)<br><kbd>→ / Espacio</kbd>siguiente (revela pasos)<br><kbd>←</kbd>anterior<br><kbd>N</kbd>notas del orador<br><kbd>T</kbd>mostrar/ocultar línea de tiempo<br><kbd>S</kbd>pausar/reanudar reloj<br><kbd>R</kbd>reiniciar reloj<br><kbd>V</kbd>voz en off (lee el guion al ritmo del tiempo de la diapositiva; tú das siempre la salida)<br><kbd>C</kbd>subtítulos<br><kbd>P</kbd>play/pausa vídeo<br><kbd>F</kbd>pantalla completa<br><kbd>1-9, Inicio, Fin</kbd>saltar<br>Consola del presentador: <b>/exposicion?presentador</b> (misma pestaña del navegador, otra ventana; se sincronizan solas)<br><kbd>?</kbd>cerrar esta ayuda</div></div>
+<kbd>E</kbd>modo editor (en la vista del público: muestra reloj, notas y voz)<br><kbd>→ / Espacio</kbd>siguiente (revela pasos)<br><kbd>←</kbd>anterior<br><kbd>N</kbd>notas del orador<br><kbd>T</kbd>mostrar/ocultar línea de tiempo<br><kbd>S</kbd>pausar/reanudar reloj<br><kbd>R</kbd>reiniciar reloj<br><kbd>V</kbd>voz en off (lee el guion al ritmo del tiempo de la diapositiva; tú das siempre la salida)<br><kbd>C</kbd>subtítulos<br><kbd>P</kbd>play/pausa vídeo<br><kbd>F</kbd>pantalla completa (o doble clic en la diapositiva)<br><kbd>1-9, Inicio, Fin</kbd>saltar<br>Consola del presentador: <b>/exposicion?presentador</b> (misma pestaña del navegador, otra ventana; se sincronizan solas)<br><kbd>?</kbd>cerrar esta ayuda</div></div>
 
 <script>
 const PLAN=[[1.5,'Portada'],[0.75,'Problema'],[1,'Objetivo'],[0.75,'Contexto'],[1.25,'Datos'],[1,'Arquitectura'],[1,'Modelo'],[1,'Descartes'],[0.75,'Dos motores'],[1,'Explicabilidad'],[1,'Resultados'],[0.75,'Límites'],[1,'Construido'],[1.25,'Demo'],[0.75,'Cierre'],[0.25,'Gracias']];
@@ -538,6 +542,11 @@ function narrate(){
     u.onend=()=>{if(my!==narrId)return;k++;later(say,gap*1000)};
     u.onerror=()=>{if(my!==narrId)return;k++;later(say,gap*1000)};
     synth.speak(u)})()}
+function toggleFs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}setTimeout(fit,300)}
+$('bfs').onclick=e=>{e.stopPropagation();toggleFs()};
+$('fsb').onclick=e=>{e.stopPropagation();toggleFs()};
+view.addEventListener('dblclick',e=>{if(!e.target.closest('a,button,video'))toggleFs()});
+document.addEventListener('fullscreenchange',()=>setTimeout(fit,100));
 function setCtl(){$('bvoz').classList.toggle('on',voiceOn);$('bsub').classList.toggle('on',subOn)}
 function toggleVoz(){voiceOn=!voiceOn;if(voiceOn)start();setCtl();narrate()}
 function toggleSub(){subOn=!subOn;setCtl();sub.classList.toggle('on',subOn&&!!sub.textContent);post({t:'sub',text:sub.textContent,on:subOn})}
@@ -553,7 +562,7 @@ addEventListener('keydown',e=>{
   else if(k==='n'||k==='N')setNotes(!notes.classList.contains('on'));
   else if(k==='t'||k==='T'){const t=$('timeline');t.style.display=t.style.display==='none'?'':'none';fit()}
   else if(k==='s'||k==='S'){running=!running;last=performance.now()}
-  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(k==='f'||k==='F'){toggleFs()}
   else if(k==='r'||k==='R'){elapsed=0;running=false}
   else if(k==='p'||k==='P'){const v=slides[i].querySelector('video');if(v){if(v.paused){v.play().catch(()=>{});post({t:'vid',p:1})}else{v.pause();post({t:'vid',p:0})}}}
   else if(k==='v'||k==='V')toggleVoz();
