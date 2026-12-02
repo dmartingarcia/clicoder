@@ -168,7 +168,7 @@ class TestRecuperacionDeContrasena:
         assert enlace, "No llegó el correo de restablecimiento"
 
         pagina.goto(enlace, wait_until="networkidle")
-        pagina.locator('input[type="password"]').fill("otra-contrasena-123")
+        pagina.locator('input[type="password"]').fill("Otra-contrasena-123")
         pagina.locator('button[type="submit"]').click()
         # El reset equivale a la activación: entra con sesión iniciada.
         expect(pagina.get_by_role("button", name=rx("cerrar sesión"))).to_be_visible(
