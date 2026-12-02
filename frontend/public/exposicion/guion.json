@@ -69,7 +69,7 @@
   {
    "titulo": "Demo",
    "minutos": 1.25,
-   "texto": "Vamos a verlo en acción. Una doctora inicia sesión y abre un análisis nuevo. Adjunta un informe: varón de sesenta y ocho años, fumador, con disnea, hipertensión y diabetes. En segundos aparece la lista de códigos propuestos, cada uno con su confianza. Fíjense en esto: cada código enseña las palabras del informe en las que se apoya, así el codificador ve el porqué sin releerlo todo. Valida o rechaza cada propuesta, y cada decisión queda registrada. Y desde administración se elige entre diccionario, modelo o combinación, y se activa el resumidor, que da un resumen del informe para agilizar la revisión."
+   "texto": "Vamos a verlo en acción. Una doctora inicia sesión y abre un análisis nuevo. Adjunta un informe: varón de sesenta y ocho años, fumador, con disnea, hipertensión y diabetes. En segundos aparece la lista de códigos propuestos, cada uno con su índice de confianza. Fíjense en esto: cada código enseña las palabras del informe en las que se apoya, así el codificador ve el porqué sin releerlo todo. Valida o rechaza cada propuesta, y cada decisión queda registrada. Y desde administración se elige entre diccionario, modelo o combinación, y se activa el resumidor, que da un resumen del informe para agilizar la revisión."
   },
   {
    "titulo": "Cierre",
