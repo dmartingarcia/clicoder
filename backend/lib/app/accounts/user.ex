@@ -40,6 +40,15 @@ defmodule App.Accounts.User do
     )
   end
 
+  def seed_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:first_name, :last_name, :username, :email, :password])
+    |> validate_required([:first_name, :last_name, :username, :email, :password])
+    |> unique_constraint(:email)
+    |> unique_constraint(:username)
+    |> hash_password()
+  end
+
   def confirm_changeset(user) do
     change(user,
       confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second),
