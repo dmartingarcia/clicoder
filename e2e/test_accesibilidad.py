@@ -64,7 +64,7 @@ def landing_con_resultados(pagina):
 
 def landing_faq_abierto(pagina):
     landing(pagina)
-    pagina.get_by_text("¿Necesito cuenta?").click()
+    pagina.get_by_text("¿Tengo que registrarme para usar Clicoder?").click()
 
 
 def ficha(pagina):
@@ -229,10 +229,10 @@ class TestTeclado:
 
     def test_el_faq_se_abre_con_teclado(self, pagina):
         landing(pagina)
-        resumen = pagina.get_by_text("¿Necesito cuenta?")
+        resumen = pagina.get_by_text("¿Tengo que registrarme para usar Clicoder?")
         resumen.focus()
         pagina.keyboard.press("Enter")
-        expect(pagina.get_by_text("Para buscar códigos y navegar el catálogo, no.")).to_be_visible()
+        expect(pagina.get_by_text("No hace falta registrarse para usar el buscador de códigos")).to_be_visible()
 
     def test_el_arbol_se_maneja_con_flechas(self, pagina):
         ficha(pagina)

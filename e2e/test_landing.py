@@ -14,9 +14,9 @@ from conftest import FRONTEND, iniciar_sesion
 class TestLanding:
     def test_la_portada_es_la_landing_y_tiene_su_contenido(self, pagina):
         pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
-        expect(pagina.get_by_role("heading", level=1)).to_contain_text("Pega el informe")
+        expect(pagina.get_by_role("heading", level=1)).to_contain_text("Adjunta el informe")
         expect(pagina.get_by_role("link", name=re.compile("Empezar ahora")).first).to_be_visible()
-        expect(pagina.get_by_role("heading", name="Cada código, en su sitio.")).to_be_visible()
+        expect(pagina.get_by_role("heading", name="Consulta la jerarquía de cualquier código.")).to_be_visible()
         assert "Clicoder" in pagina.title()
 
     def test_los_metadatos_y_el_faq_estan_en_el_html(self, pagina):
@@ -33,10 +33,10 @@ class TestLanding:
 
     def test_el_faq_se_despliega(self, pagina):
         pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
-        pregunta = pagina.get_by_text("¿Necesito cuenta?")
+        pregunta = pagina.get_by_text("¿Tengo que registrarme para usar Clicoder?")
         pregunta.scroll_into_view_if_needed()
         pregunta.click()
-        expect(pagina.get_by_text("Para buscar códigos y navegar el catálogo, no.")).to_be_visible()
+        expect(pagina.get_by_text("No hace falta registrarse para usar el buscador de códigos")).to_be_visible()
 
     def test_el_buscador_publico_encuentra_codigos_y_enlaza_a_la_ficha(self, pagina):
         pagina.goto(f"{FRONTEND}/", wait_until="networkidle")

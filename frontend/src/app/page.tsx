@@ -12,7 +12,7 @@ import './landing.css';
 
 const TITLE = 'Clicoder · Códigos CIE-10 a partir de tus informes clínicos';
 const DESCRIPTION =
-  'Pega un informe clínico y obtén diagnósticos CIE-10-ES sugeridos que tú validas o rechazas, con historial. Busca y navega el catálogo sin registrarte.';
+  'Adjunta un informe clínico y obtén diagnósticos CIE-10-ES sugeridos que tú validas o rechazas, con historial. Busca y navega por el catálogo sin registrarte.';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -81,7 +81,7 @@ export default function Landing() {
               <b>CIE-10-ES</b>Buscador público, sin registrarte
             </span>
             <h1>
-              Pega el informe.
+              Adjunta el informe.
               <br />
               <em>Recibe los códigos CIE&#8209;10.</em>
             </h1>
@@ -172,8 +172,8 @@ export default function Landing() {
               <div className="lp-card c7">
                 <h3>Propone, con su porqué.</h3>
                 <p>
-                  Cada código llega con su confianza, los términos del informe que lo originan y su
-                  jerarquía. Validas con un clic o rechazas indicando el motivo.
+                  Cada código se muestra con su índice de confianza, los términos del informe que lo
+                  originan y su jerarquía. Validas con un clic o rechazas indicando el motivo.
                 </p>
                 <div className="lp-vis lp-shotc">
                   <Image
@@ -186,10 +186,10 @@ export default function Landing() {
                 </div>
               </div>
               <div className="lp-card c5 lp-dark">
-                <h3>Cada código, en su sitio.</h3>
+                <h3>Consulta la jerarquía de cualquier código.</h3>
                 <p>
-                  Del capítulo a la subcategoría. Entra en cualquier código y ve de dónde cuelga y
-                  qué hay debajo.
+                  Del capítulo a la subcategoría. Abre cualquier código y consulta a qué grupo
+                  pertenece y qué códigos más específicos incluye.
                 </p>
                 <nav
                   className="lp-tree"
@@ -237,7 +237,7 @@ export default function Landing() {
                 <h3>Todo queda registrado.</h3>
                 <p>
                   Qué se validó o rechazó, cuándo y por qué. Cada análisis es una conversación que
-                  retomas.
+                  puedes retomar.
                 </p>
                 <div className="lp-vis lp-log">
                   <p className="lp-tag">
@@ -273,7 +273,7 @@ export default function Landing() {
                   </li>
                   <li>
                     <ShieldCheck size={20} aria-hidden />
-                    Anonimiza el informe antes de pegarlo
+                    Anonimiza el informe antes de adjuntarlo
                   </li>
                 </ul>
                 <div className="lp-langs" aria-label="Idiomas de la interfaz">
@@ -311,22 +311,31 @@ export default function Landing() {
                 <span className="n" aria-hidden>
                   1
                 </span>
-                <h3>Pega el informe</h3>
-                <p>Texto libre, tal como lo escribes. Sin plantillas.</p>
+                <h3>Adjunta el informe</h3>
+                <p>
+                  Texto libre, tal y como lo escribes, sin plantillas ni formatos especiales. El
+                  análisis parte directamente de tu informe.
+                </p>
               </div>
               <div className="lp-step">
                 <span className="n" aria-hidden>
                   2
                 </span>
                 <h3>Revisa las propuestas</h3>
-                <p>Diagnósticos con su confianza y los términos que los justifican.</p>
+                <p>
+                  Cada diagnóstico muestra un porcentaje orientativo de acierto y las palabras del
+                  informe en las que se basa.
+                </p>
               </div>
               <div className="lp-step">
                 <span className="n" aria-hidden>
                   3
                 </span>
                 <h3>Valida o rechaza</h3>
-                <p>Un clic para validar. Rechazar pide un motivo.</p>
+                <p>
+                  Valida cada código con un clic. Si lo rechazas, indica el motivo y quedará
+                  guardado en tu historial.
+                </p>
               </div>
             </div>
           </div>
@@ -359,7 +368,7 @@ export default function Landing() {
             <h2>
               Empieza con tu <em>próximo informe.</em>
             </h2>
-            <p>Crea tu cuenta y analiza el primero en un minuto.</p>
+            <p>Crea tu cuenta, confirma tu correo y analiza tu primer informe.</p>
             <Link href="/app" prefetch={false} className="lp-btn p lg">
               Crear cuenta →
             </Link>

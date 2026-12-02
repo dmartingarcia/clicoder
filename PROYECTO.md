@@ -143,7 +143,7 @@ Doctor crea un nuevo análisis
   → Frontend genera un conversation_id
   → WebSocket join → backend crea la conversación (CQRS)
 
-Doctor pega un informe clínico y pulsa "Analizar informe"
+Doctor adjunta un informe clínico y pulsa "Analizar informe"
   → push "analyze_report"
   → Backend: AnalyzeReport command → evento → proyector
   → Backend: Task llama al AI engine POST /predict
