@@ -11,7 +11,7 @@ defmodule App.AccountsTest do
         "last_name" => "García",
         "username" => "anagarcia",
         "email" => "ana@example.com",
-        "password" => "secretpass123"
+        "password" => "secretpass123A!"
       }
 
       assert {:ok, user} = Accounts.register_user(attrs)
@@ -28,7 +28,7 @@ defmodule App.AccountsTest do
         "last_name" => "B",
         "username" => "abuser",
         "email" => "ab@example.com",
-        "password" => "plaintextpass123"
+        "password" => "plaintextpass123A!"
       }
 
       {:ok, user} = Accounts.register_user(attrs)
@@ -43,11 +43,11 @@ defmodule App.AccountsTest do
         "last_name" => "User",
         "username" => "otherusername",
         "email" => existing.email,
-        "password" => "password12345"
+        "password" => "password12345A!"
       }
 
       assert {:error, changeset} = Accounts.register_user(attrs)
-      assert %{email: ["email ya registrado"]} = errors_on(changeset)
+      assert %{email: ["auth.error_email_taken"]} = errors_on(changeset)
     end
 
     test "returns error on duplicate username" do
@@ -58,11 +58,11 @@ defmodule App.AccountsTest do
         "last_name" => "User",
         "username" => existing.username,
         "email" => "unique@example.com",
-        "password" => "password12345"
+        "password" => "password12345A!"
       }
 
       assert {:error, changeset} = Accounts.register_user(attrs)
-      assert %{username: ["nombre de usuario no disponible"]} = errors_on(changeset)
+      assert %{username: ["auth.error_username_taken"]} = errors_on(changeset)
     end
 
     test "returns error with invalid email format" do
@@ -71,7 +71,7 @@ defmodule App.AccountsTest do
         "last_name" => "B",
         "username" => "validuser",
         "email" => "notanemail",
-        "password" => "password12345"
+        "password" => "password12345A!"
       }
 
       assert {:error, changeset} = Accounts.register_user(attrs)
@@ -97,7 +97,7 @@ defmodule App.AccountsTest do
         "last_name" => "B",
         "username" => "bad user!",
         "email" => "valid3@example.com",
-        "password" => "password12345"
+        "password" => "password12345A!"
       }
 
       assert {:error, changeset} = Accounts.register_user(attrs)
@@ -129,7 +129,7 @@ defmodule App.AccountsTest do
 
   describe "authenticate/2" do
     test "returns user with valid credentials" do
-      user = Fixtures.user_fixture(%{"password" => "mypassword1234"})
+      user = Fixtures.user_fixture(%{"password" => "mypassword1234A!"})
       assert {:ok, authenticated} = Accounts.authenticate(user.email, "mypassword1234")
       assert authenticated.id == user.id
     end

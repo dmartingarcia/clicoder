@@ -6,7 +6,7 @@ defmodule App.Translations do
 
   use GenServer
 
-  @supported_locales ~w(es en)
+  @supported_locales ~w(es en fr it de)
   @default_locale "es"
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, [], name: __MODULE__)

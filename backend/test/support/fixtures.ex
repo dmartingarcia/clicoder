@@ -28,7 +28,7 @@ defmodule App.Fixtures do
       "last_name" => "User",
       "username" => "testuser#{unique}",
       "email" => "user#{unique}@example.com",
-      "password" => "password123#{unique}",
+      "password" => "password123#{unique}A!",
       "locale" => "es"
     }
 
@@ -58,7 +58,7 @@ defmodule App.Fixtures do
       "last_name" => "User",
       "username" => "pending#{unique}",
       "email" => "pending#{unique}@example.com",
-      "password" => "password12345",
+      "password" => "password12345A!",
       "locale" => "es"
     }
 
