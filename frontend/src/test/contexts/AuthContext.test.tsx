@@ -200,7 +200,7 @@ describe('AuthProvider', () => {
     });
 
     it('returns the first validation error on 422', async () => {
-      mockFetch({ errors: { email: ['email ya registrado'] } }, 422);
+      mockFetch({ errors: { email: ['Email ya registrado'] } }, 422);
 
       const getCtx = renderProvider();
       await waitFor(() => expect(getCtx().mounted).toBe(true));
@@ -210,7 +210,7 @@ describe('AuthProvider', () => {
         result = await getCtx().register(fields);
       });
 
-      expect(result.error).toBe('email ya registrado');
+      expect(result.error).toBe('Email ya registrado');
     });
 
     it('returns generic error message when response has no errors field', async () => {

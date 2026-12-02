@@ -9,7 +9,7 @@ defmodule AppWeb.Admin.SessionControllerTest do
   alias App.Repo
 
   defp admin_fixture do
-    App.Fixtures.user_fixture(%{"password" => "adminpassword123"})
+    App.Fixtures.user_fixture(%{"password" => "adminpassword123A!"})
     |> Ecto.Changeset.change(is_admin: true)
     |> Repo.update!()
   end
@@ -27,7 +27,7 @@ defmodule AppWeb.Admin.SessionControllerTest do
 
       conn =
         post(conn, ~p"/admin/login", %{
-          "session" => %{"email" => admin.email, "password" => "adminpassword123"}
+          "session" => %{"email" => admin.email, "password" => "adminpassword123A!"}
         })
 
       assert redirected_to(conn) == ~p"/admin/users"
@@ -47,11 +47,11 @@ defmodule AppWeb.Admin.SessionControllerTest do
     end
 
     test "un usuario que existe pero no es administrador no entra", %{conn: conn} do
-      normal = App.Fixtures.user_fixture(%{"password" => "usuariopassword123"})
+      normal = App.Fixtures.user_fixture(%{"password" => "usuariopassword123A!"})
 
       conn =
         post(conn, ~p"/admin/login", %{
-          "session" => %{"email" => normal.email, "password" => "usuariopassword123"}
+          "session" => %{"email" => normal.email, "password" => "usuariopassword123A!"}
         })
 
       assert html_response(conn, 200) =~ "Credenciales incorrectas"

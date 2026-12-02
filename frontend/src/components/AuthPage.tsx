@@ -221,6 +221,7 @@ export function AuthPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
+                    minLength={mode === 'register' ? 6 : undefined}
                     disabled={loading}
                   />
                   {mode === 'login' && (

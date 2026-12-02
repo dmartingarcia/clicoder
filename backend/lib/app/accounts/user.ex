@@ -26,15 +26,15 @@ defmodule App.Accounts.User do
     user
     |> cast(attrs, [:first_name, :last_name, :username, :email, :password, :locale])
     |> validate_required([:first_name, :last_name, :username, :email, :password])
-    |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/, message: "formato de email inválido")
+    |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/, message: "auth.error_email_invalid")
     |> validate_format(:username, ~r/^[a-zA-Z0-9_]+$/,
-      message: "solo letras, números y guión bajo"
+      message: "auth.error_username_format"
     )
-    |> validate_length(:username, min: 3, message: "mínimo 3 caracteres")
-    |> validate_length(:password, min: 12, message: "mínimo 12 caracteres")
-    |> validate_length(:password, max: 72, count: :bytes, message: "máximo 72 bytes")
-    |> unique_constraint(:email, message: "email ya registrado")
-    |> unique_constraint(:username, message: "nombre de usuario no disponible")
+    |> validate_length(:username, min: 3, message: "auth.error_username_short")
+    |> validate_password_rules()
+    |> validate_length(:password, max: 72, count: :bytes, message: "auth.error_password_long")
+    |> unique_constraint(:email, message: "auth.error_email_taken")
+    |> unique_constraint(:username, message: "auth.error_username_taken")
     |> hash_password()
     |> put_change(
       :confirmation_token,
@@ -65,8 +65,8 @@ defmodule App.Accounts.User do
     user
     |> cast(attrs, [:password])
     |> validate_required([:password])
-    |> validate_length(:password, min: 12, message: "mínimo 12 caracteres")
-    |> validate_length(:password, max: 72, count: :bytes, message: "máximo 72 bytes")
+    |> validate_password_rules()
+    |> validate_length(:password, max: 72, count: :bytes, message: "auth.error_password_long")
     |> hash_password()
     |> put_change(:reset_token_hash, nil)
     |> put_change(:reset_sent_at, nil)
@@ -80,6 +80,13 @@ defmodule App.Accounts.User do
   end
 
   defp maybe_confirm(changeset, _user), do: changeset
+
+  defp validate_password_rules(changeset) do
+    changeset
+    |> validate_length(:password, min: 6, message: "auth.error_password_short")
+    |> validate_format(:password, ~r/\p{Lu}/u, message: "auth.error_password_upper")
+    |> validate_format(:password, ~r/[^\p{L}\p{N}\s]/u, message: "auth.error_password_symbol")
+  end
 
   defp hash_password(%{valid?: false} = changeset), do: changeset
 

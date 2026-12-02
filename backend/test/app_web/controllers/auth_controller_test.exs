@@ -34,7 +34,7 @@ defmodule AppWeb.AuthControllerTest do
         "last_name" => "García",
         "username" => "anagarcia#{unique}",
         "email" => "ana#{unique}@example.com",
-        "password" => "secretpass123"
+        "password" => "secretpass123A!"
       }
 
       conn = post(conn, "/api/auth/register", params)
@@ -53,7 +53,7 @@ defmodule AppWeb.AuthControllerTest do
         "last_name" => "Person",
         "username" => "otherperson#{unique}",
         "email" => existing.email,
-        "password" => "password12345"
+        "password" => "password12345A!"
       }
 
       conn = post(conn, "/api/auth/register", params)
@@ -79,6 +79,48 @@ defmodule AppWeb.AuthControllerTest do
       assert Map.has_key?(errors, "password")
     end
 
+    test "traduce los errores de contraseña según el idioma", %{conn: conn} do
+      unique = System.unique_integer([:positive])
+
+      for {locale, short, upper, symbol} <- [
+            {"es", "Mínimo 6 caracteres", "Debe incluir una mayúscula",
+             "Debe incluir un símbolo"},
+            {"en", "Minimum 6 characters", "Must include an uppercase letter",
+             "Must include a symbol"},
+            {"fr", "6 caractères minimum", "Doit inclure une majuscule",
+             "Doit inclure un symbole"},
+            {"de", "Mindestens 6 Zeichen", "Muss einen Großbuchstaben enthalten",
+             "Muss ein Symbol enthalten"},
+            {"it", "Minimo 6 caratteri", "Deve includere una maiuscola",
+             "Deve includere un simbolo"}
+          ] do
+        params = fn password ->
+          %{
+            "first_name" => "Tr",
+            "last_name" => "Ad",
+            "username" => "trad#{locale}#{unique}",
+            "email" => "trad#{locale}#{unique}@example.com",
+            "password" => password
+          }
+        end
+
+        post_locale = fn password ->
+          conn
+          |> put_req_header("accept-language", locale)
+          |> post("/api/auth/register", params.(password))
+          |> json_response(422)
+        end
+
+        assert %{"errors" => %{"password" => errs}} = post_locale.("ab")
+        assert short in errs
+        assert upper in errs
+        assert symbol in errs
+
+        assert %{"errors" => %{"password" => [^upper]}} = post_locale.("abcdef!")
+        assert %{"errors" => %{"password" => [^symbol]}} = post_locale.("Abcdef1")
+      end
+    end
+
     test "returns 422 when required fields are missing", %{conn: conn} do
       conn = post(conn, "/api/auth/register", %{})
 
@@ -94,7 +136,7 @@ defmodule AppWeb.AuthControllerTest do
         "last_name" => "Username",
         "username" => "bad user name!",
         "email" => "bad#{unique}@example.com",
-        "password" => "password12345"
+        "password" => "password12345A!"
       }
 
       conn = post(conn, "/api/auth/register", params)
@@ -111,7 +153,7 @@ defmodule AppWeb.AuthControllerTest do
         "last_name" => "Rt",
         "username" => "ab",
         "email" => "ab#{unique}@example.com",
-        "password" => "password12345"
+        "password" => "password12345A!"
       }
 
       conn = post(conn, "/api/auth/register", params)
@@ -123,10 +165,10 @@ defmodule AppWeb.AuthControllerTest do
 
   describe "login/2" do
     test "returns 200 with token and user info on success", %{conn: conn} do
-      user = user_fixture(%{"email" => "login_ok@example.com", "password" => "mypassword1234"})
+      user = user_fixture(%{"email" => "login_ok@example.com", "password" => "mypassword1234A!"})
 
       conn =
-        post(conn, "/api/auth/login", %{"email" => user.email, "password" => "mypassword1234"})
+        post(conn, "/api/auth/login", %{"email" => user.email, "password" => "mypassword1234A!"})
 
       assert %{"token" => token, "user" => user_data} = json_response(conn, 200)
 
@@ -141,10 +183,11 @@ defmodule AppWeb.AuthControllerTest do
     end
 
     test "returned token is a valid Phoenix.Token for the user", %{conn: conn} do
-      user = user_fixture(%{"email" => "token_valid@example.com", "password" => "mypassword1234"})
+      user =
+        user_fixture(%{"email" => "token_valid@example.com", "password" => "mypassword1234A!"})
 
       conn =
-        post(conn, "/api/auth/login", %{"email" => user.email, "password" => "mypassword1234"})
+        post(conn, "/api/auth/login", %{"email" => user.email, "password" => "mypassword1234A!"})
 
       %{"token" => token} = json_response(conn, 200)
 
@@ -155,7 +198,7 @@ defmodule AppWeb.AuthControllerTest do
     end
 
     test "returns 401 when password is wrong", %{conn: conn} do
-      user = user_fixture(%{"email" => "wrong_pass@example.com", "password" => "correctpass12"})
+      user = user_fixture(%{"email" => "wrong_pass@example.com", "password" => "correctpass12A!"})
 
       conn = post(conn, "/api/auth/login", %{"email" => user.email, "password" => "wrongpass"})
 
@@ -166,7 +209,7 @@ defmodule AppWeb.AuthControllerTest do
       conn =
         post(conn, "/api/auth/login", %{
           "email" => "nobody@example.com",
-          "password" => "anything12345"
+          "password" => "anything12345A!"
         })
 
       assert %{"error" => _msg} = json_response(conn, 401)
@@ -178,7 +221,7 @@ defmodule AppWeb.AuthControllerTest do
       conn =
         post(conn, "/api/auth/login", %{
           "email" => user.email,
-          "password" => "password12345"
+          "password" => "password12345A!"
         })
 
       assert %{"error" => _msg} = json_response(conn, 403)
@@ -394,7 +437,7 @@ defmodule AppWeb.AuthControllerTest do
       conn =
         post(conn, "/api/auth/reset-password", %{
           "token" => "nope",
-          "password" => "nuevacontrasena123"
+          "password" => "nuevacontrasena123A!"
         })
 
       assert %{"error" => _} = json_response(conn, 404)
@@ -419,7 +462,7 @@ defmodule AppWeb.AuthControllerTest do
       conn =
         post(conn, "/api/auth/reset-password", %{
           "token" => token,
-          "password" => "nuevacontrasena123"
+          "password" => "nuevacontrasena123A!"
         })
 
       assert %{"token" => _, "user" => %{"email" => _}} = json_response(conn, 200)

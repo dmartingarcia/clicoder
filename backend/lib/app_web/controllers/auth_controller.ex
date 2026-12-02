@@ -70,7 +70,7 @@ defmodule AppWeb.AuthController do
         })
 
       {:error, changeset} ->
-        errors = Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+        errors = translate_errors(changeset, locale)
 
         conn
         |> put_status(:unprocessable_entity)
@@ -312,7 +312,7 @@ defmodule AppWeb.AuthController do
         |> json(%{error: Translations.t(locale, "auth.reset_invalid")})
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        errors = Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+        errors = translate_errors(changeset, locale)
         conn |> put_status(:unprocessable_entity) |> json(%{errors: errors})
     end
   end
@@ -462,5 +462,12 @@ defmodule AppWeb.AuthController do
       email: user.email,
       locale: user.locale
     }
+  end
+
+  defp translate_errors(changeset, locale) do
+    Ecto.Changeset.traverse_errors(changeset, fn
+      {"auth." <> _ = key, _opts} -> Translations.t(locale, key)
+      {msg, _opts} -> msg
+    end)
   end
 end

@@ -56,4 +56,53 @@ defmodule App.TranslationsTest do
       assert raw =~ "{first_name}"
     end
   end
+
+  describe "locales y claves de error" do
+    @locales ~w(es en fr it de)
+    @error_keys ~w(
+      auth.error_password_short auth.error_password_upper auth.error_password_symbol
+      auth.error_password_long auth.error_email_invalid auth.error_email_taken
+      auth.error_username_format auth.error_username_short auth.error_username_taken
+    )
+
+    test "los cinco idiomas están soportados" do
+      assert Enum.sort(Translations.supported_locales()) == Enum.sort(@locales)
+    end
+
+    test "cada clave de error existe en todos los idiomas" do
+      for locale <- @locales, key <- @error_keys do
+        refute Translations.t(locale, key) == key, "falta #{key} en #{locale}"
+      end
+    end
+
+    test "cada idioma tiene su propia traducción, no la de es" do
+      for key <- @error_keys, locale <- @locales -- ["es"] do
+        refute Translations.t(locale, key) == Translations.t("es", key),
+               "#{key} sin traducir en #{locale}"
+      end
+    end
+
+    test "todos los idiomas tienen las mismas claves que es" do
+      keys = fn locale ->
+        {:ok, data} =
+          YamlElixir.read_from_file(Application.app_dir(:app, "priv/translations/#{locale}.yml"))
+
+        flatten(data, "") |> Enum.sort()
+      end
+
+      expected = keys.("es")
+
+      for locale <- @locales -- ["es"] do
+        assert keys.(locale) == expected, "claves distintas en #{locale}"
+      end
+    end
+
+    defp flatten(map, prefix) when is_map(map) do
+      Enum.flat_map(map, fn {k, v} ->
+        flatten(v, if(prefix == "", do: k, else: prefix <> "." <> k))
+      end)
+    end
+
+    defp flatten(_value, prefix), do: [prefix]
+  end
 end
