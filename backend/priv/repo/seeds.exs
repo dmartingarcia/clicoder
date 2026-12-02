@@ -2,11 +2,11 @@ alias App.Repo
 alias App.Accounts.User
 
 admin_email = System.get_env("SEED_ADMIN_EMAIL", "myadminuser@clicoder.app")
-admin_password = System.get_env("SEED_ADMIN_PASSWORD", "Password123!")
+admin_password = System.get_env("SEED_ADMIN_PASSWORD", "password123!")
 
 unless Repo.get_by(User, email: admin_email) do
   %User{}
-  |> User.registration_changeset(%{
+  |> User.seed_changeset(%{
     first_name: "Admin",
     last_name: "Test",
     username: "admin",
