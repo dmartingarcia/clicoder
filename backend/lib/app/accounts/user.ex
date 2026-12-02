@@ -27,9 +27,7 @@ defmodule App.Accounts.User do
     |> cast(attrs, [:first_name, :last_name, :username, :email, :password, :locale])
     |> validate_required([:first_name, :last_name, :username, :email, :password])
     |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/, message: "auth.error_email_invalid")
-    |> validate_format(:username, ~r/^[a-zA-Z0-9_]+$/,
-      message: "auth.error_username_format"
-    )
+    |> validate_format(:username, ~r/^[a-zA-Z0-9_]+$/, message: "auth.error_username_format")
     |> validate_length(:username, min: 3, message: "auth.error_username_short")
     |> validate_password_rules()
     |> validate_length(:password, max: 72, count: :bytes, message: "auth.error_password_long")
