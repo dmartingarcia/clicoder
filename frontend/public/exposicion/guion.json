@@ -14,7 +14,7 @@
   {
    "titulo": "Objetivo",
    "minutos": 1.0,
-   "texto": "¿Qué quería conseguir? Un asistente, no un sustituto. El codificador pega el informe tal cual lo escribió el médico, y el sistema le propone una lista de códigos, ordenada, con una confianza orientativa en cada uno. Él decide: valida o rechaza. Y todo queda registrado, hasta la versión del modelo, para poder auditarlo. Y ya les aviso de lo que no hace: no codifica procedimientos, no está certificado para uso clínico y todavía no he medido cuánto tiempo ahorra. Es un prototipo funcional: demuestra que el enfoque es viable, ni más ni menos."
+   "texto": "¿Qué quería conseguir? Un asistente, no un sustituto. El codificador adjunta el informe tal cual lo escribió el médico, y el sistema le propone una lista de códigos, ordenada, con una confianza orientativa en cada uno. Él decide: valida o rechaza. Y todo queda registrado, hasta la versión del modelo, para poder auditarlo. Y ya les aviso de lo que no hace: no codifica procedimientos, no está certificado para uso clínico y todavía no he medido cuánto tiempo ahorra. Es un prototipo funcional: demuestra que el enfoque es viable, ni más ni menos."
   },
   {
    "titulo": "Contexto",
@@ -69,7 +69,7 @@
   {
    "titulo": "Demo",
    "minutos": 1.25,
-   "texto": "Vamos a verlo en acción. Una doctora inicia sesión y abre un análisis nuevo. Pega un informe: varón de sesenta y ocho años, fumador, con disnea, hipertensión y diabetes. En segundos aparece la lista de códigos propuestos, cada uno con su confianza. Fíjense en esto: cada código enseña las palabras del informe en las que se apoya, así el codificador ve el porqué sin releerlo todo. Valida o rechaza cada propuesta, y cada decisión queda registrada. Y desde administración se elige entre diccionario, modelo o combinación, y se activa el resumidor, que da un resumen del informe para agilizar la revisión."
+   "texto": "Vamos a verlo en acción. Una doctora inicia sesión y abre un análisis nuevo. Adjunta un informe: varón de sesenta y ocho años, fumador, con disnea, hipertensión y diabetes. En segundos aparece la lista de códigos propuestos, cada uno con su confianza. Fíjense en esto: cada código enseña las palabras del informe en las que se apoya, así el codificador ve el porqué sin releerlo todo. Valida o rechaza cada propuesta, y cada decisión queda registrada. Y desde administración se elige entre diccionario, modelo o combinación, y se activa el resumidor, que da un resumen del informe para agilizar la revisión."
   },
   {
    "titulo": "Cierre",

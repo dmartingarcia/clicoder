@@ -26,7 +26,7 @@ pasos:
   - esperar: { selector: '[placeholder*="informe" i]', max: 30 }
   - captura: nuevo-analisis
 
-  - rotulo: { titulo: "Pega el informe del paciente", sub: "Texto libre, tal y como lo escribe el médico", ms: 0, pos: top }
+  - rotulo: { titulo: "Adjunta el informe del paciente", sub: "Texto libre, tal y como lo escribe el médico", ms: 0, pos: top }
   - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 18 }
   - clic: "rol=button[name=/analizar/i]"
   - esperar: { selector: "rol=button[name=/^validar/i]", max: 120 }

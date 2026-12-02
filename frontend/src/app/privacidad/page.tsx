@@ -25,7 +25,7 @@ export default function Privacidad() {
           y contraseña, que se guarda cifrada con un hash irreversible (bcrypt).
         </li>
         <li>
-          <strong>Contenido:</strong> los informes que pegas, las conversaciones, los códigos
+          <strong>Contenido:</strong> los informes que adjuntas, las conversaciones, los códigos
           propuestos y tus decisiones de validar o rechazar, con sus motivos y fechas.
         </li>
         <li>
@@ -38,7 +38,7 @@ export default function Privacidad() {
       <h2>Datos de salud</h2>
       <p>
         <strong>No introduzcas datos que identifiquen a pacientes.</strong> Anonimiza los informes
-        antes de pegarlos. Si incluyes información sanitaria identificable, eres responsable de
+        antes de adjuntarlos. Si incluyes información sanitaria identificable, eres responsable de
         contar con la base legitimadora para hacerlo.
       </p>
 

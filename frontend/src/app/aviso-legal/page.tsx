@@ -36,7 +36,7 @@ export default function AvisoLegal() {
           antes de usarse.
         </li>
         <li>
-          No introduzcas datos que identifiquen a pacientes. Anonimiza el informe antes de pegarlo.
+          No introduzcas datos que identifiquen a pacientes. Anonimiza el informe antes de adjuntarlo.
         </li>
         <li>
           No está permitido el acceso automatizado masivo a las fichas ni a la API, ni cualquier uso
