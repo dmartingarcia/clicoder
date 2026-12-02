@@ -32,7 +32,7 @@ defmodule App.AccountsTest do
       }
 
       {:ok, user} = Accounts.register_user(attrs)
-      refute user.password_hash == "plaintextpass123"
+      refute user.password_hash == "plaintextpass123A!"
     end
 
     test "returns error on duplicate email" do
@@ -130,7 +130,7 @@ defmodule App.AccountsTest do
   describe "authenticate/2" do
     test "returns user with valid credentials" do
       user = Fixtures.user_fixture(%{"password" => "mypassword1234A!"})
-      assert {:ok, authenticated} = Accounts.authenticate(user.email, "mypassword1234")
+      assert {:ok, authenticated} = Accounts.authenticate(user.email, "mypassword1234A!")
       assert authenticated.id == user.id
     end
 
@@ -141,7 +141,7 @@ defmodule App.AccountsTest do
 
     test "returns error for unconfirmed user" do
       user = Fixtures.unconfirmed_user_fixture()
-      assert {:error, :email_not_confirmed} = Accounts.authenticate(user.email, "password12345")
+      assert {:error, :email_not_confirmed} = Accounts.authenticate(user.email, "password12345A!")
     end
 
     test "returns error for nonexistent email" do
@@ -222,8 +222,8 @@ defmodule App.AccountsTest do
       assert :ok = Accounts.request_password_reset(user.email)
       token = reset_token_from_email()
 
-      assert {:ok, _} = Accounts.reset_password(token, "nuevacontrasena123")
-      assert {:ok, _} = Accounts.authenticate(user.email, "nuevacontrasena123")
+      assert {:ok, _} = Accounts.reset_password(token, "nuevacontrasena123A!")
+      assert {:ok, _} = Accounts.authenticate(user.email, "nuevacontrasena123A!")
       assert {:error, :invalid_token} = Accounts.reset_password(token, "otracontrasena123")
     end
 
@@ -232,10 +232,10 @@ defmodule App.AccountsTest do
       assert :ok = Accounts.request_password_reset(user.email)
       token = reset_token_from_email()
 
-      assert {:ok, updated} = Accounts.reset_password(token, "nuevacontrasena123")
+      assert {:ok, updated} = Accounts.reset_password(token, "nuevacontrasena123A!")
       assert updated.confirmed_at != nil
       assert updated.confirmation_token == nil
-      assert {:ok, _} = Accounts.authenticate(user.email, "nuevacontrasena123")
+      assert {:ok, _} = Accounts.authenticate(user.email, "nuevacontrasena123A!")
     end
 
     test "rejects short password and keeps token valid" do
@@ -244,7 +244,7 @@ defmodule App.AccountsTest do
       token = reset_token_from_email()
 
       assert {:error, %Ecto.Changeset{}} = Accounts.reset_password(token, "corta")
-      assert {:ok, _} = Accounts.reset_password(token, "nuevacontrasena123")
+      assert {:ok, _} = Accounts.reset_password(token, "nuevacontrasena123A!")
     end
 
     test "rejects expired token" do
@@ -255,7 +255,7 @@ defmodule App.AccountsTest do
       old = DateTime.utc_now() |> DateTime.add(-7200) |> DateTime.truncate(:second)
       user |> Ecto.Changeset.change(reset_sent_at: old) |> App.Repo.update!()
 
-      assert {:error, :invalid_token} = Accounts.reset_password(token, "nuevacontrasena123")
+      assert {:error, :invalid_token} = Accounts.reset_password(token, "nuevacontrasena123A!")
     end
   end
 
