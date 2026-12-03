@@ -1,4 +1,7 @@
+import { readFile } from 'node:fs/promises';
+
 const CDN = 'https://cdn.tailwindcss.com/';
+const LOCAL = new URL('../../out/tailwind-cdn.js', import.meta.url);
 const cache = new Map();
 
 const servir = async (route) => {
@@ -28,7 +31,10 @@ export default async (v, lib, args = {}) => {
         status: r.status,
         headers: { 'content-type': r.headers.get('content-type') ?? 'application/javascript' },
         body: Buffer.from(await r.arrayBuffer()),
-      })).catch(() => {});
+      })).catch(async () => {
+        const body = await readFile(LOCAL).catch(() => null);
+        if (body) cache.set(CDN, { status: 200, headers: { 'content-type': 'application/javascript' }, body });
+      });
       return;
     case 'entrar': {
       await page.goto(`${base}/admin/login`, { waitUntil: 'load' });

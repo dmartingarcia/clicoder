@@ -15,8 +15,8 @@ pasos:
   - pausa: 600
   - captura: portada
   - rotulo: { titulo: "Clicoder, codificación con IA", sub: "Codifica informes clínicos en segundos", ms: 3800 }
-  - teclear: { en: 'input[type="email"]', texto: "@email", retardo: 45 }
-  - teclear: { en: 'input[type="password"]', texto: "@password", retardo: 70 }
+  - teclear: { en: 'input[type="email"]', texto: "@email", retardo: 18 }
+  - teclear: { en: 'input[type="password"]', texto: "@password", retardo: 25 }
   - clic: 'button[type="submit"]'
   - esperar: { texto: Cerrar sesión, max: 30 }
   - captura: sesion-iniciada
@@ -27,7 +27,8 @@ pasos:
   - captura: nuevo-analisis
 
   - rotulo: { titulo: "Adjunta el informe del paciente", sub: "Texto libre, tal y como lo escribe el médico", ms: 0, pos: top }
-  - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 18 }
+  - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 6 }
+  - pausa: 2200
   - clic: "rol=button[name=/analizar/i]"
   - esperar: { selector: "rol=button[name=/^validar/i]", max: 120 }
   - quitar_rotulo: true
@@ -54,7 +55,8 @@ pasos:
   - pausa: 1400
   - captura: codigo-validado
   - clic: "rol=button[name=/^rechazar/i] >> nth=-1"
-  - teclear: { en: 'input[placeholder*="rechazo" i]', texto: "No consta asma en el informe", retardo: 45 }
+  - teclear: { en: 'input[placeholder*="rechazo" i]', texto: "No consta asma en el informe", retardo: 18 }
+  - pausa: 1400
   - clic: "rol=button[name=/confirmar rechazo/i]"
   - pausa: 1600
   - captura: codigo-rechazado
@@ -62,9 +64,12 @@ pasos:
 
   - rotulo: { titulo: "Añade el código que falta", sub: "Selecciona un texto del informe y sugiere su código", ms: 0, pos: top }
   - js: { modulo: js/acciones.mjs, args: { accion: seleccionar, frase: "disnea de esfuerzo progresiva" } }
-  - teclear: { en: 'input[placeholder^="Ej"]', texto: "R06", retardo: 120 }
+  - pausa: 1800
+  - teclear: { en: 'input[placeholder^="Ej"]', texto: "R06", retardo: 50 }
+  - pausa: 800
   - esperar: { selector: ".absolute button", max: 15 }
   - captura: sugerir-codigo
+  - pausa: 1400
   - clic: ".absolute button >> nth=0"
   - clic: "rol=button[name=/^sugerir$/i]"
   - pausa: 1800

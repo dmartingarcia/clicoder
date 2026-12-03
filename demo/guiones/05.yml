@@ -1,0 +1,31 @@
+id: "05"
+titulo: Panel de administración
+subtitulo: Motor y módulo de resumen, sin redesplegar
+ritmo: 1
+velocidad: 1
+cuenta: demo
+
+pasos:
+  - js: { modulo: js/admin.mjs, args: { accion: preparar } }
+  - js: { modulo: js/admin.mjs, args: { accion: entrar } }
+  - esperar: { selector: ".phx-connected", max: 30 }
+  - ir: "${BACKEND_URL:-http://localhost:4000}/admin/settings"
+  - esperar: { selector: ".phx-connected", max: 30 }
+  - rotulo: { titulo: "El motor se elige desde administración", sub: "Sin tocar código ni redesplegar", ms: 3200 }
+  - clic: 'button[phx-value-engine="dict"]'
+  - esperar: { texto: "Motor actualizado correctamente", max: 15 }
+  - rotulo: { titulo: "Solo diccionario", sub: "Reglas deterministas, sin GPU y al instante · MAP 0,145", ms: 2800 }
+  - captura: admin-diccionario
+  - clic: 'button[phx-value-engine="bert"]'
+  - esperar: { texto: "Motor actualizado correctamente", max: 15 }
+  - rotulo: { titulo: "Solo clasificador (BERT)", sub: "Red neuronal multi-label, ordena dentro del bloque · MAP 0,454", ms: 2800 }
+  - captura: admin-bert
+  - clic: 'button[phx-value-engine="fused"]'
+  - esperar: { texto: "Motor actualizado correctamente", max: 15 }
+  - rotulo: { titulo: "Fusión: clasificador + diccionario", sub: "El diccionario suma confianza · MAP 0,554, la mejor medida", ms: 3400 }
+  - captura: admin-fusion
+  - scroll: { en: 'text=Summarizer LLM' }
+  - clic: 'label:has(input[name="model"][value="gemma4"])'
+  - clic: 'label:has(input[name="mode"][value="summary"])'
+  - rotulo: { titulo: "Módulo de resumen", sub: "Modelo y modo configurables en caliente", ms: 3400 }
+  - captura: admin-resumen
