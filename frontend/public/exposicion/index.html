@@ -50,6 +50,7 @@ img.shot{width:100%;border-radius:20px;border:1px solid var(--line);box-shadow:0
 .node{flex:1;text-align:center;padding:30px 20px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
 .node b{display:block;font-size:34px;margin-bottom:8px}
 .node span{font-size:24px;color:var(--mut)}
+.nb{white-space:nowrap}
 .arrow{font-size:52px;color:var(--cyan)}
 .tl{position:relative;display:flex;gap:28px}
 .tl .card{flex:1}
@@ -172,7 +173,7 @@ body.pres #pres-hint{display:block}
   <div class="kicker">El problema</div>
   <h2>Codificar a mano <span class="grad">no escala</span></h2>
   <div class="row grow" style="align-items:center">
-    <div class="card kpi step"><div class="big grad">69.823</div><div class="lab">códigos de diagnóstico<br>en la CIE-10-ES</div></div>
+    <div class="card kpi step"><div class="big grad">69.823</div><div class="lab">códigos de diagnóstico<br>en la <span class="nb">CIE-10-ES</span></div></div>
     <div class="card kpi step"><div class="big grad">14 min</div><div class="lab">de media por alta<br>(10 más que con CIE-9)</div></div>
     <div class="card kpi step"><div class="big grad">2016</div><div class="lab">referencia obligatoria<br>en España · RD 69/2015</div></div>
   </div>
@@ -183,17 +184,17 @@ body.pres #pres-hint{display:block}
 <section class="slide">
   <div class="kicker">Objetivo</div>
   <h2>Un asistente que <span class="grad">propone</span>; la persona <span class="amb">decide</span></h2>
-  <div class="flow step" style="margin-bottom:44px">
+  <div class="flow step" style="flex:1;margin:0 0 20px">
     <div class="node"><b>📄 Informe</b><span>texto clínico libre en español</span></div><div class="arrow">→</div>
     <div class="node"><b>🧠 Motor de IA</b><span>códigos ordenados + confianza</span></div><div class="arrow">→</div>
     <div class="node"><b>🩺 Codificador</b><span>valida o rechaza cada código</span></div><div class="arrow">→</div>
     <div class="node"><b>🧾 Registro</b><span>auditable, con versión del modelo</span></div>
   </div>
-  <div class="row grow">
+  <div class="row" style="align-items:flex-start">
     <div class="card grow step"><h3 class="ok">Dentro del alcance</h3>
       <ul class="list" style="margin-top:14px"><li>Clasificador multilabel (BERT)</li><li>API REST de inferencia + backend con trazabilidad</li><li>Resumidor con LLM ligero · interfaz web</li></ul></div>
     <div class="card grow step"><h3 class="bad">Fuera de alcance</h3>
-      <ul class="list" style="margin-top:14px"><li>Procedimientos (CIE-10-ES-PCS)</li><li>Uso clínico certificado</li><li>Medir el ahorro de tiempo real</li></ul></div>
+      <ul class="list" style="margin-top:14px"><li>Procedimientos (<span class="nb">CIE-10-ES-PCS</span>)</li><li>Uso clínico certificado</li><li>Medir el ahorro de tiempo real</li></ul></div>
   </div>
 </section>
 
@@ -203,7 +204,7 @@ body.pres #pres-hint{display:block}
   <h2>Del diccionario a los <span class="grad">modelos de lenguaje</span></h2>
   <div class="tl" style="margin-bottom:36px">
     <div class="card step"><div class="era">1990–2010</div><h3 style="margin:8px 0">Reglas a mano</h3><p style="font-size:26px">Ontologías (SNOMED-CT), lógica booleana. Rígidas ante la variabilidad del lenguaje.</p></div>
-    <div class="card step"><div class="era">2010–2018</div><h3 style="margin:8px 0">Estadística clásica</h3><p style="font-size:26px">SVM y Random Forest. Bien en CIE-9, flojos ante la granularidad de CIE-10.</p></div>
+    <div class="card step"><div class="era">2010–2018</div><h3 style="margin:8px 0">Estadística clásica</h3><p style="font-size:26px">SVM y Random Forest sobre palabras sueltas. Con CIE-9 bastaban; con CIE-10 pierden precisión.</p></div>
     <div class="card step"><div class="era">2018–hoy</div><h3 style="margin:8px 0">Modelos de lenguaje</h3><p style="font-size:26px">Redes que leen el texto entero y entienden el contexto (BERT clínico).</p></div>
   </div>
   <div class="card step" style="border-color:#ffb92eaa;background:#ffb92e14">
@@ -215,14 +216,14 @@ body.pres #pres-hint{display:block}
 <!-- 5 DATOS -->
 <section class="slide">
   <div class="kicker">Datos</div>
-  <h2>Pocos informes, <span class="grad">muchísimos diagnósticos</span></h2>
+  <h2>Pocos informes, <span class="grad">miles de diagnósticos</span></h2>
   <div class="row grow">
     <div class="col" style="width:760px">
-      <div class="card step"><h3>📚 CodiEsp</h3><p style="font-size:27px">Informes clínicos en español anotados con códigos CIE-10-ES · <b>500 documentos</b></p></div>
-      <div class="card step"><h3>🔎 Catálogo oficial (eCIE-maps)</h3><p style="font-size:27px">Sin descarga pública: lo obtuve <b>analizando la interfaz web</b> del portal. <b>101.246</b> entradas de diagnóstico.</p></div>
-      <div class="card step" style="border-color:#ff7a90aa"><div class="row" style="align-items:center"><div class="big bad" style="font-size:96px;white-space:nowrap">38 %</div><p style="font-size:26px">de los códigos distintos del test <b>no aparece</b> en entrenamiento (439 de 1.143)</p></div></div>
+      <div class="card step"><h3>📚 CodiEsp</h3><p style="font-size:27px">Informes clínicos en español anotados con códigos <span class="nb">CIE-10-ES</span> · <b>500 documentos</b></p></div>
+      <div class="card step"><h3>🔎 Catálogo oficial (eCIE-maps)</h3><p style="font-size:27px">Sin descarga pública: obtenido <b>analizando la interfaz web</b> del portal. <b>101.246</b> entradas de diagnóstico.</p></div>
+      <div class="card step" style="border-color:#ff7a90aa"><div class="row" style="align-items:center"><div class="big bad" style="font-size:96px;white-space:nowrap">38 %</div><p style="font-size:26px">de los diagnósticos distintos del test <b>nunca aparecen</b> en el entrenamiento (439 de 1.143)</p></div></div>
     </div>
-    <div class="card grow step" style="display:flex;align-items:center;padding:22px"><img class="shot" src="/exposicion/assets/tfg_longtail.png" alt="Larga cola"></div>
+    <div class="card grow step" style="display:flex;align-items:center;padding:22px"><img class="shot" src="/exposicion/assets/tfg_longtail.png" alt="Distribución de frecuencias"></div>
   </div>
 </section>
 
@@ -290,7 +291,7 @@ body.pres #pres-hint{display:block}
   <div class="card step" style="margin-top:34px;text-align:center;border-color:#ffb92eaa;background:#ffb92e14">
     <h3 class="amb" style="font-size:40px">⚡ Una sola lista combinada = lo que usa el sistema</h3>
     <p style="font-size:30px;margin-top:8px">MAP 0,454 → <b class="amb">0,554</b> · <b>+10 puntos</b></p></div>
-  <p class="mut" style="font-size:22px;margin-top:14px;text-align:center">Nivel de bloque (3 caracteres), mismo test y mismas métricas.</p>
+  <p class="mut step" style="font-size:22px;margin-top:14px;text-align:center">Nivel de bloque (3 caracteres), mismo test y mismas métricas.</p>
 </section>
 
 <!-- EXPLICABILIDAD -->
@@ -346,14 +347,16 @@ body.pres #pres-hint{display:block}
 
 <!-- 10 LIMITES -->
 <section class="slide">
-  <div class="kicker">Límites, sin maquillaje</div>
-  <h2>Lo que <span class="amb">no</span> hace todavía</h2>
-  <div class="row grow">
+  <div class="kicker">Límites y alcance</div>
+  <h2>Limitaciones <span class="amb">medidas</span></h2>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:34px">
+  <div class="row">
     <div class="card grow step"><div class="big bad" style="font-size:110px">0,108</div><h3 style="margin:8px 0">enfermedades poco frecuentes</h3><p style="font-size:26px">Cobertura baja <span class="mt">(F1-macro)</span>: faltan datos, solo hay 500 informes.</p></div>
     <div class="card grow step"><div class="big ok" style="font-size:110px">85,2 %</div><h3 style="margin:8px 0">falsos positivos útiles</h3><p style="font-size:26px">Aciertan al menos el <b>capítulo</b>: el revisor descarta el código pero conserva la pista.</p></div>
     <div class="card grow step"><div class="big bad" style="font-size:110px">39 %</div><h3 style="margin:8px 0">omisiones sin señal</h3><p style="font-size:26px">Capítulos que el modelo ni toca. Bajar el umbral no lo arregla.</p></div>
   </div>
-  <div class="row step" style="margin-top:28px"><span class="pill">Sin evaluación con usuarios</span><span class="pill">Ahorro de tiempo no medido</span><span class="pill">Solo validado sobre CodiEsp</span><span class="pill">Inferencia por lotes pendiente (RF4)</span></div>
+  <div class="row step" style="justify-content:center;flex-wrap:wrap"><span class="pill">Sin evaluación con usuarios</span><span class="pill">Ahorro de tiempo no medido</span><span class="pill">Solo validado sobre CodiEsp</span><span class="pill">Inferencia por lotes pendiente (RF4)</span></div>
+  </div>
 </section>
 
 <!-- 11 LO CONSTRUIDO -->
@@ -385,10 +388,12 @@ body.pres #pres-hint{display:block}
 <section class="slide">
   <div class="kicker">Conclusiones</div>
   <h2>Prototipo funcional, <span class="grad">viabilidad técnica probada</span></h2>
-  <div class="row grow">
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+  <div class="row">
     <div class="card grow step"><h3 class="ok">✔ Conseguido</h3><ul class="list" style="margin-top:12px;font-size:28px"><li>Producto completo: 4 servicios, 5 idiomas, 900+ tests</li><li>MAP <b>0,554</b> · 2.º de CodiEsp-D 2020</li><li>Trazabilidad con Event Sourcing</li><li>Explicabilidad y resumidor en CPU</li></ul></div>
     <div class="card grow step"><h3 class="cy" style="color:var(--cyan)">➜ Trabajo futuro</h3><ul class="list" style="margin-top:12px;font-size:28px"><li>Destilación con corpus no etiquetado</li><li>Ensamble de ejecuciones</li><li>Procedimientos (PCS)</li><li>Evaluación con codificadores reales</li></ul></div>
-    <div class="card step" style="width:430px;text-align:center"><div class="big grad" style="font-size:72px">≈ 12.500 €</div><p class="lab">coste estimado<br>(11.100–13.900 €)<br>376 h · 94 puntos de historia</p></div>
+    <div class="card grow step"><h3 style="color:var(--amb)">€ Coste estimado</h3><div class="big grad" style="font-size:72px;margin-top:12px">≈ 12.500 €</div><p class="lab" style="font-size:28px">11.100–13.900 €<br>376 h · 94 puntos de historia</p></div>
+  </div>
   </div>
 </section>
 
