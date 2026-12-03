@@ -64,7 +64,7 @@
   {
    "titulo": "Lo construido",
    "minutos": 1.0,
-   "texto": "Detrás de la aplicación hay mucho trabajo que no sale en ninguna métrica. Casi cuatrocientos commits, más de novecientos tests automáticos que se ejecutan solos, y pruebas de extremo a extremo que guardan una captura de cada paso. La interfaz habla cinco idiomas, y hay dieciséis anexos con siete decisiones de arquitectura justificadas. El catálogo oficial, esas 101.246 entradas sacadas de la web del Ministerio, alimenta al diccionario. Cumple lo esencial del RGPD, con exportación y borrado de cuenta; limita las peticiones y añade cabeceras de seguridad; tiene panel de administración, monitorización, y está desplegado en clicoder.app. Y guarda las validaciones y rechazos de los codificadores para aprender de ellos más adelante, con una cautela: esas confirmaciones pueden sesgar al modelo."
+   "texto": "Detrás de la aplicación hay mucho trabajo que no sale en ninguna métrica. Más de cuatrocientos commits, más de novecientos tests automáticos que se ejecutan solos, y pruebas de extremo a extremo que guardan una captura de cada paso. La interfaz habla cinco idiomas, y hay dieciséis anexos con siete decisiones de arquitectura justificadas. El catálogo oficial, esas 101.246 entradas sacadas de la web del Ministerio, alimenta al diccionario. Cumple lo esencial del RGPD, con exportación y borrado de cuenta; limita las peticiones y añade cabeceras de seguridad; tiene panel de administración, monitorización, y está desplegado en clicoder.app. Y guarda las validaciones y rechazos de los codificadores para aprender de ellos más adelante, con una cautela: esas confirmaciones pueden sesgar al modelo."
   },
   {
    "titulo": "Demo",
