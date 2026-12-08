@@ -1,5 +1,9 @@
 export const FAQ: { q: string; a: string }[] = [
   {
+    q: '¿Qué es Clicoder?',
+    a: 'Un analizador con IA de diagnósticos médicos. Adjuntas un informe clínico y propone los códigos CIE-10-ES de los diagnósticos que detecta, con las palabras del informe que los justifican, y genera un resumen del informe. Tú validas o rechazas cada código. Además, incluye gratis un buscador del catálogo CIE-10-ES.',
+  },
+  {
     q: '¿Qué es la CIE-10?',
     a: 'La Clasificación Internacional de Enfermedades, décima revisión, es el estándar de la OMS para codificar diagnósticos. En España se usa la modificación clínica CIE-10-ES, que además incluye procedimientos.',
   },
@@ -9,7 +13,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Qué tipo de códigos propone el análisis de un informe?',
-    a: 'El análisis propone únicamente códigos de diagnóstico. Los códigos de procedimientos no se proponen, pero puedes consultarlos en el buscador y en las fichas de la CIE-10-ES.',
+    a: 'El análisis propone únicamente códigos de diagnóstico. Los códigos de procedimientos no se proponen, pero puedes consultarlos gratis en el buscador y en las fichas de la CIE-10-ES.',
   },
   {
     q: '¿Qué fiabilidad tienen las sugerencias?',
@@ -17,7 +21,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Tengo que registrarme para usar Clicoder?',
-    a: 'No hace falta registrarse para usar el buscador de códigos ni para navegar por el catálogo. Para realizar el análisis completo de un informe y guardar el historial, el registro es imprescindible.',
+    a: 'El análisis de informes con IA, el resumen y el historial requieren una cuenta. El buscador de códigos y la navegación por el catálogo son gratuitos y no necesitan registro.',
   },
   {
     q: '¿Qué pasa con los informes que analizo?',
