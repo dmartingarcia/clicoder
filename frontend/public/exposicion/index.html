@@ -70,7 +70,7 @@ img.shot{width:100%;border-radius:20px;border:1px solid var(--line);box-shadow:0
 .box.ai{border-color:#ffb92ebb;background:#ffb92e14}
 .lnk{font-size:22px;color:var(--cyan);text-align:center;margin:6px 0}
 .bus{margin:0 0 26px}
-.bus>div{position:relative;padding-top:42px;text-align:center;font-size:22px;color:var(--cyan)}
+.bus>div{position:relative;padding-top:42px;text-align:center;font-size:22px;line-height:1.3;color:var(--cyan)}
 .bus>div::before{content:"";position:absolute;left:50%;top:0;height:34px;border-left:2px solid var(--cyan)}
 .bus>div::after{content:"";position:absolute;top:34px;left:-13px;right:-13px;border-top:2px solid var(--cyan)}
 .bus>div:first-child::after{left:50%}
@@ -157,13 +157,64 @@ body.pres #pres-hint{display:block}
 .wb.hi .f{background:linear-gradient(90deg,#ff8a1f,var(--amb))}.wb.hi{color:var(--amb);font-weight:700}
 .wb b{text-align:right;font-variant-numeric:tabular-nums}
 .mt{font-size:.6em;font-weight:500;opacity:.72;letter-spacing:.02em}
+
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em;flex:none}
+.ib{width:92px;height:92px;border-radius:24px;display:grid;place-items:center;font-size:52px;color:var(--cyan);background:#2fe0cf1a;border:1.5px solid #2fe0cf66;margin:0 auto 20px}
+.ib.a{color:var(--amb);background:#ffb92e1a;border-color:#ffb92e88}
+.ib.o{color:var(--ok);background:#6be28f1a;border-color:#6be28f88}
+.ib.b{color:var(--bad);background:#ff7a901a;border-color:#ff7a9088}
+.ib.sm{width:68px;height:68px;font-size:38px;border-radius:18px;margin:0 0 14px}
+h3 .ic{margin-right:12px;font-size:.95em}
+.neg.lg{padding:44px 40px;display:flex;flex-direction:column;justify-content:flex-start;min-height:430px}
+.neg.lg h3{font-size:40px;margin:6px 0 14px}.neg.lg p{font-size:30px;line-height:1.4}
+.neg.lg .x{position:static;margin:0 0 6px}
+.neg .x{display:block}.neg .x .ic{font-size:44px;stroke-width:2.4}
+.prod{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.prod .card{text-align:center;padding:44px 28px}.prod h3{font-size:38px;margin-bottom:14px}.prod p{font-size:28px;line-height:1.38}
+.feat{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.feat .card{padding:30px 24px;text-align:center}.feat .ib{width:76px;height:76px;font-size:42px;margin-bottom:16px}.feat h3{font-size:28px;line-height:1.25}
+.arrow .ic{stroke-width:2.2}
+.links a .ic{margin-right:10px}
+#ctl button .ic,#fsb .ic{font-size:1.2em;vertical-align:-.2em;margin-right:5px}
+#fsb .ic{margin:0;font-size:16px;vertical-align:middle}
+.node .ib{margin-bottom:16px}
+.box .ib{margin-bottom:16px}
+.kpi3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.kpi3 .card{text-align:center;padding:40px 30px}
+.kpi3 .lab{font-size:30px;line-height:1.3}
+
+.f{fill:currentColor;fill-opacity:.2}
+.ib{background:linear-gradient(145deg,#2fe0cf33,#2fe0cf0d);box-shadow:inset 0 0 0 1.5px #2fe0cf55,0 12px 30px #0006,0 0 40px #2fe0cf1f}
+.ib.a{background:linear-gradient(145deg,#ffb92e33,#ffb92e0d);box-shadow:inset 0 0 0 1.5px #ffb92e77,0 12px 30px #0006,0 0 40px #ffb92e22}
+.ib.o{background:linear-gradient(145deg,#6be28f33,#6be28f0d);box-shadow:inset 0 0 0 1.5px #6be28f77,0 12px 30px #0006,0 0 40px #6be28f22}
+.ib .ic{stroke-width:1.6;filter:drop-shadow(0 0 8px currentColor)}
+.ar{margin:0 .12em;stroke-width:2.4;vertical-align:-.12em}
+.bl{list-style:none;text-align:left}
+.bl li{position:relative;padding-left:30px;margin-bottom:12px;font-size:29px;line-height:1.3}
+.bl li::before{content:"";position:absolute;left:0;top:.5em;width:12px;height:12px;border-radius:4px;background:var(--cyan);box-shadow:0 0 12px #2fe0cf88}
+.bl.s li{font-size:26px}
+.prod .card .bl{margin-top:4px}
+.neg.lg .bl li{font-size:30px}
+.meth{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.meth .card{padding:38px 42px;display:flex;flex-direction:column}
+.meth .tag{align-self:flex-start;margin-bottom:14px}
+.meth .num{display:flex;align-items:baseline;gap:24px;margin-top:auto;padding-top:16px}
+.meth .big{font-size:96px}.meth .num span{font-size:26px;color:var(--mut)}
+.meth .card.win{border-color:#6be28faa;background:#6be28f12}
+.demo-stage{flex:1;position:relative;display:flex;justify-content:center;align-items:flex-start}
+.demo-wrap{transform:scale(.34) translateY(18%);opacity:.9;transition:transform 1s cubic-bezier(.2,.85,.25,1),opacity .6s;transform-origin:center center;display:flex;justify-content:center;width:100%;margin-top:0}
+.demo-wrap.zoom{transform:none;opacity:1}
+.demo-label{position:absolute;left:0;right:0;top:77%;text-align:center;transition:opacity .45s;pointer-events:none}
+.demo-label b{display:block;font-size:84px;letter-spacing:-.03em;font-weight:800;background:linear-gradient(90deg,var(--cyan),var(--ind));-webkit-background-clip:text;background-clip:text;color:transparent}
+.demo-label span{font-size:34px;color:var(--mut)}
+.demo-stage.zoom .demo-label{opacity:0}
+.demo-chips{transition:opacity .6s .5s;opacity:0}.demo-chips.zoom{opacity:1}
 </style>
 </head>
 <body>
-<div id="app"><div id="view"><canvas id="fx"></canvas><div id="pres-hint">Consola del presentador</div><div id="sub"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-file" viewBox="0 0 24 24"><path class="f" d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><rect class="f" x="4" y="4" width="16" height="16" rx="2"/><rect class="f" x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol><symbol id="i-steth" viewBox="0 0 24 24"><path class="f" d="M11 2v2M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle class="f" cx="20" cy="10" r="2"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><rect class="f" x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path class="f" d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path class="f" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle class="f" cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect class="f" x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect class="f" x="2" y="2" width="20" height="8" rx="2"/><rect class="f" x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path class="f" d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7.4 18.6a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse class="f" cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path class="f" d="M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0-1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6.6c0 .5.4 1.2.8 1.5l6.3 3.9a1.72 1.72 0 0 0 1.7 0l10.3-6c.5-.3.9-1 .9-1.5Z"/><path d="M10 21.9V14L2.1 9.1M10 14l11.9-6.9M14 19.8v-8.1M18 17.5V9.4"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path class="f" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect class="f" x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle class="f" cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle class="f" cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol><symbol id="i-euro" viewBox="0 0 24 24"><path d="M4 10h12M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle class="f" cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect class="f" x="2" y="7" width="20" height="15" rx="2"/><path d="m17 2-5 5-5-5"/></symbol><symbol id="i-vol" viewBox="0 0 24 24"><path class="f" d="M11 4.7 6.5 9H3v6h3.5l4.5 4.3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol><symbol id="i-max" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-net" viewBox="0 0 24 24"><rect class="f" x="16" y="16" width="6" height="6" rx="1"/><rect class="f" x="2" y="16" width="6" height="6" rx="1"/><rect class="f" x="9" y="2" width="6" height="6" rx="1"/><path class="f" d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/></symbol></svg><div id="app"><div id="view"><canvas id="fx"></canvas><div id="pres-hint">Consola del presentador</div><div id="sub"></div>
 <div id="stage">
 
-<!-- 1 PORTADA -->
 <section class="slide">
   <div class="row" style="align-items:center;gap:26px"><img class="logo" src="/exposicion/favicon.svg" alt="clicoder"><div class="kicker">Clicoder - Trabajo Fin de Grado · Computación · UCLM</div></div>
   <div class="col grow" style="justify-content:center">
@@ -176,7 +227,6 @@ body.pres #pres-hint{display:block}
   </div>
 </section>
 
-<!-- 2 PROBLEMA -->
 <section class="slide">
   <div class="kicker">El problema</div>
   <h2>Codificar a mano <span class="grad">no escala</span></h2>
@@ -186,131 +236,135 @@ body.pres #pres-hint{display:block}
     <div class="card kpi step"><div class="big grad">14 min</div><div class="lab">De media por alta<br>(10 más que con CIE-9)</div></div>
     <div class="card kpi step"><div class="big grad">2016</div><div class="lab">Referencia obligatoria<br>en España · RD 69/2015</div></div>
   </div>
-  <p class="step" style="margin:0;text-align:center;font-size:34px">Exige conocimiento especializado → <b class="amb">cuello de botella</b> difícil de escalar sin más personal.</p>
+  <p class="step" style="margin:0;text-align:center;font-size:34px">Exige conocimiento especializado <svg class="ic ar"><use href="#i-arrow"/></svg> <b class="amb">cuello de botella</b> difícil de escalar sin más personal.</p>
   </div>
 </section>
 
-<!-- 3 OBJETIVO -->
 <section class="slide">
   <div class="kicker">Objetivo</div>
   <h2>Un asistente que <span class="grad">propone</span>; la persona <span class="amb">decide</span></h2>
-  <div style="flex:1;display:flex;align-items:center;margin-bottom:20px"><div class="flow step" style="width:100%">
-    <div class="node"><b>📄 Informe</b><span>Texto clínico libre en español</span></div><div class="arrow">→</div>
-    <div class="node"><b>🧠 Motor de IA</b><span>Códigos ordenados + confianza</span></div><div class="arrow">→</div>
-    <div class="node"><b>🩺 Codificador</b><span>Valida o rechaza cada código</span></div><div class="arrow">→</div>
-    <div class="node"><b>🧾 Registro</b><span>Auditable, con versión del modelo</span></div>
-  </div></div>
-  <div class="row">
-    <div class="card grow step"><h3 class="ok">Dentro del alcance</h3>
-      <ul class="list" style="margin-top:14px"><li>Clasificador multilabel (BERT)</li><li>API REST de inferencia + backend con trazabilidad</li><li>Módulo de resumen con LLM ligero · Interfaz web</li></ul></div>
-    <div class="card grow step"><h3 class="bad">Fuera de alcance</h3>
-      <ul class="list" style="margin-top:14px"><li>Procedimientos (<span class="nb">CIE-10-ES-PCS</span>)</li><li>Uso clínico certificado</li><li>Medir el ahorro de tiempo real</li></ul></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:56px"><div class="flow step" style="width:100%">
+    <div class="node"><div class="ib "><svg class="ic "><use href="#i-file"/></svg></div><b>Informe</b><span>Texto clínico libre en español</span></div><div class="arrow"><svg class="ic "><use href="#i-arrow"/></svg></div>
+    <div class="node"><div class="ib a"><svg class="ic "><use href="#i-cpu"/></svg></div><b>Motor de IA</b><span>Códigos ordenados + confianza</span></div><div class="arrow"><svg class="ic "><use href="#i-arrow"/></svg></div>
+    <div class="node"><div class="ib o"><svg class="ic "><use href="#i-steth"/></svg></div><b>Codificador</b><span>Valida o rechaza cada código</span></div><div class="arrow"><svg class="ic "><use href="#i-arrow"/></svg></div>
+    <div class="node"><div class="ib "><svg class="ic "><use href="#i-clip"/></svg></div><b>Registro</b><span>Auditable, con versión del modelo</span></div>
   </div>
+  <p class="step" style="text-align:center;font-size:36px;color:var(--mut)">La IA acelera el trabajo. <b class="amb">La responsabilidad sigue siendo humana.</b></p></div>
 </section>
 
-<!-- 4 ESTADO DEL ARTE -->
 <section class="slide">
-  <div class="kicker">Contexto</div>
-  <h2>Del diccionario a los <span class="grad">modelos de lenguaje</span></h2>
-  <div class="tl" style="margin-bottom:36px">
-    <div class="card step"><div class="era">1990–2010</div><h3 style="margin:8px 0">Reglas a mano</h3><p style="font-size:26px">Ontologías (SNOMED-CT), lógica booleana. Rígidas ante la variabilidad del lenguaje.</p></div>
-    <div class="card step"><div class="era">2010–2018</div><h3 style="margin:8px 0">Estadística clásica</h3><p style="font-size:26px">SVM y Random Forest sobre palabras sueltas. Con CIE-9 bastaban; con CIE-10 pierden precisión.</p></div>
-    <div class="card step"><div class="era">2018–hoy</div><h3 style="margin:8px 0">Modelos de lenguaje</h3><p style="font-size:26px">Redes que leen el texto entero y entienden el contexto (BERT clínico).</p></div>
-  </div>
-  <div class="card step" style="border-color:#ffb92eaa;background:#ffb92e14">
-    <div class="row" style="align-items:center;gap:40px"><div class="big amb" style="font-size:120px">0,687</div>
-    <div><h3 class="amb">CodiEsp 2020 · equipo IAM: el mejor equilibrio de aciertos <span class="mt">(F1)</span>, con un diccionario</h3><p style="font-size:27px">En el orden de la lista <span class="mt">(MAP, métrica oficial)</span> fue segundo, con 0,521. Un diccionario acierta lo que conoce; el modelo ordena mejor. <b>→ Combinar ambos.</b></p></div></div>
+  <div class="kicker">Alcance</div>
+  <h2>Qué incluye el <span class="grad">prototipo</span></h2>
+  <div class="row grow" style="align-items:stretch;margin-bottom:20px">
+    <div class="card grow step" style="display:flex;flex-direction:column;justify-content:center;padding:48px 52px"><h3 class="ok" style="font-size:44px"><svg class="ic "><use href="#i-check"/></svg>Dentro del alcance</h3>
+      <ul class="list" style="margin-top:26px"><li style="font-size:36px;margin-bottom:22px">Clasificador multilabel (BERT)</li><li style="font-size:36px;margin-bottom:22px">API REST de inferencia y backend con trazabilidad</li><li style="font-size:36px;margin-bottom:22px">Módulo de resumen con LLM ligero</li><li style="font-size:36px">Interfaz web</li></ul></div>
+    <div class="card grow step" style="display:flex;flex-direction:column;justify-content:center;padding:48px 52px"><h3 class="bad" style="font-size:44px"><svg class="ic "><use href="#i-x"/></svg>Fuera de alcance</h3>
+      <ul class="list" style="margin-top:26px"><li style="font-size:36px;margin-bottom:22px">Procedimientos (<span class="nb">CIE-10-ES-PCS</span>)</li><li style="font-size:36px;margin-bottom:22px">Uso clínico certificado</li><li style="font-size:36px">Medir el ahorro de tiempo real</li></ul></div>
   </div>
 </section>
 
-<!-- 5 DATOS -->
+<section class="slide">
+  <div class="kicker">El producto</div>
+  <h2>clicoder: del informe al código <span class="grad">en un solo flujo</span></h2>
+  <div class="grow" style="display:flex;align-items:center"><div class="prod" style="width:100%">
+    <div class="card step" style="text-align:left"><div class="ib a"><svg class="ic "><use href="#i-cpu"/></svg></div><h3 style="text-align:center">Propone</h3><ul class="bl"><li>Códigos CIE-10-ES</li><li>Ordenados por confianza</li></ul></div>
+    <div class="card step" style="text-align:left"><div class="ib "><svg class="ic "><use href="#i-search"/></svg></div><h3 style="text-align:center">Justifica</h3><ul class="bl"><li>Palabras del informe que lo apoyan</li><li>En cada código</li></ul></div>
+    <div class="card step" style="text-align:left"><div class="ib o"><svg class="ic "><use href="#i-pen"/></svg></div><h3 style="text-align:center">Resume</h3><ul class="bl"><li>Resumen del informe</li><li>En tiempo real</li></ul></div>
+    <div class="card step" style="text-align:left"><div class="ib "><svg class="ic "><use href="#i-scale"/></svg></div><h3 style="text-align:center">Registra</h3><ul class="bl"><li>Validar o rechazar</li><li>Evento auditable</li></ul></div>
+  </div></div>
+  <p class="step mut" style="text-align:center;font-size:30px;margin-bottom:10px">En 5 idiomas, desplegada en <b style="color:var(--cyan)">clicoder.app</b></p>
+</section>
 <section class="slide">
   <div class="kicker">Datos</div>
   <h2>Pocos informes, <span class="grad">miles de diagnósticos</span></h2>
   <div class="row grow">
     <div class="col" style="width:760px">
-      <div class="card step" style="flex:1;display:flex;flex-direction:column;justify-content:center"><h3>📚 CodiEsp</h3><p style="font-size:27px">Informes clínicos en español anotados con códigos <span class="nb">CIE-10-ES</span> · <b>500 documentos</b></p></div>
-      <div class="card step" style="flex:1;display:flex;flex-direction:column;justify-content:center"><h3>🔎 Catálogo oficial (eCIE-maps)</h3><p style="font-size:27px">Sin descarga pública: obtenido <b>analizando la interfaz web</b> del portal. <b>101.246</b> entradas de diagnóstico.</p></div>
-      <div class="card step" style="flex:1;display:flex;flex-direction:column;justify-content:center;border-color:#ff7a90aa"><div class="row" style="align-items:center"><div class="big bad" style="font-size:96px;white-space:nowrap">38 %</div><p style="font-size:26px">De los diagnósticos que existen en el conjunto de test <b>nunca aparecen</b> en el entrenamiento (439 de 1.143)</p></div></div>
+      <div class="card step" style="flex:1;display:flex;flex-direction:column;justify-content:center"><h3 style="margin-bottom:12px"><svg class="ic "><use href="#i-book"/></svg>CodiEsp</h3><ul class="bl s"><li><b>500</b> informes clínicos en español</li><li>Codificados por profesionales</li></ul></div>
+      <div class="card step" style="flex:1;display:flex;flex-direction:column;justify-content:center"><h3 style="margin-bottom:12px"><svg class="ic "><use href="#i-search"/></svg>Catálogo oficial</h3><ul class="bl s"><li><b>101.246</b> entradas de diagnóstico</li><li>Sin descarga pública: obtenido de su web</li></ul></div>
+      <div class="card step" style="flex:1;display:flex;flex-direction:column;justify-content:center;border-color:#ff7a90aa"><div class="row" style="align-items:center"><div class="big bad" style="font-size:96px;white-space:nowrap">38 %</div><p style="font-size:27px">del test <b>nunca aparece</b> en el entrenamiento<br><span class="mut" style="font-size:23px">439 de 1.143 diagnósticos</span></p></div></div>
     </div>
-    <div class="card grow step" style="display:flex;align-items:center;padding:22px"><img class="shot" src="/exposicion/assets/tfg_longtail.png" alt="Distribución de frecuencias"></div>
+    <div class="card grow step" style="display:flex;flex-direction:column;justify-content:center;padding:26px 22px"><h3 style="font-size:32px;margin-bottom:6px">Frecuencia de cada código en los informes</h3><p class="mut" style="font-size:24px;margin-bottom:18px">Cada punto es un código, ordenado de más a menos frecuente. <b class="amb" style="white-space:nowrap">999 de 1.767 (57 %)</b> aparecen una sola vez.</p><img class="shot" src="/exposicion/assets/tfg_longtail.png" alt="Distribución de frecuencias de los códigos"></div>
   </div>
 </section>
-
-<!-- 6 ARQUITECTURA -->
 <section class="slide">
   <div class="kicker">Arquitectura</div>
-  <h2>Cuatro piezas, <span class="grad">todo auditable</span></h2>
+  <h2>Cuatro piezas, <span class="grad">cada una con su papel</span></h2>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
   <div class="arch step">
-    <div class="box"><div style="font-size:60px">🖥️</div><h3>Frontend</h3><small>Next.js 16 · React 19<br>TypeScript · Tailwind 4</small></div>
-    <div class="box"><div style="font-size:60px">⚙️</div><h3>Backend</h3><small>Elixir · Phoenix 1.8<br>CQRS + Event Sourcing</small></div>
-    <div class="box ai"><div style="font-size:60px">🧠</div><h3 class="amb">Motor IA</h3><small>FastAPI · RigoBERTa<br>+ Diccionario · <b>POST /predict</b></small></div>
-    <div class="box"><div style="font-size:60px">✍️</div><h3>Módulo de resumen</h3><small>LLM ligero GGUF Q4_K_M<br>Streaming</small></div>
+    <div class="box"><div class="ib "><svg class="ic "><use href="#i-monitor"/></svg></div><h3>Frontend</h3><small>Next.js 16 · React 19<br>TypeScript · Tailwind 4</small></div>
+    <div class="box"><div class="ib o"><svg class="ic "><use href="#i-server"/></svg></div><h3>Backend</h3><small>Elixir · Phoenix 1.8<br>CQRS + Event Sourcing</small></div>
+    <div class="box ai"><div class="ib a"><svg class="ic "><use href="#i-cpu"/></svg></div><h3 class="amb">Motor IA</h3><small>FastAPI · RigoBERTa<br>+ Diccionario · <b>POST /predict</b></small></div>
+    <div class="box"><div class="ib "><svg class="ic "><use href="#i-pen"/></svg></div><h3>Módulo de resumen</h3><small>LLM ligero GGUF Q4_K_M<br>Streaming</small></div>
   </div>
-  <div class="arch bus step">
-    <div>REST + WebSocket</div><div></div><div>HTTP</div><div>HTTP</div>
-  </div>
-  <div class="row step">
-    <div class="card grow center" style="text-align:center"><h3>🗄️ PostgreSQL</h3><p style="font-size:26px">Usuarios · Conversaciones · <b>Event store</b></p></div>
-    <div class="card grow center" style="text-align:center"><h3>⚖️ Trazabilidad</h3><p style="font-size:26px">Cada acción = evento inmutable<br>UE 2017/745</p></div>
-    <div class="card grow center" style="text-align:center"><h3>🐳 Despliegue</h3><p style="font-size:26px">Docker Compose · CI con e2e<br>Monitorización</p></div>
-  </div>
+  <div class="arch bus step" style="margin-top:6px">
+    <div>API REST · JSON + WebSocket<br><span style="font-size:.85em;opacity:.85">OpenAPI</span></div><div></div><div>HTTP · JSON<br><span style="font-size:.85em;opacity:.85">OpenAPI</span></div><div>HTTP · JSON<br><span style="font-size:.85em;opacity:.85">resumen en streaming</span></div>
+  </div></div>
 </section>
 
-<!-- 7 MODELO -->
+<section class="slide">
+  <div class="kicker">Infraestructura</div>
+  <h2>Pensada para <span class="grad">auditarse y desplegarse</span></h2>
+  <div class="grow" style="display:flex;align-items:center"><div class="prod" style="width:100%;grid-template-columns:repeat(3,1fr)">
+    <div class="card step"><div class="ib "><svg class="ic "><use href="#i-db"/></svg></div><h3>PostgreSQL</h3><p>Usuarios · Conversaciones · <b>Event store</b></p></div>
+    <div class="card step"><div class="ib a"><svg class="ic "><use href="#i-scale"/></svg></div><h3>Trazabilidad</h3><p>Cada acción es un evento inmutable<br>UE 2017/745</p></div>
+    <div class="card step"><div class="ib o"><svg class="ic "><use href="#i-box"/></svg></div><h3>Despliegue</h3><p>Docker Compose · CI con e2e<br>Grafana · Loki · Prometheus</p></div>
+  </div></div>
+</section>
+
 <section class="slide">
   <div class="kicker">El modelo</div>
-  <h2>Un modelo de lenguaje médico, <span class="grad">entrenado con informes reales</span></h2>
+  <h2>Un modelo médico <span class="grad">entrenado con informes reales</span></h2>
   <div class="row grow">
     <div class="col" style="width:860px">
       <div class="card step" style="flex:1"><h3>Entrenamiento</h3>
         <ul class="list" style="margin-top:12px;font-size:28px"><li>Aprende de informes ya codificados por profesionales</li><li>Más peso a los diagnósticos poco frecuentes</li><li>Aprende a <b>ordenar</b> los códigos, no solo a elegirlos</li><li>Entrenamiento por fases</li><li>Un umbral de confianza calibrado con datos nuevos</li></ul></div>
       <div class="row step" style="justify-content:center;flex-wrap:nowrap;gap:12px"><span class="pill c" style="font-size:20px;padding:8px 14px">1.767 códigos posibles</span><span class="pill c" style="font-size:20px;padding:8px 14px">Varios códigos por informe</span><span class="pill a" style="font-size:20px;padding:8px 14px">10 modelos base comparados*</span></div>
     </div>
-    <div class="card grow step" style="display:flex;align-items:center;padding:22px"><img class="shot" src="/exposicion/assets/tfg_waterfall.png" alt="Contribución de cada técnica"></div>
+    <div class="card grow step" style="display:flex;flex-direction:column;justify-content:center;padding:26px 22px"><h3 style="font-size:32px;margin-bottom:6px">De 0,33 a 0,49: lo que aporta cada técnica</h3><p class="mut" style="font-size:24px;margin-bottom:18px">F1 en validación al añadir técnicas de izquierda a derecha. El mayor salto: <b class="amb">preentrenar con textos CIE-10</b>.</p><img class="shot" src="/exposicion/assets/tfg_waterfall.png" alt="Contribución acumulada de cada técnica"></div>
   </div>
   <p class="mut step" style="font-size:17px;line-height:1.35;margin-top:12px">* RoBERTa-BSC clínico · RoBERTa-large-BNE · Longformer clínico · RigoBERTa 2.0 · RigoBERTa-Clinical · mmBERT-base · ModernBERT-base · BETO · MiniLM multilingüe · DistilBERT multilingüe</p>
 </section>
 
-<!-- LO QUE NO FUNCIONÓ -->
 <section class="slide">
-  <div class="kicker">Lo que probé</div>
-  <h2>También cuenta lo que <span class="grad">no funcionó</span></h2>
-  <div class="grid3">
-    <div class="card neg step"><div class="x">✕</div><h3>Datos sintéticos</h3><p>Retraducir los informes (es→en→es). No mejoró: el modelo parece aprender los giros de la retraducción.</p></div>
-    <div class="card neg step"><div class="x">✕</div><h3>Lote más grande</h3><p>Acumular gradiente hasta 64. Con 500 informes, el optimizador apenas recibe señal.</p></div>
-    <div class="card neg step"><div class="x">✕</div><h3>Menos preentrenamiento</h3><p>De 10 a 3 épocas: costó <b>2,5 puntos</b> de F1 con todo lo demás igual.</p></div>
-    <div class="card neg step"><div class="x">✕</div><h3>Umbral por código</h3><p>Probado y descartado: un único umbral global, calibrado con datos nuevos, funciona mejor.</p></div>
-    <div class="card neg step"><div class="x">✕</div><h3>Clasificador en cascada</h3><p>Por capítulos y luego por código. Con tan pocos datos, el plano fue más fiable.</p></div>
-    <div class="card neg step"><div class="x">✕</div><h3>Destilación</h3><p>Con 500 informes el modelo grande memoriza el corpus y el pequeño no hereda nada.</p></div>
-  </div>
-  <p class="step mut" style="margin-top:26px;text-align:center;font-size:28px">Cada descarte está medido y documentado en los anexos. Enseñó de qué depende realmente el resultado.</p>
+  <div class="kicker">Iteraciones y optimizaciones · 1 de 2</div>
+  <h2>Probar, medir y <span class="grad">descartar</span></h2>
+  <div class="grow" style="display:flex;align-items:center"><div class="grid3" style="width:100%">
+    <div class="card neg lg step"><div class="x bad"><svg class="ic "><use href="#i-x"/></svg></div><h3>Datos sintéticos</h3><ul class="bl"><li><span style="white-space:nowrap">Retraducir (es<svg class="ic ar"><use href="#i-arrow"/></svg>en<svg class="ic ar"><use href="#i-arrow"/></svg>es)</span></li><li>No mejoró</li><li>El modelo aprende los giros de la retraducción</li></ul></div>
+    <div class="card neg lg step"><div class="x bad"><svg class="ic "><use href="#i-x"/></svg></div><h3>Lote más grande</h3><ul class="bl"><li>Acumular gradiente hasta 64</li><li>Con 500 informes, apenas hay señal para optimizar</li></ul></div>
+    <div class="card neg lg step"><div class="x bad"><svg class="ic "><use href="#i-x"/></svg></div><h3>Menos preentrenamiento</h3><ul class="bl"><li>De 10 a 3 épocas</li><li><b>−2,5 puntos</b> de F1</li><li>Todo lo demás igual</li></ul></div>
+  </div></div>
 </section>
-
-<!-- 8 DOS MOTORES -->
+<section class="slide">
+  <div class="kicker">Iteraciones y optimizaciones · 2 de 2</div>
+  <h2>Cada descarte nos acerca <span class="grad">a un mejor resultado</span></h2>
+  <div class="grow" style="display:flex;align-items:center"><div class="grid3" style="width:100%">
+    <div class="card neg lg step"><div class="x bad"><svg class="ic "><use href="#i-x"/></svg></div><h3>Umbral por código</h3><ul class="bl"><li>Un umbral para cada código</li><li>Peor que un único umbral global</li><li>El global se calibra con datos nuevos</li></ul></div>
+    <div class="card neg lg step"><div class="x bad"><svg class="ic "><use href="#i-x"/></svg></div><h3>Clasificador en cascada</h3><ul class="bl"><li>Primero capítulo, luego código</li><li>Con pocos datos, el plano fue más fiable</li></ul></div>
+    <div class="card neg lg step"><div class="x bad"><svg class="ic "><use href="#i-x"/></svg></div><h3>Destilación</h3><ul class="bl"><li>El modelo grande memoriza el corpus</li><li>El pequeño no hereda nada</li></ul></div>
+  </div></div>
+  <p class="step mut" style="margin-top:10px;text-align:center;font-size:30px">Todo medido y documentado en los anexos.</p>
+</section>
 <section class="slide">
   <div class="kicker">Idea central</div>
   <h2>Dos motores que <span class="grad">se complementan</span></h2>
   <div class="compare">
-    <div class="card step"><h3>📖 Diccionario</h3><p class="mut" style="font-size:25px">Determinista, patrones clínicos</p>
+    <div class="card step"><h3><svg class="ic "><use href="#i-book"/></svg>Diccionario</h3><p class="mut" style="font-size:25px">Determinista, patrones clínicos</p>
       <div class="mini"><div><b class="bad">0,304</b><span>Aciertos <span class="mt">F1</span></span></div><div><b class="ok">0,791</b><span>Cobertura</span></div><div><b class="bad">0,145</b><span>Orden <span class="mt">MAP</span></span></div></div>
       <p style="font-size:26px;margin-top:22px">Acierta el <b>bloque</b>, no sabe <b>ordenar</b> dentro de él.</p></div>
-    <div class="card step"><h3>🧠 Modelo de lenguaje</h3><p class="mut" style="font-size:25px">Aprende de los informes</p>
+    <div class="card step"><h3><svg class="ic "><use href="#i-net"/></svg>Modelo de lenguaje</h3><p class="mut" style="font-size:25px">Aprende de los informes</p>
       <div class="mini"><div><b class="ok">0,495</b><span>Aciertos <span class="mt">F1</span></span></div><div><b class="bad">0,459</b><span>Cobertura</span></div><div><b class="ok">0,454</b><span>Orden <span class="mt">MAP</span></span></div></div>
       <p style="font-size:26px;margin-top:22px">Ordena mejor y acierta más, pero <b>cubre</b> menos casos.</p></div>
   </div>
   <div class="card step" style="margin-top:34px;text-align:center;border-color:#ffb92eaa;background:#ffb92e14">
-    <h3 class="amb" style="font-size:40px">⚡ Una sola lista combinada = lo que usa el sistema</h3>
-    <p style="font-size:30px;margin-top:8px">MAP 0,454 → <b class="amb">0,554</b> · <b>+10 puntos</b></p></div>
+    <h3 class="amb" style="font-size:40px"><svg class="ic "><use href="#i-zap"/></svg>Juntos suman lo mejor de cada uno</h3>
+    <p style="font-size:30px;margin-top:8px">El diccionario cubre, el modelo ordena · MAP 0,454 <svg class="ic ar"><use href="#i-arrow"/></svg> <b class="amb">0,554</b> · <b>+10 puntos</b></p></div>
   <p class="mut step" style="font-size:22px;margin-top:14px;text-align:center">Códigos completos (1.767), mismo test y mismas métricas.</p>
 </section>
-
-<!-- EXPLICABILIDAD -->
 <section class="slide">
   <div class="kicker">Explicabilidad</div>
   <h2>No una caja negra: <span class="grad">¿por qué ese código?</span></h2>
   <div class="row grow">
-    <div class="card step" style="width:880px;display:flex;flex-direction:column">
+    <div class="card step" style="flex:1.5;display:flex;flex-direction:column">
       <h3>Código de dependencia del tabaco · palabras que más pesan</h3>
       <p class="mut" style="font-size:24px;margin-bottom:34px">Caída de la confianza al tapar cada palabra (ejemplo real del conjunto de prueba)</p>
       <div class="wbars" style="flex:1;justify-content:space-evenly;gap:16px">
@@ -320,17 +374,24 @@ body.pres #pres-hint{display:block}
         <div class="wb"><span>Persistente</span><div class="t"><div class="f" style="width:29%"></div></div><b>0,12</b></div>
         <div class="wb"><span>Normales</span><div class="t"><div class="f" style="width:27%"></div></div><b>0,11</b></div>
       </div>
-      <p style="font-size:25px;margin-top:30px">Acierta con la evidencia que buscaría un codificador, pero también señala palabras sin relación. Por eso se muestran como <b class="amb">pistas</b>, no como argumentos.</p>
     </div>
     <div class="col grow" style="justify-content:center">
-      <div class="card step"><h3>Cómo se calcula</h3><p style="font-size:26px">Se tapa cada palabra y se mide cuánto baja la confianza en el código. Los gradientes y la atención se probaron y se descartaron.</p></div>
-      <div class="card step"><h3>El coste, medido</h3><p style="font-size:26px">Justificar con el método exhaustivo: <b class="bad">55 s</b> en CPU. Con el adoptado: <b class="ok">16 s</b> en CPU y <b class="ok">0,5 s</b> en GPU. Proponer: 0,33 s en CPU y 0,02 s en GPU. Se piden por separado: los códigos salen primero y las pistas, después.</p></div>
-      <div class="card step"><h3>Confianza relativa</h3><p style="font-size:26px">Las barras comparan los códigos de una misma consulta. No son probabilidades calibradas, y así se indica.</p></div>
+      <div class="card step"><h3 style="margin-bottom:14px">Cómo se calcula</h3><ul class="bl s"><li>Se tapan palabras del informe</li><li>Se mide cuánto baja la confianza en el código</li><li>Atención y gradientes: descartados</li></ul></div>
+      <div class="card step"><h3 style="margin-bottom:14px">Palabras clave, no argumentos</h3><ul class="bl s"><li>Acierta con la evidencia de un codificador</li><li>También marca palabras sin relación</li></ul></div>
     </div>
   </div>
 </section>
-
-<!-- 9 RESULTADOS -->
+<section class="slide">
+  <div class="kicker">Explicabilidad · coste</div>
+  <h2>Justificar un código: <span class="grad">de 55 s a 0,5 s</span></h2>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:30px">
+  <div class="meth">
+    <div class="card step"><span class="pill tag">Referencia fiel</span><h3 style="font-size:40px;margin-bottom:16px">Probar todas las palabras</h3><ul class="bl s"><li>Tapa cada palabra, una a una</li><li>Mide cuánto baja la confianza</li><li>Una pasada del modelo por palabra</li></ul><div class="num"><div class="big bad">55 s</div><span>en CPU</span></div></div>
+    <div class="card win step"><span class="pill o tag">El que usamos</span><h3 style="font-size:40px;margin-bottom:16px">Probar solo las prometedoras</h3><ul class="bl s"><li>Un análisis previo ordena las palabras por relevancia</li><li>Solo se tapan las más prometedoras</li><li>Mismas medidas, muchas menos pasadas</li></ul><div class="num"><div class="big ok">16 s</div><span>en CPU</span><div class="big ok">0,5 s</div><span>en GPU</span></div></div>
+  </div>
+  <div class="card step" style="text-align:center"><p style="font-size:30px"><svg class="ic "><use href="#i-zap"/></svg> Proponer los códigos tarda <b>0,33 s</b> en CPU y <b>0,02 s</b> en GPU: se piden <b>por separado y en paralelo</b>, así la latencia no se suma: los códigos salen primero y las <b>palabras clave</b> llegan enseguida.</p></div>
+  </div>
+</section>
 <section class="slide">
   <div class="kicker">Resultados</div>
   <h2>Segundo en <span class="grad">CodiEsp 2020</span> <span class="mt">· MAP</span></h2>
@@ -348,84 +409,78 @@ body.pres #pres-hint{display:block}
       <div class="br hl" data-v=".454"><span>Este trabajo · solo el modelo</span><div class="t"><div class="f"></div></div><span class="v">0,454</span></div>
       <div class="br" data-v=".449"><span>IMS</span><div class="t"><div class="f"></div></div><span class="v">0,449</span></div>
     </div>
-    <div class="col" style="width:420px;justify-content:center">
-      <div class="card kpi step"><div class="big amb" style="font-size:96px">0,554</div><div class="lab">Calidad de la lista <span class="mt">(MAP)</span><br><b>2.º posición</b> de 10</div></div>
-      <div class="card kpi step"><div class="big" style="font-size:96px">0,610</div><div class="lab">Equilibrio aciertos/errores <span class="mt">(F1)</span><br>Solo el modelo: 0,495 · IAM, el mejor: 0,687</div></div>
+    <div class="col" style="width:440px;justify-content:center">
+      <div class="card kpi step"><div class="big amb" style="font-size:96px">0,554</div><div class="lab"><b>2.º puesto</b> de 10</div></div>
+      <div class="card kpi step"><div class="big ok" style="font-size:96px">+10</div><div class="lab">puntos frente a usar<br>solo el modelo (0,454)</div></div>
+      <div class="card step" style="padding:24px 30px"><p style="font-size:25px;line-height:1.35"><b>MAP</b>: ¿aparece el código correcto arriba de la lista? <span class="mut">1 = siempre. Es la métrica oficial de CodiEsp.</span></p></div>
     </div>
   </div>
-  <p class="mut" style="font-size:22px;margin-top:10px">Calidad de la lista <span class="mt">(MAP)</span>: ¿aparece el código correcto arriba? 1 = siempre; es la métrica oficial. Aciertos y errores <span class="mt">(F1)</span>: con umbral fijo; los demás equipos entregan listas sin umbral, y su F1 no es comparable.</p>
 </section>
-
-<!-- 10 LIMITES -->
 <section class="slide">
   <div class="kicker">Límites y alcance</div>
   <h2>Limitaciones <span class="amb">medidas</span></h2>
   <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:34px">
   <div class="row">
-    <div class="card grow step"><div class="big bad" style="font-size:110px">0,108</div><h3 style="margin:8px 0">Enfermedades poco frecuentes</h3><p style="font-size:26px">Cobertura baja <span class="mt">(F1-macro)</span>: faltan datos, solo hay 500 informes.</p></div>
-    <div class="card grow step"><div class="big ok" style="font-size:110px">85,2 %</div><h3 style="margin:8px 0">Falsos positivos útiles</h3><p style="font-size:26px">Aciertan al menos el <b>capítulo</b>: el revisor descarta el código pero conserva la pista.</p></div>
-    <div class="card grow step"><div class="big bad" style="font-size:110px">39 %</div><h3 style="margin:8px 0">Omisiones sin señal</h3><p style="font-size:26px">Capítulos que el modelo ni toca. Bajar el umbral no lo arregla.</p></div>
+    <div class="card grow step"><div class="big bad" style="font-size:110px">0,108</div><h3 style="margin:8px 0 14px">Enfermedades poco frecuentes</h3><ul class="bl s"><li>Cobertura baja <span class="mt">(F1-macro)</span></li><li>Solo 500 informes</li></ul></div>
+    <div class="card grow step"><div class="big ok" style="font-size:110px">85,2 %</div><h3 style="margin:8px 0 14px">Falsos positivos útiles</h3><ul class="bl s"><li>Aciertan al menos el <b>capítulo</b></li><li>El revisor descarta el código y conserva la palabra clave</li></ul></div>
+    <div class="card grow step"><div class="big bad" style="font-size:110px">39 %</div><h3 style="margin:8px 0 14px">Omisiones sin señal</h3><ul class="bl s"><li>Capítulos que el modelo ni toca</li><li>Bajar el umbral no lo arregla</li></ul></div>
   </div>
   <div class="row step" style="justify-content:center;flex-wrap:wrap"><span class="pill">Sin evaluación con usuarios</span><span class="pill">Ahorro de tiempo no medido</span><span class="pill">Solo validado sobre CodiEsp</span><span class="pill">Inferencia por lotes pendiente (RF4)</span></div>
   </div>
 </section>
-
-<!-- 11 LO CONSTRUIDO -->
 <section class="slide">
-  <div class="kicker">Lo construido</div>
+  <div class="kicker">Ingeniería</div>
   <h2>Lo que hay <span class="grad">detrás de clicoder.app</span></h2>
-  <div class="grid4">
-    <div class="card tile step"><div class="big grad">400+</div><div class="lab">Commits</div></div>
+  <div class="grow" style="display:flex;align-items:center"><div class="grid4" style="width:100%">
+    <div class="card tile step"><div class="big grad">8</div><div class="lab">Fuentes de métricas<br>en Prometheus</div></div>
+    <div class="card tile step"><div class="big grad">7</div><div class="lab">Dashboards de Grafana<br>aprovisionados como código</div></div>
+    <div class="card tile step"><div class="big grad">0,02 s</div><div class="lab">Proponer códigos en GPU<br>(0,33 s en CPU)</div></div>
+    <div class="card tile step"><div class="big grad">CQRS</div><div class="lab">Comandos, eventos y<br>proyecciones con Event Store</div></div>
+    <div class="card tile step"><div class="big grad">NDJSON</div><div class="lab">Resumen en streaming,<br>palabra a palabra</div></div>
+    <div class="card tile step"><div class="big grad">WS</div><div class="lab">Phoenix Channels:<br>el análisis llega en directo</div></div>
     <div class="card tile step"><div class="big grad">900+</div><div class="lab">Tests automáticos<br>Python · Elixir · React</div></div>
-    <div class="card tile step"><div class="big grad">78</div><div class="lab">Ejecuciones de<br>entrenamiento comparadas</div></div>
-    <div class="card tile step"><div class="big grad">5</div><div class="lab">Idiomas de interfaz<br>es · en · fr · it · de</div></div>
-    <div class="card tile step"><div class="big grad">16</div><div class="lab">Anexos técnicos<br>y 7 decisiones (ADR)</div></div>
-    <div class="card tile step"><div class="big grad">73</div><div class="lab">Tests e2e en CI<br>11 flujos, con captura de cada paso</div></div>
-    <div class="card tile step"><div class="big grad">4</div><div class="lab">Vídeos de demo<br>generados por guion</div></div>
-    <div class="card tile step"><div class="big grad">101.246</div><div class="lab">Códigos del catálogo oficial,<br>para alimentar al diccionario</div></div>
-  </div>
-  <div class="chips step"><span class="pill c">🔍 Explicabilidad por términos</span><span class="pill c">✍️ Módulo de resumen</span><span class="pill o">🛡️ RGPD: exportar y eliminar cuenta</span><span class="pill o">🗑️ Papelera e historial</span><span class="pill a">🎛️ Backoffice de motor y modelo</span><span class="pill a">📈 Grafana · Loki · Prometheus</span><span class="pill c">⚖️ Auditoría con Event Sourcing</span><span class="pill o">🔒 Límite de peticiones y cabeceras de seguridad</span><span class="pill a">🌐 Desplegado en clicoder.app (Cloudflare + Traefik)</span><span class="pill c">🔁 Guarda validaciones y rechazos para aprender de ellos</span></div>
+    <div class="card tile step"><div class="big grad">73</div><div class="lab">Tests e2e en CI<br>con captura de cada paso</div></div>
+  </div></div>
 </section>
-
-<!-- 12 DEMO -->
-<section class="slide" style="padding-top:70px">
-  <div class="kicker">Demo</div>
-  <h2 style="font-size:54px;margin:8px 0 18px">La app <span class="grad">en funcionamiento</span></h2>
-  <div style="flex:1;display:flex;justify-content:center;align-items:flex-start"><video id="demo" muted src="/exposicion/demo.mp4" poster="/exposicion/assets/04-codigos-propuestos.png" controls preload="metadata" style="height:690px;width:auto;max-width:100%"></video></div>
-  <div class="chips" style="margin-top:14px"><span class="pill c tab on" data-src="/exposicion/demo.mp4" data-poster="/exposicion/assets/04-codigos-propuestos.png">Del informe a los códigos</span><span class="pill c tab" data-src="/exposicion/demo-admin.mp4">Administración: motor y resumen</span><span class="pill c tab" data-src="/exposicion/demo-monitor.mp4">Infraestructura y monitorización</span></div>
+<section class="slide">
+  <div class="kicker">Ingeniería</div>
+  <h2>Un producto <span class="grad">completo, no solo un modelo</span></h2>
+  <div class="grow" style="display:flex;align-items:center"><div class="feat" style="width:100%">
+    <div class="card step"><div class="ib "><svg class="ic "><use href="#i-search"/></svg></div><h3>Explicabilidad por términos</h3></div><div class="card step"><div class="ib o"><svg class="ic "><use href="#i-pen"/></svg></div><h3>Módulo de resumen</h3></div><div class="card step"><div class="ib o"><svg class="ic "><use href="#i-shield"/></svg></div><h3>RGPD: exportar y eliminar cuenta</h3></div><div class="card step"><div class="ib o"><svg class="ic "><use href="#i-trash"/></svg></div><h3>Papelera e historial</h3></div><div class="card step"><div class="ib a"><svg class="ic "><use href="#i-sliders"/></svg></div><h3>Backoffice de motor y modelo</h3></div>
+    <div class="card step"><div class="ib a"><svg class="ic "><use href="#i-chart"/></svg></div><h3>Monitorización</h3><p class=mut style=font-size:23px;margin-top:8px>Grafana · Loki · Prometheus</p></div><div class="card step"><div class="ib "><svg class="ic "><use href="#i-scale"/></svg></div><h3>Auditoría con Event Sourcing</h3></div><div class="card step"><div class="ib o"><svg class="ic "><use href="#i-lock"/></svg></div><h3>Límite de peticiones y cabeceras de seguridad</h3></div><div class="card step"><div class="ib a"><svg class="ic "><use href="#i-globe"/></svg></div><h3>Desplegado en clicoder.app</h3><p class=mut style=font-size:23px;margin-top:8px>Cloudflare + Traefik</p></div><div class="card step"><div class="ib "><svg class="ic "><use href="#i-refresh"/></svg></div><h3>Validaciones y rechazos para aprender</h3></div>
+  </div></div>
 </section>
-
-<!-- 13 CIERRE -->
+<section class="slide" style="padding:22px 60px 24px">
+  <div class="chips demo-chips" id="demochips" style="margin:0 0 14px;justify-content:center"><span class="pill c tab on" data-src="/exposicion/demo.mp4" data-poster="/exposicion/assets/04-codigos-propuestos.png">Del informe a los códigos</span><span class="pill c tab" data-src="/exposicion/demo-admin.mp4">Administración: motor y resumen</span><span class="pill c tab" data-src="/exposicion/demo-monitor.mp4">Infraestructura y monitorización</span></div>
+  <div class="demo-stage" id="demostage"><div class="demo-label"><b>Demo en vivo</b><span>La aplicación en funcionamiento</span></div><div class="demo-wrap" id="demowrap"><video id="demo" muted src="/exposicion/demo.mp4" poster="/exposicion/assets/04-codigos-propuestos.png" controls preload="metadata" style="height:924px;width:auto;max-width:100%"></video></div></div>
+</section>
 <section class="slide">
   <div class="kicker">Conclusiones</div>
-  <h2>Prototipo funcional, <span class="grad">viabilidad técnica probada</span></h2>
+  <h2>Lo aprendido y <span class="grad">lo que viene</span></h2>
   <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
   <div class="row">
-    <div class="card grow step"><h3 class="ok">✔ Conseguido</h3><ul class="list" style="margin-top:12px;font-size:28px"><li>Producto completo: 4 servicios, 5 idiomas, 900+ tests</li><li>MAP <b>0,554</b> · 2.º de CodiEsp-D 2020</li><li>Trazabilidad con Event Sourcing</li><li>Explicabilidad en CPU y GPU · Módulo de resumen</li></ul></div>
-    <div class="card grow step"><h3 class="cy" style="color:var(--cyan)">➜ Trabajo futuro</h3><ul class="list" style="margin-top:12px;font-size:28px"><li>Destilación con corpus no etiquetado</li><li>Ensamble de ejecuciones</li><li>Procedimientos (PCS)</li><li>Evaluación con codificadores reales</li></ul></div>
-    <div class="card grow step" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><h3 style="color:var(--amb)">€ Coste estimado</h3><div class="big grad" style="font-size:72px;margin-top:12px">≈ 12.500 €</div><p class="lab" style="font-size:28px">11.100–13.900 €<br>376 h · 94 puntos de historia</p></div>
+    <div class="card grow step"><h3 class="ok" style="margin-bottom:16px"><svg class="ic "><use href="#i-check"/></svg>Lo aprendido</h3><ul class="bl"><li>Con pocos datos, combinar gana a elegir</li><li>Explicar tiene un coste: hay que medirlo</li><li>La trazabilidad se diseña desde el principio</li><li>Cada descarte aclaró qué importa</li></ul></div>
+    <div class="card grow step"><h3 style="color:var(--cyan);margin-bottom:16px"><svg class="ic "><use href="#i-arrow"/></svg>Siguientes pasos</h3><ul class="bl"><li>Evaluar con codificadores reales</li><li>Procedimientos (PCS)</li><li><b>Destilación</b>: un modelo pequeño que imita al grande, con informes sin codificar</li><li><b>Ensembles</b>: promediar varios entrenamientos; más precisión, más latencia</li></ul></div>
+    <div class="card grow step" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><h3 style="color:var(--amb)"><svg class="ic "><use href="#i-euro"/></svg>Coste estimado</h3><div class="big grad" style="font-size:72px;margin-top:12px">≈ 12.500 €</div><p class="lab" style="font-size:28px">11.100–13.900 €<br>376 h · 94 puntos de historia</p></div>
   </div>
   </div>
 </section>
-
 <section class="slide">
   <div class="center col grow" style="text-align:center;justify-content:center">
-    <h1 class="grad step" style="font-size:150px;animation:none">Gracias</h1>
-    <p class="mut step" style="font-size:40px;margin-bottom:30px">¿Preguntas?</p>
+    <h1 class="grad step" style="font-size:190px;line-height:1.25;animation:none;margin-bottom:40px">¿Preguntas?</h1>
     <div class="step" style="font-size:26px"><div class="links"><a href="https://clicoder.app" target="_blank" rel="noopener">clicoder.app<small>Web y landing</small></a><a href="https://clicoder.app/codes/I10" target="_blank" rel="noopener">clicoder.app/codes/I10<small>Ficha de un código</small></a><a href="https://api.clicoder.app/docs" target="_blank" rel="noopener">api.clicoder.app/docs<small>API (Swagger)</small></a></div><div class="links"><a href="https://api.clicoder.app/admin/login" target="_blank" rel="noopener">api.clicoder.app/admin/login<small>Backoffice</small></a><a href="https://grafana.clicoder.app" target="_blank" rel="noopener">grafana.clicoder.app<small>Métricas y logs</small></a><a href="https://traefik.clicoder.app" target="_blank" rel="noopener">traefik.clicoder.app<small>Proxy y rutas</small></a></div></div>
   </div>
 </section>
-
 
 <div class="foot"><span>TFG · Codificación de diagnósticos CIE-10</span><span id="num"></span></div>
 </div>
 </div>
 <div id="timeline">
   <div id="barwrap"><div id="bar"></div></div>
-  <div id="tl-top"><span id="tl-info"></span><span style="display:flex;align-items:center"><span id="ctl"><select id="vsel" title="Voz"></select><button id="bpub" title="Abrir la vista del público">📺 Público</button><button id="bfs" title="F · también doble clic">⛶ Pantalla completa</button><button id="bvoz" title="V">🔊 Voz</button><button id="bsub" class="on" title="C">CC</button></span><span><b id="clock">00:00</b> / <span id="total">15:00</span> · <span id="pace"></span></span></span></div>
+  <div id="tl-top"><span id="tl-info"></span><span style="display:flex;align-items:center"><span id="ctl"><select id="vsel" title="Voz"></select><button id="bpub" title="Abrir la vista del público"><svg class="ic "><use href="#i-tv"/></svg>Público</button><button id="bfs" title="F · también doble clic"><svg class="ic "><use href="#i-max"/></svg>Pantalla completa</button><button id="bvoz" title="V"><svg class="ic "><use href="#i-vol"/></svg>Voz</button><button id="bsub" class="on" title="C">CC</button></span><span><b id="clock">00:00</b> / <span id="total">15:00</span> · <span id="pace"></span></span></span></div>
   <div id="segs"><div id="head"></div></div>
 </div>
-<button id="fsb" title="Pantalla completa (F)" aria-label="Pantalla completa">⛶</button>
+<button id="fsb" title="Pantalla completa (F)" aria-label="Pantalla completa"><svg class="ic "><use href="#i-max"/></svg></button>
 <div id="mini"><div id="mini-t"></div><div id="mini-s"></div></div>
 <div id="notes"><div class="in"><div class="cur"><span class="h">Notas · diapositiva <span id="nn"></span></span><div id="ntxt"></div></div><div class="nx"><span class="h">Siguiente</span><div id="nnext"></div></div></div></div>
 </div>
@@ -433,11 +488,12 @@ body.pres #pres-hint{display:block}
 <kbd>E</kbd>modo editor (en la vista del público: muestra reloj, notas y voz)<br><kbd>→ / Espacio</kbd>siguiente (revela pasos)<br><kbd>←</kbd>anterior<br><kbd>N</kbd>notas del orador<br><kbd>T</kbd>mostrar/ocultar línea de tiempo<br><kbd>S</kbd>pausar/reanudar reloj<br><kbd>R</kbd>reiniciar reloj<br><kbd>V</kbd>voz en off (lee el guion al ritmo del tiempo de la diapositiva; tú das siempre la salida)<br><kbd>C</kbd>subtítulos<br><kbd>P</kbd>play/pausa vídeo<br><kbd>F</kbd>pantalla completa (o doble clic en la diapositiva)<br><kbd>1-9, Inicio, Fin</kbd>saltar<br>Consola del presentador: <b>/exposicion?presentador</b> (misma pestaña del navegador, otra ventana; se sincronizan solas)<br><kbd>?</kbd>cerrar esta ayuda</div></div>
 
 <script>
-const PLAN=[[1,'Portada'],[0.75,'Problema'],[1,'Objetivo'],[0.75,'Contexto'],[1.25,'Datos'],[1,'Arquitectura'],[1,'Modelo'],[0.75,'Descartes'],[0.75,'Dos motores'],[1,'Explicabilidad'],[1,'Resultados'],[0.75,'Límites'],[0.75,'Construido'],[2.25,'Demo'],[0.75,'Cierre'],[0.25,'Gracias']];
+const PLAN=[[1,'Portada'],[.75,'Problema'],[.5,'Objetivo'],[.5,'Alcance'],[.5,'Producto'],[1,'Datos'],[.75,'Arquitectura'],[.5,'Infraestructura'],[.75,'Modelo'],[.5,'Iteraciones 1'],[.5,'Iteraciones 2'],[.5,'Dos motores'],[.75,'Explicabilidad'],[.75,'Coste explicar'],[.75,'Resultados'],[.75,'Límites'],[.5,'Ingeniería'],[.5,'Producto completo'],[2.25,'Demo'],[.75,'Cierre'],[.25,'Preguntas']];
+const CLK='<svg class="ic "><use href="#i-clock"/></svg>';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),view=$('view'),slides=[...document.querySelectorAll('.slide')],notes=$('notes');
 const TOTAL=PLAN.reduce((a,x)=>a+x[0],0)*60, CUM=[];PLAN.reduce((a,x)=>(CUM.push(a),a+x[0]*60),0);
-let i=0,elapsed=0,running=false,last=0,GUION=[],voiceOn=false,subOn=true,slideE0=0,timers=[],narrId=0;
+let demoT=0,i=0,elapsed=0,running=false,last=0,GUION=[],voiceOn=false,subOn=true,slideE0=0,timers=[],narrId=0;
 fetch('/exposicion/guion.json').then(r=>r.json()).then(j=>{GUION=j.diapositivas;updNotes()}).catch(()=>{});
 const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 $('total').textContent=fmt(TOTAL);
@@ -466,10 +522,10 @@ function tick(){
   $('mini-t').innerHTML=`<span>${i+1}/${slides.length} ${PLAN[i][1]}</span><span class="${here>target?'bad':here>target*.85?'warn':'ok'}">${left>=0?fmt(left):'+'+fmt(-left)}</span><span>${fmt(elapsed)} / ${fmt(TOTAL)}</span>`;
   const bar=$('bar');bar.style.width=(frac*100)+'%';bar.style.background=col;
   const base=PLAN[i][0]*60;
-  $('tl-info').innerHTML=`<b>${i+1}/${slides.length} · ${PLAN[i][1]}</b> · ⏱ a batir <b>${fmt(target)}</b>`+(Math.abs(target-base)>3?` <span style="opacity:.7">(guion ${fmt(base)})</span>`:'')+` · llevas <b style="color:${col}">${fmt(here)}</b> · `+(left>=0?`quedan <b style="color:${col}">${fmt(left)}</b>`:`<b style="color:#ff7a90">te pasas ${fmt(-left)}</b>`);
+  $('tl-info').innerHTML=`<b>${i+1}/${slides.length} · ${PLAN[i][1]}</b> · ${CLK} a batir <b>${fmt(target)}</b>`+(Math.abs(target-base)>3?` <span style="opacity:.7">(guion ${fmt(base)})</span>`:'')+` · llevas <b style="color:${col}">${fmt(here)}</b> · `+(left>=0?`quedan <b style="color:${col}">${fmt(left)}</b>`:`<b style="color:#ff7a90">te pasas ${fmt(-left)}</b>`);
   const pace=$('pace'),dev=before-CUM[i];
   if(!running&&elapsed===0){pace.textContent='reloj parado · pulsa → para empezar';pace.className=''}
-  else if(elapsed>TOTAL){pace.textContent='⏱ fuera de tiempo +'+fmt(elapsed-TOTAL);pace.className='bad'}
+  else if(elapsed>TOTAL){pace.textContent='fuera de tiempo +'+fmt(elapsed-TOTAL);pace.className='bad'}
   else if(dev>5){pace.textContent='vas '+fmt(dev)+' por detrás: las siguientes se acortan';pace.className=dev>30?'bad':'warn'}
   else if(dev<-5){pace.textContent='vas '+fmt(-dev)+' por delante: las siguientes se alargan';pace.className='ok'}
   else{pace.textContent='a ritmo';pace.className='ok'}
@@ -500,10 +556,10 @@ function go(n,keep){
   n=Math.max(0,Math.min(slides.length-1,n));
   slides.forEach((s,k)=>{s.classList.toggle('on',k===n);s.classList.toggle('past',k<n)});
   const s=slides[n];
-  if(i!==n){resetBars(slides[i]);const v=slides[i].querySelector('video');if(v)v.pause()}
+  if(i!==n){resetBars(slides[i]);const v=slides[i].querySelector('video');if(v)v.pause();demoOut()}
   if(i!==n){spent[i]+=Math.max(0,elapsed-slideE0);visited[i]=true}
   i=n;
-  const vv=s.querySelector('video');if(vv&&!keep){const t0=s.querySelector('.tab');if(t0)pickTab(t0,true);else{vv.currentTime=0;vv.play().catch(()=>{})}}
+  const vv=s.querySelector('video');if(vv){demoIn(keep)}
   steps(s).forEach(e=>e.classList.toggle('show',!!keep));
   if(s.querySelector('.br')){resetBars(s);animBars(s)}
   if(!keep)s.querySelectorAll('.big').forEach(el=>{if(!steps(s).includes(el.closest('.step')))counter(el)});
@@ -514,6 +570,10 @@ function go(n,keep){
   if(location.hash!=='#'+(n+1))history.replaceState(null,'','#'+(n+1));
   sync();
 }
+const demoEls=()=>['demowrap','demostage','demochips'].map(x=>$(x));
+function demoOut(){clearTimeout(demoT);demoEls().forEach(e=>e&&e.classList.remove('zoom'))}
+function demoIn(keep){demoOut();demoT=setTimeout(()=>{demoEls().forEach(e=>e&&e.classList.add('zoom'));
+  if(!keep){const t0=document.querySelector('.tab');if(t0)pickTab(t0,true)}else{const v=$('demo');v.play().catch(()=>{})}},1600)}
 function reveal(e){e.classList.add('show');e.querySelectorAll('.big').forEach(counter);if(e.classList.contains('big'))counter(e)}
 function start(){if(!running){running=true;last=performance.now()}}
 function next(){const s=slides[i],hidden=steps(s).filter(e=>!e.classList.contains('show'));
@@ -610,7 +670,7 @@ $('bpub').onclick=e=>{e.stopPropagation();window.open(location.pathname+'#'+(i+1
 document.addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E'){document.body.classList.toggle('ed');setTimeout(fit,50)}});
 
 /* fondo vivo: escenas médicas, difuminadas y por detrás del contenido */
-const SCENES=[['ecg','docs'],['docs','codes'],['docs','cross'],['molecules'],['docs','cells'],['net'],['net','cross'],['molecules','pills'],['codes','docs'],['docs','codes'],['ecg','cells'],['cells','pills'],['codes','cross'],['ecg','docs'],['ecg','cross','codes'],['ecg','docs','molecules']];
+const SCENES=[['ecg','docs'],['docs','codes'],['docs','cross'],['cross','codes'],['docs','codes'],['docs','cells'],['net'],['net','cross'],['net','cross'],['molecules','pills'],['molecules'],['codes','docs'],['docs','codes'],['ecg','cells'],['codes','docs'],['cells','pills'],['codes','cross'],['codes','cross'],['ecg','docs'],['ecg','cross','codes'],['ecg','docs']];
 const CODES=['I10','E11.9','J45.9','J44.1','N18.3','I50.9','K21.9','E78.5','G47.33','F32.9','M54.5','C34.90','I25.10','R06.00','Z87.891','E66.9'];
 let sceneNow=[];const sa={ecg:0,cross:0,codes:0,molecules:0,docs:0,pills:0,cells:0,net:0};
 (function(){const c=$('fx'),x=c.getContext('2d');let W,H,off=0,t=0,cross=[],cod=[],cel=[],net=[],mol=[],dc=[],pl=[];
