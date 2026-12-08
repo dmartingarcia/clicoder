@@ -786,6 +786,7 @@ demo-capturas-%: demo-check ## Graba un clip y sus capturas. Uso: make demo-capt
 	@echo "$(BLUE)==> Video $*: grabando el clip (un solo clip a la vez)$(NC)"
 	mkdir -p demo/out/clips demo/out/screenshots
 	@bash demo/capturas/paginas/gen_datos.sh
+	@if [ "$*" = "5" ] && [ "$${DEMO_GRAFANA_PNG:-1}" = "1" ]; then python3 demo/capturas/grafana_png.py; fi
 	@echo "+ bash demo/capturas/run.sh 0$*"
 	@BASE_URL="$(DEMO_BASE_URL)" CA_PEM="$(DEMO_CA_PEM)" DEMO_EMAIL="$(DEMO_EMAIL)" DEMO_PASSWORD="$(DEMO_PASSWORD)" bash demo/capturas/run.sh 0$*
 

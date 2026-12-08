@@ -12,11 +12,17 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/exposicion/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          { key: 'Cache-Control', value: 'no-cache, must-revalidate' },
+        ],
       },
       {
         source: '/exposicion',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          { key: 'Cache-Control', value: 'no-cache, must-revalidate' },
+        ],
       },
     ];
   },
