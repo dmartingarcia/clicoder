@@ -12,7 +12,7 @@ import './landing.css';
 
 const TITLE = 'Clicoder · Códigos CIE-10 a partir de tus informes clínicos';
 const DESCRIPTION =
-  'Adjunta un informe clínico y obtén diagnósticos CIE-10-ES sugeridos que tú validas o rechazas, con historial. Busca y navega por el catálogo sin registrarte.';
+  'Adjunta un informe clínico y obtén los diagnósticos CIE-10-ES sugeridos y un resumen del informe. Tú validas o rechazas cada código, con historial. Consulta el catálogo gratis, sin registrarte.';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -78,7 +78,7 @@ export default function Landing() {
         <section className="lp-hero">
           <div className="lp-w">
             <span className="lp-badge">
-              <b>CIE-10-ES</b>Buscador público, sin registrarte
+              <b>CIE-10-ES</b>Análisis de informes con IA
             </span>
             <h1>
               Adjunta el informe.
@@ -86,8 +86,8 @@ export default function Landing() {
               <em>Recibe los códigos CIE&#8209;10.</em>
             </h1>
             <p className="lp-sub">
-              Un asistente de IA propone los diagnósticos CIE&#8209;10 a partir del texto libre. Tú
-              validas o rechazas cada uno, y todo queda registrado.
+              Un asistente de IA analiza el texto libre, propone los diagnósticos CIE&#8209;10 y
+              resume el informe. Tú validas o rechazas cada código, y todo queda registrado.
             </p>
             <div className="lp-cta">
               <Link href="/app" prefetch={false} className="lp-btn p lg">
@@ -174,6 +174,7 @@ export default function Landing() {
                 <p>
                   Cada código se muestra con su índice de confianza, los términos del informe que lo
                   originan y su jerarquía. Validas con un clic o rechazas indicando el motivo.
+                  Además, recibes un resumen del informe.
                 </p>
                 <div className="lp-vis lp-shotc">
                   <Image
