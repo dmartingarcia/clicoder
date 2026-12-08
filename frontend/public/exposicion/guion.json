@@ -7,77 +7,102 @@
    "texto": "• Presentación: David Martín, TFG sobre codificación con la CIE-10\n• +10 años en desarrollo (Returnly/Affirm, Sonnen/Shell, Rollbox/Personio, Bizneo, Quipu/TeamSystem)\n• TFG aparcado más de un año; mi madre, codificadora clínica, fue la primera en probarlo\n• Agradecer a los directores: José Antonio y Francisco"
   },
   {
-   "titulo": "El problema",
+   "titulo": "Problema",
    "minutos": 0.75,
    "texto": "• Cada alta: traducir diagnósticos a códigos oficiales (estadística sanitaria y gestión)\n• CIE-10-ES: 69.823 códigos de diagnóstico\n• 14 min de media por alta (10 más que con CIE-9)\n• Cuello de botella: no se arregla solo con más personal"
   },
   {
    "titulo": "Objetivo",
-   "minutos": 1.0,
-   "texto": "• Un asistente que propone; la persona decide (valida o rechaza)\n• Informe → motor de IA → codificador → registro auditable (con versión del modelo)\n• Dentro: clasificador multilabel (BERT), API + backend con trazabilidad, módulo de resumen, interfaz web\n• Fuera: procedimientos (PCS), uso clínico certificado, medir el ahorro real\n• Prototipo: demuestra viabilidad técnica"
+   "minutos": 0.5,
+   "texto": "• Un asistente que propone; la persona decide (valida o rechaza)\n• Informe → motor de IA → codificador → registro auditable (con versión del modelo)\n• La IA acelera; la responsabilidad sigue siendo humana"
   },
   {
-   "titulo": "Contexto",
-   "minutos": 0.75,
-   "texto": "• Tres etapas: reglas a mano (1990–2010) → estadística clásica (2010–2018) → modelos de lenguaje (2018–hoy)\n• CodiEsp 2020, equipo IAM: mejor F1 (0,687) con un diccionario; segundo en MAP (0,521)\n• Un diccionario acierta lo que conoce; el modelo ordena mejor → combinar ambos"
+   "titulo": "Alcance",
+   "minutos": 0.5,
+   "texto": "• Dentro: clasificador multilabel (BERT), API + backend con trazabilidad, módulo de resumen, interfaz web\n• Fuera: procedimientos (PCS), uso clínico certificado, medir el ahorro real\n• Prototipo: demuestra viabilidad técnica"
+  },
+  {
+   "titulo": "Producto",
+   "minutos": 0.5,
+   "texto": "• Propone códigos CIE-10-ES ordenados por confianza\n• Justifica: palabras del informe que apoyan cada código\n• Resume el informe en tiempo real\n• Registra cada validación o rechazo como evento auditable\n• En 5 idiomas, desplegada en clicoder.app"
   },
   {
    "titulo": "Datos",
-   "minutos": 1.25,
-   "texto": "• CodiEsp: 500 informes clínicos en español, codificados por profesionales\n• Catálogo oficial (eCIE-maps): sin descarga pública; obtenido analizando la interfaz web del portal; 101.246 entradas\n• Larga cola: 999 códigos (56,5 %) vistos una sola vez\n• 38 % de los diagnósticos del conjunto de test nunca aparecen en el entrenamiento (439 de 1.143)"
+   "minutos": 1,
+   "texto": "• CodiEsp: 500 informes clínicos en español, codificados por profesionales\n• Catálogo oficial (eCIE-maps): 101.246 entradas; sin descarga pública, obtenido analizando la interfaz web del portal\n• 38 % de los diagnósticos del test nunca aparecen en el entrenamiento (439 de 1.143)\n• Gráfico: cada punto es un código, de más a menos frecuente; 999 de 1.767 (57 %) aparecen una sola vez"
   },
   {
    "titulo": "Arquitectura",
-   "minutos": 1.0,
-   "texto": "• Cuatro piezas: Frontend (Next.js 16, React 19) · Backend (Elixir/Phoenix, CQRS + Event Sourcing) · Motor IA (FastAPI, RigoBERTa + diccionario) · Módulo de resumen (LLM ligero GGUF, streaming)\n• Conexiones: REST + WebSocket con el frontend; HTTP con el motor IA y el módulo de resumen\n• Event Sourcing: cada acción es un evento inmutable → trazabilidad (UE 2017/745)\n• PostgreSQL · Docker Compose · CI con e2e · monitorización"
-  },
-  {
-   "titulo": "El modelo",
-   "minutos": 1.0,
-   "texto": "• Modelo de lenguaje clínico en español, reentrenado con CodiEsp\n• Multilabel: 1.767 códigos posibles, varios por informe\n• 10 modelos base comparados; 78 ejecuciones de entrenamiento\n• Lo que suma (F1-micro 0,33 → 0,49): más peso a los poco frecuentes, aprender a ordenar, entrenamiento por fases\n• Umbral de confianza único, calibrado con datos nuevos"
-  },
-  {
-   "titulo": "Descartes",
    "minutos": 0.75,
-   "texto": "• Datos sintéticos (retraducción es→en→es): no mejoró\n• Lote más grande (acumular gradiente a 64): con 500 informes apenas hay señal\n• Menos preentrenamiento (10 → 3 épocas): −2,5 puntos de F1\n• Umbral por código: mejor un único umbral global\n• Clasificador en cascada y destilación: no compensan con tan pocos datos\n• Todo medido y documentado en los anexos"
+   "texto": "• Cuatro piezas: Frontend (Next.js 16, React 19) · Backend (Elixir/Phoenix, CQRS + Event Sourcing) · Motor IA (FastAPI, RigoBERTa + diccionario) · Módulo de resumen (LLM ligero GGUF, streaming)\n• Conexiones: API REST con JSON y WebSocket con el frontend; HTTP con JSON con el motor IA y el módulo de resumen\n• APIs documentadas con OpenAPI (Swagger)"
+  },
+  {
+   "titulo": "Infraestructura",
+   "minutos": 0.5,
+   "texto": "• PostgreSQL: usuarios, conversaciones y event store\n• Event Sourcing: cada acción es un evento inmutable → trazabilidad (UE 2017/745)\n• Docker Compose · CI con e2e · monitorización con Grafana, Loki y Prometheus"
+  },
+  {
+   "titulo": "Modelo",
+   "minutos": 0.75,
+   "texto": "• Modelo de lenguaje clínico en español, reentrenado con CodiEsp\n• Multilabel: 1.767 códigos posibles, varios por informe\n• 10 modelos base comparados; 78 ejecuciones de entrenamiento\n• Lo que suma (F1-micro 0,33 → 0,49): más peso a los poco frecuentes, aprender a ordenar, entrenamiento por fases\n• Umbral de confianza único, calibrado con datos nuevos\n• Gráfico: F1 en validación al ir sumando técnicas; el mayor salto lo da el preentrenamiento con textos CIE-10 (0,327 → 0,431)"
+  },
+  {
+   "titulo": "Iteraciones 1",
+   "minutos": 0.5,
+   "texto": "• Datos sintéticos (retraducción es→en→es): no mejoró\n• Lote más grande (acumular gradiente a 64): con 500 informes apenas hay señal\n• Menos preentrenamiento (10 → 3 épocas): −2,5 puntos de F1"
+  },
+  {
+   "titulo": "Iteraciones 2",
+   "minutos": 0.5,
+   "texto": "• Umbral por código: mejor un único umbral global\n• Clasificador en cascada: con pocos datos, el plano fue más fiable\n• Destilación: no compensa con tan pocos datos\n• Todo medido y documentado en los anexos"
   },
   {
    "titulo": "Dos motores",
-   "minutos": 0.75,
-   "texto": "• Diccionario: F1 0,304 · cobertura 0,791 · MAP 0,145 → acierta el bloque, no sabe ordenar\n• Modelo de lenguaje: F1 0,495 · cobertura 0,459 · MAP 0,454 → ordena mejor y acierta más, pero cubre menos casos\n• Se equivocan en sitios distintos → una sola lista combinada (motor por defecto)\n• MAP 0,454 → 0,554 (+10 puntos)\n• Códigos completos (1.767), mismo test y mismas métricas"
+   "minutos": 0.5,
+   "texto": "• Diccionario: F1 0,304 · cobertura 0,791 · MAP 0,145 → acierta el bloque, no sabe ordenar\n• Modelo de lenguaje: F1 0,495 · cobertura 0,459 · MAP 0,454 → ordena mejor y acierta más, pero cubre menos casos\n• Se equivocan en sitios distintos → juntos suman lo mejor de cada uno: el diccionario cubre, el modelo ordena (motor por defecto)\n• MAP 0,454 → 0,554 (+10 puntos)\n• Códigos completos (1.767), mismo test y mismas métricas"
   },
   {
    "titulo": "Explicabilidad",
-   "minutos": 1.0,
-   "texto": "• Método: tapar cada palabra y medir cuánto baja la confianza en el código\n• Atención y gradientes: probados y descartados\n• Ejemplo de tabaco: «cigarrillos» pesa más; también salen palabras sin relación → pistas, no argumentos\n• Coste: método exhaustivo 55 s en CPU; método adoptado 16 s en CPU y 0,5 s en GPU; proponer 0,33 s en CPU y 0,02 s en GPU\n• Se piden por separado: códigos primero, pistas después\n• Confianza relativa, no probabilidad calibrada"
+   "minutos": 0.75,
+   "texto": "• Método: tapar cada palabra y medir cuánto baja la confianza en el código\n• Atención y gradientes: probados y descartados\n• Ejemplo de tabaco: «cigarrillos» pesa más; también salen palabras sin relación → palabras clave, no argumentos"
+  },
+  {
+   "titulo": "Coste explicar",
+   "minutos": 0.75,
+   "texto": "• Probar todas las palabras: se tapa cada una y se mide cuánto baja la confianza; una pasada del modelo por palabra; 55 s en CPU\n• Probar solo las prometedoras (el que usamos): un análisis previo ordena las palabras y solo se tapan las mejores; mismas medidas, muchas menos pasadas; 16 s en CPU y 0,5 s en GPU\n• Proponer los códigos: 0,33 s en CPU y 0,02 s en GPU; por eso se piden por separado y en paralelo para no sumar latencia\n• Confianza relativa, no probabilidad calibrada"
   },
   {
    "titulo": "Resultados",
-   "minutos": 1.0,
-   "texto": "• Métrica oficial: MAP (¿aparece el código correcto arriba? 1 = siempre)\n• Combinado 0,554 → 2.º de 10; primero IXA-AAA con 0,593; solo el modelo 0,454 (penúltimo)\n• F1: combinado 0,610 · solo modelo 0,495 · IAM, el mejor, 0,687; los demás equipos no usan umbral, su F1 no es comparable\n• Por eso la comparación es con MAP"
+   "minutos": 0.75,
+   "texto": "• Métrica oficial: MAP (¿aparece el código correcto arriba de la lista? 1 = siempre)\n• Combinado 0,554 → 2.º de 10; primero IXA-AAA con 0,593; solo el modelo 0,454 (+10 puntos al combinar)\n• F1 (con umbral): combinado 0,610 · solo modelo 0,495 · IAM, el mejor, 0,687; los demás equipos no usan umbral, su F1 no es comparable\n• Por eso la comparación es con MAP"
   },
   {
    "titulo": "Límites",
    "minutos": 0.75,
-   "texto": "• F1-macro 0,108: enfermedades poco frecuentes (solo 500 informes)\n• 85,2 % de los falsos positivos aciertan al menos el capítulo → pista útil\n• 39 % de las omisiones, en capítulos que el modelo ni toca; bajar el umbral no lo arregla\n• Sin evaluación con usuarios · ahorro de tiempo no medido · solo validado sobre CodiEsp · inferencia por lotes pendiente (RF4)"
+   "texto": "• F1-macro 0,108: enfermedades poco frecuentes (solo 500 informes)\n• 85,2 % de los falsos positivos aciertan al menos el capítulo → palabra clave útil\n• 39 % de las omisiones, en capítulos que el modelo ni toca; bajar el umbral no lo arregla\n• Sin evaluación con usuarios · ahorro de tiempo no medido · solo validado sobre CodiEsp · inferencia por lotes pendiente (RF4)"
   },
   {
-   "titulo": "Lo construido",
-   "minutos": 0.75,
-   "texto": "• 400+ commits · 900+ tests · 73 tests e2e (11 flujos, con captura de cada paso, en CI) · 78 ejecuciones de entrenamiento\n• 5 idiomas · 16 anexos · 7 ADR · 4 vídeos de demo generados por guion\n• Explicabilidad por términos · módulo de resumen · RGPD (exportar y eliminar cuenta) · papelera e historial\n• Backoffice de motor y modelo · Grafana, Loki, Prometheus · auditoría con Event Sourcing\n• Límite de peticiones y cabeceras de seguridad · desplegado en clicoder.app (Cloudflare + Traefik)\n• Guarda validaciones y rechazos para aprender; cautela: pueden sesgar el modelo"
+   "titulo": "Ingeniería",
+   "minutos": 0.5,
+   "texto": "• 8 fuentes de métricas en Prometheus (backend, motor IA, Traefik, cloudflared, cAdvisor, node exporter, blackbox) y 7 dashboards de Grafana como código\n• CQRS con Commanded y Event Store; Phoenix Channels para el análisis en directo\n• Resumen en streaming (NDJSON)\n• 900+ tests y 73 e2e en CI con captura de cada paso"
+  },
+  {
+   "titulo": "Producto completo",
+   "minutos": 0.5,
+   "texto": "• Explicabilidad por términos · módulo de resumen · RGPD (exportar y eliminar cuenta) · papelera e historial\n• Backoffice de motor y modelo · monitorización con Grafana, Loki y Prometheus · auditoría con Event Sourcing\n• Límite de peticiones y cabeceras de seguridad · desplegado en clicoder.app (Cloudflare + Traefik)\n• Guarda validaciones y rechazos para aprender; cautela: pueden sesgar el modelo"
   },
   {
    "titulo": "Demo",
    "minutos": 2.25,
-   "texto": "• 1 · Del informe a los códigos (62 s): informe, códigos con confianza, términos que lo justifican, validar y resumen\n• 2 · Administración (36 s): motor diccionario, modelo o combinación; módulo de resumen\n• 3 · Infraestructura (40 s): servicios y monitorización\n• Las tres pestañas se reproducen seguidas (≈2,3 min)"
+   "texto": "• La diapositiva arranca con la tarjeta «Demo en vivo» y se amplía sola\n• 1 · Del informe a los códigos (62 s): informe, códigos con confianza, términos que lo justifican, validar y resumen\n• 2 · Administración (36 s): motor diccionario, modelo o combinación; módulo de resumen\n• 3 · Infraestructura (40 s): servicios y monitorización\n• Las tres pestañas se reproducen seguidas (≈2,3 min)"
   },
   {
    "titulo": "Cierre",
    "minutos": 0.75,
-   "texto": "• Prototipo completo: del informe a la decisión, con trazabilidad\n• MAP 0,554 · 2.º de CodiEsp-D 2020\n• Viabilidad técnica probada; utilidad clínica sin medir\n• Futuro: destilación con corpus no etiquetado, ensamble de ejecuciones, procedimientos (PCS), evaluación con codificadores reales\n• Coste ≈ 12.500 € (11.100–13.900 €) · 376 h · 94 puntos de historia"
+   "texto": "• Lo aprendido: con pocos datos combinar gana a elegir; explicar tiene un coste y hay que medirlo; la trazabilidad se diseña desde el principio; cada descarte aclaró qué importa\n• Siguientes pasos: evaluar con codificadores reales, procedimientos (PCS), un modelo pequeño que imite al grande con informes sin codificar (destilación), promediar varios entrenamientos del modelo (ensamble) para obtener resultados más estables\n• Coste ≈ 12.500 € (11.100–13.900 €) · 376 h · 94 puntos de historia"
   },
   {
-   "titulo": "Gracias",
+   "titulo": "Preguntas",
    "minutos": 0.25,
    "texto": "• Agradecimientos: directores, Raquel, mi madre, el tribunal\n• ¿Preguntas?"
   }
