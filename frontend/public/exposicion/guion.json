@@ -24,7 +24,7 @@
   {
    "titulo": "Producto",
    "minutos": 0.5,
-   "texto": "• Propone códigos CIE-10-ES ordenados por confianza\n• Justifica: palabras del informe que apoyan cada código\n• Resume el informe en tiempo real\n• Registra cada validación o rechazo como evento auditable\n• En 5 idiomas, desplegada en clicoder.app"
+   "texto": "• Propone códigos CIE-10-ES, los de mayor índice de confianza primero\n• Justifica: resalta las palabras clave del informe, cada una con su peso en el código\n• Resume el informe: el texto se muestra mientras se genera\n• Registra: validas o rechazas cada código y todo queda como evento auditable\n• En 5 idiomas, desplegada en clicoder.app"
   },
   {
    "titulo": "Datos",
@@ -34,7 +34,7 @@
   {
    "titulo": "Arquitectura",
    "minutos": 0.75,
-   "texto": "• Cuatro piezas: Frontend (Next.js 16, React 19) · Backend (Elixir/Phoenix, CQRS + Event Sourcing) · Motor IA (FastAPI, RigoBERTa + diccionario) · Módulo de resumen (LLM ligero GGUF, streaming)\n• Conexiones: API REST con JSON y WebSocket con el frontend; HTTP con JSON con el motor IA y el módulo de resumen\n• APIs documentadas con OpenAPI (Swagger)"
+   "texto": "• Cuatro piezas: Frontend (Next.js 16, React 19) · Backend (Elixir/Phoenix, CQRS + Event Sourcing) · Motor IA (FastAPI, RigoBERTa + diccionario) · Módulo de resumen (LLM ligero GGUF, prompt personalizable desde el backoffice)\n• Conexiones: API REST con JSON y WebSocket con el frontend; HTTP con JSON con el motor IA y con el módulo de resumen, este último vía streaming\n• APIs documentadas con OpenAPI (Swagger)"
   },
   {
    "titulo": "Infraestructura",
@@ -69,7 +69,7 @@
   {
    "titulo": "Coste explicar",
    "minutos": 0.75,
-   "texto": "• Probar todas las palabras: se tapa cada una y se mide cuánto baja la confianza; una pasada del modelo por palabra; 55 s en CPU\n• Probar solo las prometedoras (el que usamos): un análisis previo ordena las palabras y solo se tapan las mejores; mismas medidas, muchas menos pasadas; 16 s en CPU y 0,5 s en GPU\n• Proponer los códigos: 0,33 s en CPU y 0,02 s en GPU; por eso se piden por separado y en paralelo para no sumar latencia\n• Confianza relativa, no probabilidad calibrada"
+   "texto": "• Todas las palabras: se tapa cada una y se mide cuánto baja la confianza; un cálculo completo del modelo por palabra; 55 s en CPU\n• Preseleccionar con el gradiente (el que está en producción): un único cálculo hacia atrás mide cuánto influye cada palabra en el código, se quedan las de mayor influencia y solo esas se tapan y se miden; mismas medidas, mucho menos cálculo; 16 s en CPU y 0,5 s en GPU\n• Proponer los códigos: 0,33 s en CPU y 0,02 s en GPU; por eso se piden por separado y en paralelo para no sumar latencia\n• Confianza relativa, no probabilidad calibrada"
   },
   {
    "titulo": "Resultados",
@@ -82,24 +82,29 @@
    "texto": "• F1-macro 0,108: enfermedades poco frecuentes (solo 500 informes)\n• 85,2 % de los falsos positivos aciertan al menos el capítulo → palabra clave útil\n• 39 % de las omisiones, en capítulos que el modelo ni toca; bajar el umbral no lo arregla\n• Sin evaluación con usuarios · ahorro de tiempo no medido · solo validado sobre CodiEsp · inferencia por lotes pendiente (RF4)"
   },
   {
-   "titulo": "Ingeniería",
+   "titulo": "Ingeniería 1",
    "minutos": 0.5,
-   "texto": "• 8 fuentes de métricas en Prometheus (backend, motor IA, Traefik, cloudflared, cAdvisor, node exporter, blackbox) y 7 dashboards de Grafana como código\n• CQRS con Commanded y Event Store; Phoenix Channels para el análisis en directo\n• Resumen en streaming (NDJSON)\n• 900+ tests y 73 e2e en CI con captura de cada paso"
+   "texto": "• Event Sourcing con CQRS: cada acción, un evento auditable\n• WebSockets (Phoenix Channels) para la información asíncrona y jobs asíncronos en el motor IA (job_id al instante, resultado después)\n• Estándares: OpenAPI para las APIs y NDJSON para el streaming del resumen\n• Latencia conjunta de proponer más justificar: ≈ 0,5 s en GPU, porque se piden en paralelo\n• Mismo código en GPU o CPU: cambia la imagen\n• Seguridad: límite de peticiones, cabeceras de seguridad y bot guard\n• Backoffice con feature flags (motor, método de explicación, prompts del resumen) configurable sin desplegar, y LiveDashboard para ver el estado del backend"
+  },
+  {
+   "titulo": "Ingeniería 2",
+   "minutos": 0.25,
+   "texto": "• Docker Compose: entorno idempotente y reproducible en cualquier máquina\n• Cloudflare Tunnel: se expone el servicio, no el servidor; Traefik como proxy inverso con rutas por servicio\n• Sentry: errores capturados en backend y motor IA\n• Monitorización: Prometheus (8 fuentes), 7 dashboards de Grafana como código (incluido SLA con sondas de disponibilidad), logs en Loki y healthchecks en los contenedores\n• Tests y CI: 900+ tests unitarios (Python, Elixir, React), 73 e2e con captura de cada paso, 9 jobs en GitHub Actions en cada cambio\n• Conventional Commits validados con commitlint: historial legible, con los cambios clasificados por tipo\n• Desarrollo eficiente: Mailpit para probar correos sin enviarlos, motor IA simulado para no depender de la GPU y contratos OpenAPI entre las partes para desarrollar y probar cada pieza por separado"
   },
   {
    "titulo": "Producto completo",
-   "minutos": 0.5,
-   "texto": "• Explicabilidad por términos · módulo de resumen · RGPD (exportar y eliminar cuenta) · papelera e historial\n• Backoffice de motor y modelo · monitorización con Grafana, Loki y Prometheus · auditoría con Event Sourcing\n• Límite de peticiones y cabeceras de seguridad · desplegado en clicoder.app (Cloudflare + Traefik)\n• Guarda validaciones y rechazos para aprender; cautela: pueden sesgar el modelo"
+   "minutos": 0.25,
+   "texto": "• Catálogo CIE-10-ES gratuito con buscador, sin registro\n• Ficha por código: jerarquía completa, del capítulo a la subcategoría\n• Historial y papelera: cada análisis se puede retomar o recuperar\n• RGPD: exportar datos y eliminar la cuenta\n• SEO técnico: sitemap, robots y JSON-LD en cada ficha, para atraer tráfico\n• Aviso legal, privacidad y cookies\n• Accesibilidad: el contraste de colores cumple WCAG 2.2 AA y se comprueba con un test automático; formularios y controles con etiquetas ARIA\n• Cuentas con confirmación de email y recuperación de contraseña"
   },
   {
    "titulo": "Demo",
    "minutos": 2.25,
-   "texto": "• La diapositiva arranca con la tarjeta «Demo en vivo» y se amplía sola\n• 1 · Del informe a los códigos (62 s): informe, códigos con confianza, términos que lo justifican, validar y resumen\n• 2 · Administración (36 s): motor diccionario, modelo o combinación; módulo de resumen\n• 3 · Infraestructura (40 s): servicios y monitorización\n• Las tres pestañas se reproducen seguidas (≈2,3 min)"
+   "texto": "• La diapositiva arranca con la tarjeta «Demo» y se amplía sola\n• 1 · Del informe a los códigos (62 s): informe, códigos con confianza, términos que lo justifican, validar y resumen\n• 2 · Administración (62 s): motor diccionario, modelo o combinación; módulo de resumen; y al final tres dashboards de Grafana (disponibilidad, backend y host) con tráfico real generado antes de capturarlos\n• Las dos pestañas se reproducen seguidas (≈2,1 min)"
   },
   {
    "titulo": "Cierre",
    "minutos": 0.75,
-   "texto": "• Lo aprendido: con pocos datos combinar gana a elegir; explicar tiene un coste y hay que medirlo; la trazabilidad se diseña desde el principio; cada descarte aclaró qué importa\n• Siguientes pasos: evaluar con codificadores reales, procedimientos (PCS), un modelo pequeño que imite al grande con informes sin codificar (destilación), promediar varios entrenamientos del modelo (ensamble) para obtener resultados más estables\n• Coste ≈ 12.500 € (11.100–13.900 €) · 376 h · 94 puntos de historia"
+   "texto": "• Hitos alcanzados: modelo propio entrenado con informes reales, en lugar de depender de una API genérica de terceros; 2.º puesto de 10 en CodiEsp 2020 (MAP 0,554); justificar cada código en 0,5 s en GPU; producto en producción en clicoder.app, sin coste por consulta a un proveedor externo y sin que los informes salgan de nuestra infraestructura\n• Lo aprendido: con pocos datos combinar gana a elegir; explicar tiene un coste y hay que medirlo; la trazabilidad se diseña desde el principio; cada descarte nos acercó al resultado final\n• Siguientes hitos (destilación: un modelo pequeño que imita al grande aprendiendo de informes sin codificar; ensembles: promediar varios entrenamientos para más precisión a costa de más latencia): evaluar con codificadores reales, procedimientos (PCS), un modelo pequeño que imite al grande con informes sin codificar (destilación), promediar varios entrenamientos del modelo (ensamble) para obtener resultados más estables\n• Coste estimado: ≈ 12.500 € (11.100–13.900 €) · 376 h · 94 puntos de historia"
   },
   {
    "titulo": "Preguntas",

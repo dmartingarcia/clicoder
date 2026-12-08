@@ -23,7 +23,7 @@ class TestExposicion:
         expect(pagina.locator("#notes")).to_be_hidden()
         pagina.keyboard.press("e")
         expect(pagina.locator("#timeline")).to_be_visible()
-        expect(pagina.locator("#segs .seg")).to_have_count(21)
+        expect(pagina.locator("#segs .seg")).to_have_count(22)
 
     def test_la_consola_del_presentador_y_el_publico_van_sincronizados(self, pagina):
         publico = pagina
@@ -41,7 +41,7 @@ class TestExposicion:
         publico.keyboard.press("ArrowLeft")
         consola.wait_for_function("(n) => i === n", arg=publico.evaluate("() => i"))
         consola.keyboard.press("End")
-        publico.wait_for_function("() => i === 20")
+        publico.wait_for_function("() => i === 21")
         expect(consola.locator("#segs .seg.cur")).to_contain_text("Preguntas")
 
     def test_los_recursos_de_la_presentacion_existen(self, pagina):
