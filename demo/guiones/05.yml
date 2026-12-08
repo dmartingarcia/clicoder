@@ -29,3 +29,13 @@ pasos:
   - clic: 'label:has(input[name="mode"][value="summary"])'
   - rotulo: { titulo: "Módulo de resumen", sub: "Modelo y modo configurables en caliente", ms: 3400 }
   - captura: admin-resumen
+
+  - js: { modulo: js/paginas.mjs, args: { accion: imagen, fichero: grafana-sla.png } }
+  - rotulo: { titulo: "Y todo monitorizado", sub: "Disponibilidad de cada servicio, medida cada 15 s", ms: 4200 }
+  - captura: grafana-sla
+  - js: { modulo: js/paginas.mjs, args: { accion: imagen, fichero: grafana-backend.png } }
+  - rotulo: { titulo: "El backend, en tiempo real", sub: "Peticiones, latencia y base de datos", ms: 5200 }
+  - captura: grafana-backend
+  - js: { modulo: js/paginas.mjs, args: { accion: imagen, fichero: grafana-host.png } }
+  - rotulo: { titulo: "Y el equipo que lo ejecuta", sub: "CPU, memoria, disco y red del host", ms: 4800 }
+  - captura: grafana-host
