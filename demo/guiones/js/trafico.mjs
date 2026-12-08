@@ -18,11 +18,14 @@ export default async (v, lib, args = {}) => {
     return;
   }
   let activo = true;
-  const bucle = (async () => {
-    for (let i = 0; activo; i++) {
-      await fetch(API + rutas[i % rutas.length]).catch(() => {});
-      await new Promise((r) => setTimeout(r, args.cada ?? 160));
-    }
-  })();
+  const hilos = args.hilos ?? 1;
+  const bucle = Promise.all(
+    Array.from({ length: hilos }, async (_, h) => {
+      for (let i = h; activo; i++) {
+        await fetch(API + rutas[i % rutas.length]).catch(() => {});
+        await new Promise((r) => setTimeout(r, args.cada ?? 160));
+      }
+    }),
+  );
   v.trafico = { parar: () => (activo = false), bucle };
 };

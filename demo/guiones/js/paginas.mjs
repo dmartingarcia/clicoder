@@ -14,6 +14,10 @@ export default async (v, lib, args = {}) => {
     case 'abrir':
       await page.goto('file://' + path.join(PAGINAS, args.pagina));
       return;
+    case 'imagen':
+      await page.goto('file://' + path.join(PAGINAS, 'imagen.html') + '?img=' + encodeURIComponent('file://' + path.join(DATOS, args.fichero)));
+      await page.waitForFunction(() => document.getElementById('i').complete);
+      return;
     case 'arquitectura': {
       const total = await page.evaluate(() => window.total);
       for (let i = 1; i <= total; i++) {
