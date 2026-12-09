@@ -41,7 +41,7 @@ class TestExposicion:
         publico.keyboard.press("ArrowLeft")
         consola.wait_for_function("(n) => i === n", arg=publico.evaluate("() => i"))
         consola.keyboard.press("End")
-        publico.wait_for_function("() => i === 22")
+        publico.wait_for_function("() => i === 19")
         expect(consola.locator("#segs .seg.cur")).to_contain_text("Preguntas")
 
     def test_los_recursos_de_la_presentacion_existen(self, pagina):
