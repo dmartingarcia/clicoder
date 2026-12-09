@@ -12,19 +12,14 @@
    "texto": "• Cada alta: traducir diagnósticos a códigos oficiales (estadística sanitaria y gestión)\n• CIE-10-ES: 69.823 códigos de diagnóstico, organizados en 1.914 familias de 3 caracteres (I21, infarto agudo de miocardio), subcategorías de 4 a 6 caracteres (I21.01) y subclases con un séptimo carácter (S72.001A, fractura del cuello de fémur, primer contacto)\n• 14 min de media por alta (10 más que con CIE-9)\n• Cuello de botella: no se arregla solo con más personal"
   },
   {
-   "titulo": "Objetivo",
-   "minutos": 0.5,
-   "texto": "• Un asistente que propone; la persona decide (valida o rechaza)\n• Informe → motor de IA → codificador → registro auditable (con versión del modelo)\n• La IA acelera; la responsabilidad sigue siendo humana"
-  },
-  {
    "titulo": "Alcance",
    "minutos": 0.5,
    "texto": "• Dentro: clasificador multilabel (BERT), API + backend con trazabilidad, módulo de resumen, interfaz web\n• Fuera: procedimientos (PCS), uso clínico certificado, medir el ahorro real\n• Prototipo: demuestra viabilidad técnica"
   },
   {
-   "titulo": "Producto",
-   "minutos": 0.5,
-   "texto": "• Propone códigos CIE-10-ES, los de mayor índice de confianza primero\n• Justifica: resalta las palabras clave del informe, cada una con su peso en el código\n• Resume el informe: el texto se muestra mientras se genera\n• Registra: validas o rechazas cada código y todo queda como evento auditable\n• En 5 idiomas, desplegada en clicoder.app"
+   "titulo": "Objetivo y producto",
+   "minutos": 1,
+   "texto": "• Objetivo: un asistente que propone; la persona decide (valida o rechaza)\n• Propone códigos CIE-10-ES, los de mayor índice de confianza primero\n• Justifica: resalta las palabras clave del informe, cada una con su peso en el código\n• Resume el informe: el texto se muestra mientras se genera\n• Registra: validas o rechazas cada código y todo queda como evento auditable\n• La IA acelera; la responsabilidad sigue siendo humana\n• En 5 idiomas, desplegada en clicoder.app"
   },
   {
    "titulo": "Datos",
@@ -42,24 +37,14 @@
    "texto": "• PostgreSQL: usuarios, conversaciones y event store\n• Event Sourcing: cada acción es un evento inmutable → trazabilidad (Reglamento UE 2017/745 de productos sanitarios)\n• Docker Compose · CI con e2e · monitorización con Grafana, Loki y Prometheus"
   },
   {
-   "titulo": "Modelo",
-   "minutos": 0.5,
-   "texto": "• Modelo de lenguaje clínico en español, reentrenado con CodiEsp\n• Multilabel: 1.767 códigos posibles, varios por informe\n• 10 modelos base comparados; 78 ejecuciones de entrenamiento\n• Lo que suma (F1-micro 0,33 → 0,49): más peso a los poco frecuentes, aprender a ordenar, entrenamiento por fases\n• Umbral de confianza único, calibrado con datos nuevos\n• Gráfico: F1 en validación al ir sumando técnicas; el mayor salto lo da el preentrenamiento con textos CIE-10 (0,327 → 0,431)"
-  },
-  {
    "titulo": "Funcionó",
-   "minutos": 0.5,
+   "minutos": 1,
    "texto": "• De 0,327 a 0,489 de F1 en validación, cinco mejoras\n• Preentrenamiento CIE-10: leer el catálogo antes de ver informes (+10 puntos)\n• Snippets: 10.072 fragmentos de informes del task_X de CodiEsp (train y validación) con su código; enseñan jerga que el catálogo no trae (+4)\n• LROnPlateau: pasos más finos cuando el F1 se estanca (+0,5)\n• Smoothing + descongelado: etiqueta 1 → 0,9 y capas entrenadas por partes (+1)\n• Consistencia jerárquica: padres e hijos coherentes (+0,5)"
   },
   {
-   "titulo": "Iteraciones 1",
-   "minutos": 0.5,
-   "texto": "• Datos sintéticos: retraducción vía 3 idiomas (inglés, alemán y francés), de 500 a 2.000 informes de entrenamiento; no mejoró\n• Lote más grande (acumular gradiente a 64): con solo 500 informes de entrenamiento apenas hay señal\n• Menos preentrenamiento (10 → 3 épocas): −2,5 puntos de F1"
-  },
-  {
-   "titulo": "Iteraciones 2",
-   "minutos": 0.5,
-   "texto": "• Umbral por código: mejor un único umbral global\n• Clasificador en cascada: con pocos datos, el plano fue más fiable\n• Destilación: no compensa con tan pocos datos\n• Todo medido y documentado en los anexos"
+   "titulo": "Descartes",
+   "minutos": 1,
+   "texto": "• Datos sintéticos: retraducción vía 3 idiomas (inglés, alemán y francés), de 500 a 2.000 informes de entrenamiento; no mejoró\n• Lote más grande (acumular gradiente a 64): con solo 500 informes de entrenamiento apenas hay señal\n• Menos preentrenamiento (10 → 3 épocas): −2,5 puntos de F1\n• Umbral por código: mejor un único umbral global\n• Clasificador en cascada: con pocos datos, el plano fue más fiable\n• Destilación: no compensa con tan pocos datos\n• Todo medido y documentado en los anexos"
   },
   {
    "titulo": "Dos motores",
@@ -68,13 +53,8 @@
   },
   {
    "titulo": "Explicabilidad",
-   "minutos": 0.75,
-   "texto": "• Método: tapar cada palabra y medir cuánto baja la confianza en el código\n• Atención y gradientes por sí solos: probados y descartados como explicación, porque el gradiente se difumina por las 24 capas y da peso parecido a términos clínicos, artículos y preposiciones. El gradiente sí se aprovecha después, solo para preseleccionar palabras y abaratar el tapado (siguiente diapositiva)\n• Ejemplo de tabaco: «cigarrillos» pesa más; también salen palabras sin relación → palabras clave, no argumentos"
-  },
-  {
-   "titulo": "Coste explicar",
-   "minutos": 0.75,
-   "texto": "• Todas las palabras: se tapa cada una y se mide cuánto baja la confianza; un cálculo completo del modelo por palabra; 55 s en CPU\n• Preseleccionar con el gradiente (el que está en producción): un único cálculo hacia atrás mide cuánto influye cada palabra en el código, se quedan las de mayor influencia y solo esas se tapan y se miden; mismas medidas, mucho menos cálculo; 16 s en CPU y 0,5 s en GPU\n• Proponer los códigos: 0,33 s en CPU y 0,02 s en GPU; por eso se piden por separado y en paralelo para no sumar latencia\n• Confianza relativa, no probabilidad calibrada"
+   "minutos": 1.5,
+   "texto": "• Método: tapar cada palabra y medir cuánto baja la confianza en el código\n• Atención y gradientes por sí solos: probados y descartados como explicación, porque el gradiente se difumina por las 24 capas y da peso parecido a términos clínicos, artículos y preposiciones. El gradiente sí se aprovecha después, solo para preseleccionar palabras y abaratar el tapado\n• Ejemplo de tabaco: «cigarrillos» pesa más; también salen palabras sin relación → palabras clave, no argumentos\n• Todas las palabras: se tapa cada una y se mide cuánto baja la confianza; un cálculo completo del modelo por palabra; 55 s en CPU\n• Preseleccionar con el gradiente (el que está en producción): un único cálculo hacia atrás mide cuánto influye cada palabra en el código, se quedan las de mayor influencia y solo esas se tapan y se miden; mismas medidas, mucho menos cálculo; 16 s en CPU y 0,5 s en GPU\n• Proponer los códigos: 0,33 s en CPU y 0,02 s en GPU; por eso se piden por separado y en paralelo para no sumar latencia\n• Confianza relativa, no probabilidad calibrada"
   },
   {
    "titulo": "Resultados",
