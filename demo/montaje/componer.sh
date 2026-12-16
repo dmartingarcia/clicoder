@@ -18,6 +18,7 @@ set -- -hide_banner -filter_complex_threads 1 -loglevel "${FFLOG:-error}" $STATS
   -framerate 30 -i /work/cierre/%04d.jpg
 NIN=3
 VFC="[0:v]$SEQ[intro];[2:v]$SEQ[outro];"
+[ "${SIN_CIERRE:-0}" = 1 ] && VFC="[0:v]$SEQ[intro];"
 CLIPFIT="trim=start=$TRIM,setpts=(PTS-STARTPTS)/$VEL,fps=30"
 PNGLOOP="loop=loop=-1:size=1,setpts=N/(30*TB),trim=duration=$LIM"
 
@@ -60,10 +61,16 @@ else
  [1:v]$CLIPFIT,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=$CF,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[main];"
 fi
 
-VFC="$VFC
+if [ "${SIN_CIERRE:-0}" = 1 ]; then
+  VFC="$VFC
+ [intro][main]xfade=transition=fade:duration=$XF:offset=$OFF1[a];
+ [a]fade=t=out:st=$FIN_V:d=0.7,format=yuv420p[v]"
+else
+  VFC="$VFC
  [intro][main]xfade=transition=fade:duration=$XF:offset=$OFF1[a];
  [a][outro]xfade=transition=fade:duration=$XF:offset=$OFF2[b];
  [b]fade=t=out:st=$FIN_V:d=0.7,format=yuv420p[v]"
+fi
 
 if [ "$MUSICA" = 1 ] && [ -f /work/musica.wav ]; then
   set -- "$@" -i /work/musica.wav

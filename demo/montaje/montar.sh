@@ -10,7 +10,7 @@ PW_CACHE="${PW_CACHE:-$RAIZ/demo/out/.pw}"
 TRABAJO="${TRABAJO:-$RAIZ/demo/out/.montaje}"
 VARS_CFG="RECORTE_INI TITULO SUBTITULO COLOR_A COLOR_B COLOR_ACENTO COLOR_TEXTO COLOR_FONDO FONDO_BASE INTRO_S CIERRE_S \
 MARCA CIERRE_1 CIERRE_2 CIERRE_3 URL_BARRA MARCO PROGRESO INTRO_TITULO_PX INTRO_SUB_PX \
-MUSICA MUSICA_VOL MUSICA_TONOS MUSICA_BPM MUSICA_ESCALA VELOCIDAD"
+MUSICA MUSICA_VOL MUSICA_TONOS MUSICA_BPM MUSICA_ESCALA VELOCIDAD SIN_CIERRE"
 mkdir -p "$VIDEOS_DIR" "$TRABAJO"
 
 if [ "$#" -gt 0 ]; then NUMS=("$@"); else
@@ -60,7 +60,7 @@ montar_uno() {
   BASE=""; [ -n "${FONDO_BASE:-}" ] && BASE="$(hex FONDO_BASE "$FONDO_BASE" '#0f1434')"
   VEL="$(num VELOCIDAD "${VELOCIDAD:-1}" 1 0.25)"
   local TRIM="${RECORTE_INI:-0.5}"
-  awk -v v="$TRIM" 'BEGIN{exit !(v ~ /^[0-9]+(\.[0-9]+)?$/ && v+0<=3)}' || { echo "RECORTE_INI='$TRIM' no es válido (0 a 3 s); uso 0.5" >&2; TRIM=0.5; }
+  awk -v v="$TRIM" 'BEGIN{exit !(v ~ /^[0-9]+(\.[0-9]+)?$/ && v+0<=15)}' || { echo "RECORTE_INI='$TRIM' no es válido (0 a 15 s); uso 0.5" >&2; TRIM=0.5; }
   INTRO="$(num INTRO_S "${INTRO_S:-4}" 4 2.5)"
   OUTRO="$(num CIERRE_S "${CIERRE_S:-4}" 4 2.5)"
   MVOL="$(num MUSICA_VOL "${MUSICA_VOL:-0.10}" 0.10)"
@@ -84,6 +84,8 @@ montar_uno() {
   OFF1="$(awk "BEGIN{printf \"%.3f\", $INTRO-$XF}")"
   OFF2="$(awk "BEGIN{printf \"%.3f\", $INTRO+$DCE-2*$XF}")"
   TOTAL="$(awk "BEGIN{printf \"%.3f\", $INTRO+$DCE-$XF+$OUTRO-$XF}")"
+  local SC; SC="$(si "${SIN_CIERRE:-0}")"
+  [ "$SC" = 1 ] && TOTAL="$(awk "BEGIN{printf \"%.3f\", $INTRO+$DCE-$XF}")"
 
   local W="$TRABAJO/$nn"; mkdir -p "$W"
   asegurar_fuente
@@ -104,7 +106,7 @@ EOF
   cat > "$W/montaje.env" <<EOF
 NN='$nn'; INTRO='$INTRO'; OUTRO='$OUTRO'; DCE='$DCE'; OFF1='$OFF1'; OFF2='$OFF2'; TOTAL='$TOTAL'; XF='$XF'
 VEL='$VEL'; TRIM='$TRIM'; CF='$(en_ffmpeg "$CF")'; CA='$(en_ffmpeg "$A")'; CACC='$(en_ffmpeg "$ACC")'
-MUSICA='$MUS'; MVOL='$MVOL'; MARCO='$USA_MARCO'; PROGRESO='$USA_PROG'
+MUSICA='$MUS'; MVOL='$MVOL'; MARCO='$USA_MARCO'; PROGRESO='$USA_PROG'; SIN_CIERRE='$SC'
 EOF
   t0=$SECONDS
   echo "+ docker run $FFMPEG_IMAGE  (composicion con ffmpeg: $nn)"

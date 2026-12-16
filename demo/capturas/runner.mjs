@@ -27,17 +27,17 @@ const CLAVES_ACCION = {
   clic: ['en', 'ms', 'despues'],
   teclear: ['en', 'texto', 'retardo', 'despues'],
   mover: ['en', 'ms'],
-  zoom: ['en', 'escala', 'ms', 'reset'],
+  zoom: ['en', 'escala', 'ms', 'pan', 'reset'],
   resaltar: ['en', 'ms', 'margen'],
   esperar: ['texto', 'selector', 'max'],
   ir: ['url'],
-  scroll: ['en', 'y', 'ms'],
+  scroll: ['en', 'y', 'ms', 'instante'],
   captura: ['nombre'],
   js: ['modulo', 'args'],
   login: ['lento'],
   confirmar: [],
 };
-const CLAVES_RAIZ = new Set(['id', 'titulo', 'subtitulo', 'ritmo', 'velocidad', 'cuenta', 'textos', 'tema', 'pasos']);
+const CLAVES_RAIZ = new Set(['id', 'titulo', 'subtitulo', 'ritmo', 'velocidad', 'cuenta', 'textos', 'tema', 'montaje', 'capitulos', 'pasos']);
 
 const esObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 const comoObj = (x, clave) => (esObj(x) ? x : { [clave]: x });
@@ -168,7 +168,7 @@ async function ejecutar(v, accion, a, ctx) {
         break;
       }
       const o = comoObj(a, 'en');
-      await lib.zoom(page, o.en ? loc(page, o.en) : null, o.escala ?? 1.35, o.ms ?? 900);
+      await lib.zoom(page, o.en ? loc(page, o.en) : null, o.escala ?? 1.35, o.ms ?? 900, o.pan == null ? {} : { pan: o.pan });
       break;
     }
     case 'resaltar': {
@@ -197,7 +197,7 @@ async function ejecutar(v, accion, a, ctx) {
     case 'scroll': {
       const o = comoObj(a, 'en');
       if (o.en && o.y == null) {
-        await loc(page, o.en).evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+        await loc(page, o.en).evaluate((el, i) => el.scrollIntoView({ behavior: i ? 'instant' : 'smooth', block: 'center' }), !!o.instante);
       } else if (o.en) {
         await loc(page, o.en).evaluate((el, y) => el.scrollTo({ top: y, behavior: 'smooth' }), o.y);
       } else {
@@ -254,7 +254,7 @@ async function main() {
   const ritmo = lib.setRitmo(guion.ritmo ?? 1);
   lib.setVelocidad(guion.velocidad ?? 1);
   const pasos = guion.pasos;
-  lib.setCapitulos(pasos.filter((p) => accionDe(p) === 'rotulo').length);
+  lib.setCapitulos(guion.capitulos?.total ?? pasos.filter((p) => accionDe(p) === 'rotulo').length, guion.capitulos?.desde ?? 0);
 
   if (soloValidar) {
     console.log(`OK ${path.basename(fichero)}: ${pasos.length} pasos, ritmo ${ritmo}, ` +
@@ -280,7 +280,9 @@ async function main() {
   }
 
   fs.rmSync(path.join(lib.OUT, 'screenshots', id), { recursive: true, force: true });
+  const tAbrir = Date.now();
   const v = await lib.abrir(id, { tema, ritmo });
+  let tCarga = null;
   const ctx = { cuenta, textos, vars };
   const t0 = Date.now();
   let fallo = null;
@@ -294,6 +296,7 @@ async function main() {
       v.page.setDefaultTimeout((paso.timeout ?? (paso.seguro ? 8 : 30)) * 1000);
       try {
         await ejecutar(v, accion, param, ctx);
+        if (accion === 'ir' && tCarga == null) tCarga = Date.now();
         console.log(`[${n}] ${accion.padEnd(13)} ${segundos(t).padStart(5)} s  t=${segundos(t0).padStart(6)} s  ${resumen(param)}`);
       } catch (e) {
         const msg = String(e).split('\n')[0];
@@ -334,6 +337,12 @@ async function main() {
     COLOR_ACENTO: tema.colores.acento,
     INTRO_TITULO_PX: tema.intro.titulo_px,
     INTRO_SUB_PX: tema.intro.sub_px,
+    MARCO: tema.montaje?.marco === false ? 0 : 1,
+    PROGRESO: tema.montaje?.progreso === false ? 0 : 1,
+    ...(guion.montaje?.recorte === 'auto' && tCarga != null
+      ? { RECORTE_INI: Math.max(0.5, (tCarga - tAbrir) / 1000 - 0.2).toFixed(2) }
+      : guion.montaje?.recorte != null && guion.montaje.recorte !== 'auto' ? { RECORTE_INI: guion.montaje.recorte } : {}),
+    SIN_CIERRE: guion.montaje?.cierre === false ? 1 : 0,
     RITMO: ritmo,
   };
   const destinoEnv = path.join(lib.OUT, 'clips', `${id}.env`);

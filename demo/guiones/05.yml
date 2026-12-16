@@ -1,41 +1,63 @@
 id: "05"
 titulo: Panel de administración
-subtitulo: Motor y módulo de resumen, sin redesplegar
+subtitulo: Usuarios, motor y resumen, sin redesplegar
 ritmo: 1
 velocidad: 1
 cuenta: demo
+capitulos: { total: 16, desde: 8 }
 
 pasos:
   - js: { modulo: js/admin.mjs, args: { accion: preparar } }
   - js: { modulo: js/admin.mjs, args: { accion: entrar } }
+
+  - ir: "${BACKEND_URL:-http://localhost:4000}/admin/users"
   - esperar: { selector: ".phx-connected", max: 30 }
+  - js: { modulo: js/admin.mjs, args: { accion: ocultar_correos } }
+  - pausa: 300
+  - zoom: { en: 'nav >> text=Conversaciones', escala: 2.0, ms: 1100 }
+    seguro: true
+  - rotulo: { titulo: "Backoffice de administración", sub: "Gestión de usuarios y de conversaciones", ms: 4200, pos: bottom }
+  - captura: backoffice
+
   - ir: "${BACKEND_URL:-http://localhost:4000}/admin/settings"
   - esperar: { selector: ".phx-connected", max: 30 }
-  - rotulo: { titulo: "El motor se elige desde administración", sub: "Sin tocar código ni redesplegar", ms: 3200 }
-  - clic: 'button[phx-value-engine="dict"]'
-  - esperar: { texto: "Motor actualizado correctamente", max: 15 }
-  - rotulo: { titulo: "Solo diccionario", sub: "Reglas deterministas, sin GPU y al instante · MAP 0,145", ms: 2800 }
-  - captura: admin-diccionario
-  - clic: 'button[phx-value-engine="bert"]'
-  - esperar: { texto: "Motor actualizado correctamente", max: 15 }
-  - rotulo: { titulo: "Solo clasificador (BERT)", sub: "Red neuronal multi-label, ordena dentro del bloque · MAP 0,454", ms: 2800 }
-  - captura: admin-bert
-  - clic: 'button[phx-value-engine="fused"]'
-  - esperar: { texto: "Motor actualizado correctamente", max: 15 }
-  - rotulo: { titulo: "Fusión: clasificador + diccionario", sub: "El diccionario suma confianza · MAP 0,554, la mejor medida", ms: 3400 }
-  - captura: admin-fusion
+  - pausa: 300
+  - scroll: { en: 'h2:has-text("Motor de IA") >> xpath=ancestor::div[contains(@class,"shadow")][1]' }
+  - pausa: 300
+  - zoom: { en: 'h2:has-text("Motor de IA") >> xpath=ancestor::div[contains(@class,"shadow")][1]', escala: 1.8, ms: 1100 }
+  - rotulo: { titulo: "Motor de IA", sub: "Diccionario, clasificador o fusión, cambiables en caliente y sin redesplegar", ms: 3600, pos: top-right }
+  - captura: motor-de-ia
+  - zoom: { reset: true }
+  - scroll: { en: 'h2:has-text("Explicabilidad") >> xpath=ancestor::div[contains(@class,"shadow")][1]' }
+  - pausa: 300
+  - zoom: { en: 'h2:has-text("Explicabilidad") >> xpath=ancestor::div[contains(@class,"shadow")][1]', escala: 1.9, ms: 1100 }
+  - rotulo: { titulo: "Explicabilidad", sub: "Cómo se calculan las palabras que justifican cada código", ms: 3200, pos: top-right }
+  - captura: explicabilidad
+  - zoom: { reset: true }
   - scroll: { en: 'text=Summarizer LLM' }
-  - clic: 'label:has(input[name="model"][value="gemma4"])'
-  - clic: 'label:has(input[name="mode"][value="summary"])'
-  - rotulo: { titulo: "Módulo de resumen", sub: "Modelo y modo configurables en caliente", ms: 3400 }
-  - captura: admin-resumen
+  - pausa: 300
+  - scroll: { en: 'label:has(input[name="model"][value="gemma4"]) >> xpath=..' }
+  - pausa: 300
+  - zoom: { en: 'label:has(input[name="model"][value="gemma4"]) >> xpath=..', escala: 1.7, ms: 1100 }
+  - rotulo: { titulo: "Módulo de resumen", sub: "Modelo open-weights intercambiable en caliente y modo de salida: resumen o paráfrasis", ms: 4200, pos: top-right }
+  - captura: resumen-modelo
+  - pausa: 1200
+  - zoom: { en: 'label:has(input[name="mode"][value="summary"]) >> xpath=..', escala: 2.2, ms: 1100 }
+  - pausa: 1800
+  - captura: resumen-modo
+  - zoom: { reset: true }
+  - scroll: { en: 'textarea[name="prompt_summary"]' }
+  - pausa: 300
+  - zoom: { en: 'textarea[name="prompt_summary"]', escala: 1.9, ms: 1100 }
+  - rotulo: { titulo: "Prompts editables", sub: "El comportamiento del resumen se ajusta sin redesplegar", ms: 3000, pos: top-right }
+  - captura: prompts
 
   - js: { modulo: js/paginas.mjs, args: { accion: imagen, fichero: grafana-sla.png } }
-  - rotulo: { titulo: "Y todo monitorizado", sub: "Disponibilidad de cada servicio, medida cada 15 s", ms: 4200 }
+  - rotulo: { titulo: "Y todo monitorizado", sub: "Disponibilidad de cada servicio, medida cada 15 s", ms: 3200 }
   - captura: grafana-sla
   - js: { modulo: js/paginas.mjs, args: { accion: imagen, fichero: grafana-backend.png } }
-  - rotulo: { titulo: "El backend, en tiempo real", sub: "Peticiones, latencia y base de datos", ms: 5200 }
+  - rotulo: { titulo: "El backend, en tiempo real", sub: "Peticiones, latencia y base de datos", ms: 3600 }
   - captura: grafana-backend
   - js: { modulo: js/paginas.mjs, args: { accion: imagen, fichero: grafana-host.png } }
-  - rotulo: { titulo: "Y el equipo que lo ejecuta", sub: "CPU, memoria, disco y red del host", ms: 4800 }
+  - rotulo: { titulo: "Y el equipo que lo ejecuta", sub: "CPU, memoria, disco y red del host", ms: 3400 }
   - captura: grafana-host

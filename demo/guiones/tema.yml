@@ -3,18 +3,18 @@ colores:
   secundario: "#2563eb"
   acento: "#22d3ee"
   texto: "#ffffff"
-  texto_suave: "rgba(255,255,255,0.74)"
+  texto_suave: "rgba(255,255,255,0.96)"
   fondo: "#eef2ff"
-  rotulo_a: "#1b1764"
-  rotulo_b: "#080c26"
-  borde: "rgba(255,255,255,0.18)"
+  rotulo_a: "#0b0a3a"
+  rotulo_b: "#02040f"
+  borde: "rgba(255,255,255,0.55)"
   cursor: "#ffffff"
   onda: "#6366f1"
 
 tipografia:
   familia: '"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",sans-serif'
-  titulo_px: 56
-  sub_px: 32
+  titulo_px: 62
+  sub_px: 38
   fuente_embebida:
     activada: true
     paquete: "@fontsource-variable/inter"
@@ -24,8 +24,8 @@ tipografia:
 rotulo:
   pos: bottom
   radio_px: 24
-  opacidad: 0.90
-  blur_px: 22
+  opacidad: 1
+  blur_px: 0
   sombra: true
   margen_px: 56
   ancho_max_px: 1400
@@ -76,3 +76,7 @@ musica:
 viewport:
   ancho: 1920
   alto: 1080
+
+montaje:
+  marco: false
+  progreso: false
