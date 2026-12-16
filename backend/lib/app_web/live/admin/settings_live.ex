@@ -37,7 +37,8 @@ defmodule AppWeb.Admin.SettingsLive do
 
   @summarizer_models [
     {"none", "Desactivado", "No se genera resumen ni paráfrasis."},
-    {"gemma4", "Gemma 4 E4B Q4_K_M", "Modelo más rápido (~2.5 GB). Recomendado."},
+    {"gemma4", "Gemma 4 E4B Q4_0", "Modelo más reciente de Google (~4.3 GB). Recomendado."},
+    {"gemma4-2b", "Gemma 4 E2B Q4_0", "Versión ligera de Gemma 4 (~2.7 GB)."},
     {"gemma3", "Gemma 3 4B IT Q4_K_M", "Modelo anterior de Google (~2.5 GB)."},
     {"phi4", "Phi-4 Mini Instruct Q4_K_M", "Microsoft, buen equilibrio (~2.4 GB)."},
     {"qwen", "Qwen 2.5 3B Instruct Q4_K_M", "Modelo ligero (~2.0 GB)."}
