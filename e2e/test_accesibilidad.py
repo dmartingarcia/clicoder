@@ -232,7 +232,7 @@ class TestTeclado:
         resumen = pagina.get_by_text("¿Tengo que registrarme para usar Clicoder?")
         resumen.focus()
         pagina.keyboard.press("Enter")
-        expect(pagina.get_by_text("No hace falta registrarse para usar el buscador de códigos")).to_be_visible()
+        expect(pagina.get_by_text("El buscador de códigos y la navegación por el catálogo son gratuitos")).to_be_visible()
 
     def test_el_arbol_se_maneja_con_flechas(self, pagina):
         ficha(pagina)
