@@ -582,6 +582,7 @@ export function ChatInterface() {
     createConversation,
     deleteConversation,
     restoreConversation,
+    purgeConversation,
     trashedConversations,
   } = useConversation();
   const { t } = useI18n();
@@ -658,6 +659,20 @@ export function ChatInterface() {
                 }`}
               >
                 {isTrashed ? <RotateCcw className="h-4 w-4" /> : <Trash2 className="h-4 w-4" />}
+              </button>
+            )}
+            {activeConversationId && isTrashed && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm(t('sidebar.purge_confirm')))
+                    purgeConversation(activeConversationId);
+                }}
+                title={t('sidebar.purge')}
+                aria-label={t('sidebar.purge')}
+                className="shrink-0 rounded-md border border-red-300 p-1.5 text-red-600 transition-colors hover:bg-red-50"
+              >
+                <XCircle className="h-4 w-4" />
               </button>
             )}
             <Stethoscope className="h-5 w-5 text-blue-600" />

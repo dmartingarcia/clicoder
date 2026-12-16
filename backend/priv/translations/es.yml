@@ -81,6 +81,8 @@ sidebar:
   messages_other: "mensajes"
   delete: "Eliminar conversación"
   restore: "Restaurar conversación"
+  purge: "Eliminar definitivamente"
+  purge_confirm: "¿Eliminar definitivamente este análisis? Se borrarán sus mensajes y códigos y no se podrá recuperar."
   trash: "Papelera"
   move_to_trash: "Mover a la papelera"
   export_data: "Exportar mis datos"
@@ -126,6 +128,7 @@ errors:
   suggest_failed: "No se pudo guardar la sugerencia"
   delete_failed: "Error al eliminar la conversación"
   restore_failed: "Error al restaurar la conversación"
+  purge_failed: "Error al eliminar definitivamente la conversación"
   session_expired: "Sesión expirada, inicia sesión de nuevo"
 
 cards:

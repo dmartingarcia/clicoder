@@ -83,6 +83,8 @@ sidebar:
   messages_other: "Nachrichten"
   delete: "Konversation löschen"
   restore: "Konversation wiederherstellen"
+  purge: "Endgültig löschen"
+  purge_confirm: "Diese Analyse endgültig löschen? Nachrichten und Codes werden gelöscht und können nicht wiederhergestellt werden."
   trash: "Papierkorb"
   move_to_trash: "In den Papierkorb verschieben"
   export_data: "Meine Daten exportieren"
@@ -128,6 +130,7 @@ errors:
   suggest_failed: "Vorschlag konnte nicht gespeichert werden"
   delete_failed: "Fehler beim Löschen der Konversation"
   restore_failed: "Fehler beim Wiederherstellen der Konversation"
+  purge_failed: "Fehler beim endgültigen Löschen der Konversation"
   session_expired: "Sitzung abgelaufen, bitte erneut anmelden"
 
 cards:

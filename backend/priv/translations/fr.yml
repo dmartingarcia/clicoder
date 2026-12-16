@@ -83,6 +83,8 @@ sidebar:
   messages_other: "messages"
   delete: "Supprimer la conversation"
   restore: "Restaurer la conversation"
+  purge: "Supprimer définitivement"
+  purge_confirm: "Supprimer définitivement cette analyse ? Ses messages et ses codes seront effacés et ne pourront pas être récupérés."
   trash: "Corbeille"
   move_to_trash: "Mettre à la corbeille"
   export_data: "Exporter mes données"
@@ -128,6 +130,7 @@ errors:
   suggest_failed: "Impossible d'enregistrer la suggestion"
   delete_failed: "Erreur lors de la suppression de la conversation"
   restore_failed: "Erreur lors de la restauration de la conversation"
+  purge_failed: "Erreur lors de la suppression définitive de la conversation"
   session_expired: "Session expirée, veuillez vous reconnecter"
 
 cards:

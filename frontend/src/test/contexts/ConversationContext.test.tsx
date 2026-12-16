@@ -683,6 +683,108 @@ describe('ConversationProvider', () => {
     });
   });
 
+  describe('purgeConversation', () => {
+    const borrada = {
+      conversation_id: 'papelera-1',
+      started_at: new Date().toISOString(),
+      status: 'active',
+      deleted_at: new Date().toISOString(),
+      message_count: 2,
+      last_message: null,
+    };
+
+    function fetchConPurge(respuestaPurge: Partial<Response> | Error) {
+      global.fetch = vi.fn((url: string) => {
+        if (url.includes('/purge')) {
+          return respuestaPurge instanceof Error
+            ? Promise.reject(respuestaPurge)
+            : Promise.resolve(respuestaPurge as Response);
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ conversations: url.includes('/trash') ? [borrada] : [] }),
+        } as Response);
+      }) as unknown as typeof fetch;
+    }
+
+    it('borra del todo con DELETE a /purge y la quita de la papelera', async () => {
+      fetchConPurge({ ok: true, status: 200 });
+      const getCtx = renderProvider();
+      await waitFor(() => expect(getCtx().trashedConversations).toHaveLength(1));
+
+      await act(async () => {
+        await getCtx().purgeConversation('papelera-1');
+      });
+
+      const llamada = (global.fetch as ReturnType<typeof vi.fn>).mock.calls.find((c) =>
+        (c[0] as string).includes('/purge')
+      );
+      expect(llamada?.[0]).toContain('/conversations/papelera-1/purge');
+      expect(llamada?.[1]).toMatchObject({ method: 'DELETE' });
+      expect(getCtx().trashedConversations).toEqual([]);
+    });
+
+    it('si el servidor la rechaza avisa y la conserva en la papelera', async () => {
+      const { toast } = await import('sonner');
+      fetchConPurge({ ok: false, status: 404 });
+      const getCtx = renderProvider();
+      await waitFor(() => expect(getCtx().trashedConversations).toHaveLength(1));
+
+      await act(async () => {
+        await getCtx().purgeConversation('papelera-1');
+      });
+
+      expect(toast.error).toHaveBeenCalledWith('errors.purge_failed');
+      expect(getCtx().trashedConversations).toHaveLength(1);
+    });
+
+    it('un fallo de red también avisa', async () => {
+      const { toast } = await import('sonner');
+      fetchConPurge(new Error('sin red'));
+      const getCtx = renderProvider();
+      await waitFor(() => expect(getCtx().trashedConversations).toHaveLength(1));
+
+      await act(async () => {
+        await getCtx().purgeConversation('papelera-1');
+      });
+
+      expect(toast.error).toHaveBeenCalledWith('errors.purge_failed');
+      expect(getCtx().trashedConversations).toHaveLength(1);
+    });
+
+    it('con la sesión caducada avisa de eso y no del borrado', async () => {
+      const { toast } = await import('sonner');
+      vi.mocked(toast.error).mockClear();
+      fetchConPurge({ ok: false, status: 401 });
+      const getCtx = renderProvider();
+      await waitFor(() => expect(getCtx().trashedConversations).toHaveLength(1));
+
+      await act(async () => {
+        await getCtx().purgeConversation('papelera-1');
+      });
+
+      expect(toast.error).toHaveBeenCalledWith('errors.session_expired');
+      expect(toast.error).not.toHaveBeenCalledWith('errors.purge_failed');
+    });
+
+    it('si era el análisis abierto, lo cierra', async () => {
+      fetchConPurge({ ok: true, status: 200 });
+      const getCtx = renderProvider();
+      await waitFor(() => expect(getCtx().trashedConversations).toHaveLength(1));
+      act(() => {
+        getCtx().switchConversation('papelera-1');
+      });
+      await waitFor(() => expect(getCtx().activeConversationId).toBe('papelera-1'));
+
+      await act(async () => {
+        await getCtx().purgeConversation('papelera-1');
+      });
+
+      expect(getCtx().activeConversationId).toBeNull();
+    });
+  });
+
   async function conCanalActivo(getCtx: () => ReturnType<typeof useConversation>) {
     await waitFor(() => expect(global.fetch).toHaveBeenCalled());
     act(() => {

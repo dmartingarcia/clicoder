@@ -7,6 +7,7 @@ const mockCreateConversation = vi.fn();
 const mockSwitchConversation = vi.fn();
 const mockDeleteConversation = vi.fn();
 const mockRestoreConversation = vi.fn();
+const mockPurgeConversation = vi.fn();
 
 let mockConversations: Array<{
   conversation_id: string;
@@ -29,6 +30,7 @@ vi.mock('@/contexts/ConversationContext', () => ({
     switchConversation: mockSwitchConversation,
     deleteConversation: mockDeleteConversation,
     restoreConversation: mockRestoreConversation,
+    purgeConversation: mockPurgeConversation,
   }),
 }));
 
@@ -191,6 +193,25 @@ describe('ConversationSidebar', () => {
       render(<ConversationSidebar />);
       await user.click(screen.getByText(/sidebar\.trash/));
       expect(screen.getByText(/Old report/)).toBeInTheDocument();
+    });
+
+    it('cada análisis de la papelera tiene un botón para eliminarlo del todo', async () => {
+      const user = userEvent.setup();
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      render(<ConversationSidebar />);
+      await user.click(screen.getByText(/sidebar\.trash/));
+      await user.click(screen.getByRole('button', { name: 'sidebar.purge' }));
+      expect(window.confirm).toHaveBeenCalledWith('sidebar.purge_confirm');
+      expect(mockPurgeConversation).toHaveBeenCalledWith('t1');
+    });
+
+    it('si se cancela la confirmación no se elimina nada', async () => {
+      const user = userEvent.setup();
+      vi.spyOn(window, 'confirm').mockReturnValue(false);
+      render(<ConversationSidebar />);
+      await user.click(screen.getByText(/sidebar\.trash/));
+      await user.click(screen.getByRole('button', { name: 'sidebar.purge' }));
+      expect(mockPurgeConversation).not.toHaveBeenCalled();
     });
 
     it('no pone iconos de restaurar en la barra: eso se hace desde la vista de detalle', async () => {

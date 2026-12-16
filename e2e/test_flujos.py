@@ -134,6 +134,45 @@ class TestAnalisis:
         )
         expect(sesion.get_by_title(rx("mover a la papelera")).first).to_be_visible()
 
+    def test_eliminar_del_todo_desde_el_detalle_pide_confirmacion(self, sesion):
+        self.enviar(sesion)
+        expect(sesion.get_by_role("button", name=rx("mensaje")).first).to_be_visible(timeout=60_000)
+        sesion.get_by_title(rx("mover a la papelera")).first.click()
+        papelera = sesion.get_by_role("button", name=rx(r"^papelera \("))
+        expect(papelera).to_be_visible(timeout=15_000)
+        papelera.click()
+        sesion.locator("div.max-h-52 button").first.click()
+        expect(sesion.get_by_role("status").filter(has_text=rx("papelera"))).to_be_visible(
+            timeout=30_000
+        )
+        mensajes = []
+
+        def responder(dialogo):
+            mensajes.append(dialogo.message)
+            dialogo.dismiss() if len(mensajes) == 1 else dialogo.accept()
+
+        sesion.on("dialog", responder)
+        eliminar = sesion.get_by_role("button", name=rx("^eliminar definitivamente")).last
+        eliminar.click()
+        expect(papelera).to_be_visible()
+        eliminar.click()
+        expect(papelera).to_have_count(0, timeout=15_000)
+        assert len(mensajes) == 2
+        expect(sesion.get_by_role("status").filter(has_text=rx("papelera"))).to_have_count(0)
+
+    def test_eliminar_del_todo_desde_la_papelera_de_la_barra(self, sesion):
+        self.enviar(sesion)
+        expect(sesion.get_by_role("button", name=rx("mensaje")).first).to_be_visible(timeout=60_000)
+        sesion.get_by_title(rx("mover a la papelera")).first.click()
+        papelera = sesion.get_by_role("button", name=rx(r"^papelera \("))
+        expect(papelera).to_be_visible(timeout=15_000)
+        papelera.click()
+        sesion.once("dialog", lambda dialogo: dialogo.accept())
+        sesion.locator("div.max-h-52").get_by_role(
+            "button", name=rx("^eliminar definitivamente")
+        ).first.click()
+        expect(papelera).to_have_count(0, timeout=15_000)
+
 
 class TestRecuperacionDeContrasena:
     def test_el_reset_activa_una_cuenta_sin_confirmar(self, pagina, credenciales_nuevas):

@@ -82,6 +82,19 @@ defmodule App.TranslationsTest do
       end
     end
 
+    test "eliminar definitivamente está traducido en todos los idiomas" do
+      for locale <- @locales,
+          key <- ~w(sidebar.purge sidebar.purge_confirm errors.purge_failed) do
+        refute Translations.t(locale, key) == key, "falta #{key} en #{locale}"
+      end
+
+      for key <- ~w(sidebar.purge sidebar.purge_confirm errors.purge_failed),
+          locale <- @locales -- ["es"] do
+        refute Translations.t(locale, key) == Translations.t("es", key),
+               "#{key} sin traducir en #{locale}"
+      end
+    end
+
     test "todos los idiomas tienen las mismas claves que es" do
       keys = fn locale ->
         {:ok, data} =

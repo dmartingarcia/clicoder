@@ -19,6 +19,7 @@ import {
   Download,
   UserX,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 
 export function ConversationSidebar() {
@@ -28,6 +29,7 @@ export function ConversationSidebar() {
     activeConversationId,
     createConversation,
     switchConversation,
+    purgeConversation,
   } = useConversation();
   const { user, token, logout } = useAuth();
   const { locale, setLocale, t } = useI18n();
@@ -202,10 +204,10 @@ export function ConversationSidebar() {
               {trashedConversations.map((conv) => {
                 const isActive = conv.conversation_id === activeConversationId;
                 return (
-                  <div key={conv.conversation_id}>
+                  <div key={conv.conversation_id} className="flex items-center gap-1">
                     <button
                       onClick={() => switchConversation(conv.conversation_id)}
-                      className={`w-full min-w-0 rounded px-2 py-1.5 text-left transition-colors ${
+                      className={`min-w-0 flex-1 rounded px-2 py-1.5 text-left transition-colors ${
                         isActive ? 'bg-gray-700 text-white' : 'text-gray-400 hover:bg-gray-700'
                       }`}
                     >
@@ -213,6 +215,18 @@ export function ConversationSidebar() {
                         {formatDate(conv.started_at)} ·{' '}
                         {conv.last_message?.content?.slice(0, 40) ?? '…'}
                       </p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm(t('sidebar.purge_confirm')))
+                          purgeConversation(conv.conversation_id);
+                      }}
+                      title={t('sidebar.purge')}
+                      aria-label={t('sidebar.purge')}
+                      className="shrink-0 rounded p-1 text-gray-500 transition-colors hover:bg-red-900/40 hover:text-red-400"
+                    >
+                      <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 );

@@ -11,6 +11,7 @@ const mockSuggestCode = vi.fn();
 const mockVerifyTrigger = vi.fn();
 const mockDeleteConversation = vi.fn();
 const mockRestoreConversation = vi.fn();
+const mockPurgeConversation = vi.fn();
 let mockTrashed: Array<{ conversation_id: string }> = [];
 
 let mockState = {
@@ -48,6 +49,7 @@ vi.mock('@/contexts/ConversationContext', () => ({
     switchConversation: vi.fn(),
     deleteConversation: mockDeleteConversation,
     restoreConversation: mockRestoreConversation,
+    purgeConversation: mockPurgeConversation,
     suggestCode: mockSuggestCode,
     verifyTrigger: mockVerifyTrigger,
   }),
@@ -1002,6 +1004,26 @@ describe('ChatInterface', () => {
 
       expect(mockRestoreConversation).toHaveBeenCalledWith('conv-test-1');
       expect(mockDeleteConversation).not.toHaveBeenCalled();
+    });
+
+    it('en la papelera se puede eliminar del todo, pidiendo confirmación', async () => {
+      mockTrashed = [{ conversation_id: 'conv-test-1' }];
+      const user = userEvent.setup();
+      const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      render(<ChatInterface />);
+
+      await user.click(screen.getByRole('button', { name: 'sidebar.purge' }));
+      expect(confirmar).toHaveBeenCalledWith('sidebar.purge_confirm');
+      expect(mockPurgeConversation).not.toHaveBeenCalled();
+
+      confirmar.mockReturnValue(true);
+      await user.click(screen.getByRole('button', { name: 'sidebar.purge' }));
+      expect(mockPurgeConversation).toHaveBeenCalledWith('conv-test-1');
+    });
+
+    it('fuera de la papelera no se ofrece eliminar del todo', () => {
+      render(<ChatInterface />);
+      expect(screen.queryByRole('button', { name: 'sidebar.purge' })).not.toBeInTheDocument();
     });
 
     it('otra conversación en la papelera no afecta al análisis que se está viendo', () => {

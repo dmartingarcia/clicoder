@@ -86,6 +86,7 @@ interface ConversationContextType {
   verifyTrigger: (codeId: string, trigger: string, verified: boolean) => void;
   deleteConversation: (conversationId: string) => void;
   restoreConversation: (conversationId: string) => void;
+  purgeConversation: (conversationId: string) => void;
 }
 
 const ConversationContext = createContext<ConversationContextType | undefined>(undefined);
@@ -541,6 +542,29 @@ export function ConversationProvider({
     [authFetch, loadConversations, t]
   );
 
+  const purgeConversation = useCallback(
+    async (conversationId: string) => {
+      try {
+        const res = await authFetch(`${config.apiUrl}/conversations/${conversationId}/purge`, {
+          method: 'DELETE',
+        });
+        if (!res.ok) {
+          if (res.status !== 401) toast.error(t('errors.purge_failed'));
+          return;
+        }
+        setTrashedConversations((prev) => prev.filter((c) => c.conversation_id !== conversationId));
+        if (activeConversationId === conversationId) {
+          setActiveConversationId(null);
+          setChatItems([]);
+          setPredictedCodes([]);
+        }
+      } catch {
+        toast.error(t('errors.purge_failed'));
+      }
+    },
+    [authFetch, activeConversationId, t]
+  );
+
   return (
     <ConversationContext.Provider
       value={{
@@ -562,6 +586,7 @@ export function ConversationProvider({
         verifyTrigger,
         deleteConversation,
         restoreConversation,
+        purgeConversation,
       }}
     >
       {children}
