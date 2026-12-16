@@ -96,8 +96,8 @@ function CodesCard({
         {enriched.map((c, i) => (
           <div key={i} className="bg-white rounded-lg p-3 shadow-sm">
             <div className="flex items-start justify-between gap-2 mb-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <div className="flex flex-col gap-0.5">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <div className="flex items-center gap-2">
                   <Link
                     href={`/codes/${c.code}`}
                     target="_blank"
@@ -105,36 +105,35 @@ function CodesCard({
                   >
                     {c.code} <ExternalLink className="h-3 w-3 opacity-60" />
                   </Link>
-                  {getAncestors(c.code).length > 0 && (
-                    <div className="flex items-center gap-0.5 flex-wrap text-[10px] text-gray-400">
-                      {getAncestors(c.code).map((ancestor, idx) => (
-                        <span key={ancestor} className="flex items-center gap-0.5">
-                          {idx > 0 && <span className="opacity-50">›</span>}
-                          <Link
-                            href={`/codes/${ancestor}`}
-                            target="_blank"
-                            className="hover:text-indigo-500 hover:underline"
-                          >
-                            {ancestor}
-                          </Link>
-                        </span>
-                      ))}
-                      <span className="opacity-50">›</span>
-                      <span className="font-medium text-gray-500">{c.code}</span>
-                    </div>
-                  )}
+                  <Badge
+                    variant={c.status === 'rejected' ? 'destructive' : 'secondary'}
+                    className={`text-xs ${c.status === 'validated' ? 'bg-green-100 text-green-700 border border-green-300' : ''}`}
+                  >
+                    {c.status === 'validated'
+                      ? t('cards.status_validated')
+                      : c.status === 'rejected'
+                        ? t('cards.status_rejected')
+                        : t('cards.pending')}
+                  </Badge>
                 </div>
-                {c.description && <span className="text-xs text-gray-500">{c.description}</span>}
-                <Badge
-                  variant={c.status === 'rejected' ? 'destructive' : 'secondary'}
-                  className={`text-xs ${c.status === 'validated' ? 'bg-green-100 text-green-700 border border-green-300' : ''}`}
-                >
-                  {c.status === 'validated'
-                    ? t('cards.status_validated')
-                    : c.status === 'rejected'
-                      ? t('cards.status_rejected')
-                      : t('cards.pending')}
-                </Badge>
+                {getAncestors(c.code).length > 0 && (
+                  <div className="flex items-center gap-0.5 flex-wrap text-[10px] text-gray-400">
+                    {getAncestors(c.code).map((ancestor, idx) => (
+                      <span key={ancestor} className="flex items-center gap-0.5">
+                        {idx > 0 && <span className="opacity-50">›</span>}
+                        <Link
+                          href={`/codes/${ancestor}`}
+                          target="_blank"
+                          className="hover:text-indigo-500 hover:underline"
+                        >
+                          {ancestor}
+                        </Link>
+                      </span>
+                    ))}
+                    <span className="opacity-50">›</span>
+                    <span className="font-medium text-gray-500">{c.code}</span>
+                  </div>
+                )}
               </div>
               <div className="shrink-0 flex flex-col items-end gap-0.5 min-w-12">
                 <div className="w-full h-1.5 rounded-full bg-gray-100 overflow-hidden">
@@ -154,6 +153,10 @@ function CodesCard({
                 </span>
               </div>
             </div>
+
+            {c.description && (
+              <p className="text-xs text-gray-500 mb-1 wrap-break-word">{c.description}</p>
+            )}
 
             <p className="text-xs text-gray-600 mb-1 wrap-break-word">{c.reason ?? c.reasoning}</p>
 

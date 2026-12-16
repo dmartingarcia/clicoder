@@ -86,7 +86,12 @@ export function ConversationSidebar() {
   ];
 
   const formatDate = (dateStr: string) =>
-    new Date(dateStr).toLocaleDateString(locale, { day: '2-digit', month: 'short' });
+    new Date(dateStr).toLocaleString(locale, {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
 
   return (
     <div className="flex h-screen w-80 flex-col overflow-hidden bg-gray-900 text-white">
