@@ -578,8 +578,12 @@ defmodule AppWeb.ConversationChannelTest do
       {:ok, _reply, joined} =
         subscribe_and_join(socket, AppWeb.ConversationChannel, "conversation:#{UUID.uuid4()}")
 
-      App.SummarizerSettings.set_model("gemma4")
-      on_exit(fn -> App.SummarizerSettings.set_model("none") end)
+      fijar_modelo = fn modelo ->
+        Agent.update(App.SummarizerSettings, &Map.put(&1, :model, modelo))
+      end
+
+      fijar_modelo.("gemma4")
+      on_exit(fn -> fijar_modelo.("none") end)
 
       %{socket: joined, user: user}
     end
