@@ -9,11 +9,11 @@ const PREVIEW_BOTS =
 // Herramientas de scraping, clientes HTTP crudos y bots de IA / SEO.
 // HeadlessChrome no se veta a propósito: es el UA por defecto de Playwright (e2e y vídeos de demo) y es trivial de cambiar.
 const BLOCKED =
-  /curl|wget|python|scrapy|aiohttp|httpx|requests|urllib|httpclient|java\/|go-http|okhttp|axios|node-fetch|undici|libwww|perl|ruby|php\/|phantomjs|gptbot|chatgpt|oai-searchbot|ccbot|claudebot|claude-web|anthropic|bytespider|perplexity|amazonbot|applebot|semrush|ahrefs|mj12|dotbot|petalbot|diffbot|imagesift|omgili|cohere|meta-externalagent|facebookbot|bingbot|yandex|baiduspider|duckduckbot|sogou|seznam|scraper|crawler|spider|\bbot\b/i;
+  /curl|wget|python|scrapy|aiohttp|httpx|requests|urllib|httpclient|java\/|go-http|okhttp|axios|node-fetch|undici|libwww|perl|ruby|php\/|phantomjs|gptbot|chatgpt|oai-searchbot|ccbot|claudebot|claude-web|anthropic|bytespider|perplexity|amazonbot|applebot|semrush|ahrefs|mj12|dotbot|petalbot|diffbot|imagesift|omgili|cohere|meta-externalagent|facebookbot|yandex|baiduspider|duckduckbot|sogou|seznam|scraper|crawler|spider|\bbot\b/i;
 
 export function classifyUserAgent(ua: string | null): UaClass {
   if (!ua || ua.trim().length < 10) return 'blocked';
-  if (/googlebot/i.test(ua)) return 'googlebot';
+  if (/googlebot|bingbot/i.test(ua)) return 'googlebot';
   if (PREVIEW_BOTS.test(ua)) return 'preview';
   if (BLOCKED.test(ua)) return 'blocked';
   return 'browser';
@@ -21,7 +21,7 @@ export function classifyUserAgent(ua: string | null): UaClass {
 
 type Resolver = Pick<typeof dns, 'reverse' | 'lookup'>;
 
-const GOOGLE_HOST = /\.(googlebot|google)\.com$/i;
+const GOOGLE_HOST = /\.(googlebot\.com|google\.com|search\.msn\.com)$/i;
 const verdicts = new Map<string, { ok: boolean; expires: number }>();
 const inflight = new Map<string, Promise<boolean>>();
 // Googlebot confirmado: un día.

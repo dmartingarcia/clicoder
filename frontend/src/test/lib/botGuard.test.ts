@@ -21,6 +21,7 @@ describe('classifyUserAgent', () => {
 
   it('identifies Googlebot and link-preview crawlers', () => {
     expect(classifyUserAgent(GOOGLEBOT)).toBe('googlebot');
+    expect(classifyUserAgent('Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)')).toBe('googlebot');
     expect(classifyUserAgent('WhatsApp/2.23.20 A')).toBe('preview');
     expect(classifyUserAgent('facebookexternalhit/1.1')).toBe('preview');
   });
@@ -33,7 +34,6 @@ describe('classifyUserAgent', () => {
     'Scrapy/2.11 (+https://scrapy.org)',
     'Mozilla/5.0 (compatible; GPTBot/1.0; +https://openai.com/gptbot)',
     'Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)',
-    'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
     'Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)',
     'Mozilla/5.0 (Windows NT 6.1) PhantomJS/2.1.1 Safari/538.1',
     'Go-http-client/2.0',
@@ -51,6 +51,11 @@ describe('isRealGooglebot', () => {
   it('accepts an IP whose reverse DNS is googlebot.com and resolves back to it', async () => {
     const r = resolver(['crawl-66-249-66-1.googlebot.com'], ['66.249.66.1']);
     expect(await isRealGooglebot('66.249.66.1', r as never)).toBe(true);
+  });
+
+  it('accepts an IP whose reverse DNS is search.msn.com (Bingbot) and resolves back to it', async () => {
+    const r = resolver(['msnbot-40-77-167-1.search.msn.com'], ['40.77.167.1']);
+    expect(await isRealGooglebot('40.77.167.1', r as never)).toBe(true);
   });
 
   it('rejects a spoofed UA: reverse DNS is not Google', async () => {
