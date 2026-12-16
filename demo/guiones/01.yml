@@ -1,22 +1,26 @@
 id: "01"
 titulo: Del informe al código en segundos
 subtitulo: Sugerencias CIE-10 con su explicación
-ritmo: 0.7
-velocidad: 1.25
+ritmo: 1
+velocidad: 1
 cuenta: registro
+montaje: { cierre: false, recorte: auto }
+capitulos: { total: 16, desde: 0 }
 
 textos:
   informe: ./textos/informe.txt
+  informe_previo: ./textos/informe_previo.txt
 
 pasos:
   - js: { modulo: js/retraso_ws.mjs, args: { resumen: "Varón de 68 años, fumador de 20 cigarrillos al día, con disnea de esfuerzo progresiva y tos productiva de tres semanas. Antecedentes de hipertensión arterial y diabetes mellitus tipo 2 en tratamiento. En la exploración, crepitantes bibasales y saturación basal del 91 %. Se proponen hipertensión esencial, diabetes mellitus tipo 2 y asma, pendientes de revisión médica." } }
   - js: { modulo: js/admin.mjs, args: { accion: preparar } }
+  - js: { modulo: js/admin.mjs, args: { accion: resumidor } }
+  - js: { modulo: js/admin.mjs, args: { accion: informe_previo } }
   - ir: /app
   - pausa: 600
   - captura: portada
   - rotulo: { titulo: "Clicoder, codificación con IA", sub: "Codifica informes clínicos en segundos", ms: 3800 }
-  - teclear: { en: 'input[type="email"]', texto: "@email", retardo: 18 }
-  - teclear: { en: 'input[type="password"]', texto: "@password", retardo: 25 }
+  - js: { modulo: js/admin.mjs, args: { accion: rellenar_login } }
   - clic: 'button[type="submit"]'
   - esperar: { texto: Cerrar sesión, max: 30 }
   - captura: sesion-iniciada
@@ -27,35 +31,35 @@ pasos:
   - captura: nuevo-analisis
 
   - rotulo: { titulo: "Adjunta el informe del paciente", sub: "Texto libre, tal y como lo escribe el médico", ms: 0, pos: top }
-  - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 6 }
-  - pausa: 2200
+  - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 1 }
+  - pausa: 500
   - clic: "rol=button[name=/analizar/i]"
+  - esperar: { texto: "Resumen del informe", max: 120 }
   - esperar: { selector: "rol=button[name=/^validar/i]", max: 120 }
+  - scroll: { en: 'text=Resumen del informe', instante: true }
+  - pausa: 300
+  - rotulo: { titulo: "Primero, un resumen del informe", sub: "Un modelo local lo condensa en unas 120 palabras", ms: 3400 }
+  - resaltar: { en: 'text=Resumen del informe >> xpath=ancestor::div[contains(@class,"rounded")][1]', ms: 3000 }
+    seguro: true
+  - captura: resumen
   - quitar_rotulo: true
   - captura: codigos-propuestos
 
-  - rotulo: { titulo: "Códigos CIE-10 propuestos", sub: "Cada uno con su índice de confianza, su capítulo y su descripción", ms: 4200 }
-  - zoom: { en: 'rol=button[name=/^validar/i] >> xpath=ancestor::div[contains(@class,"rounded")][1]', escala: 1.3, ms: 1000 }
+  - rotulo: { titulo: "Códigos propuestos, y por qué", sub: "Confianza, capítulo y descripción, con las palabras del informe que los respaldan", ms: 0 }
+  - esperar: { selector: 'button[class*="text-[10px]"]', max: 60 }
+  - zoom: { en: 'text=Códigos CIE-10 detectados >> xpath=ancestor::div[contains(@class,"rounded")][1]', escala: 1.9, ms: 900, pan: 1 }
     seguro: true
-  - pausa: 1800
-  - captura: zoom-tarjeta
+  - pausa: 3600
+  - captura: explicacion
   - zoom: { reset: true }
     seguro: true
-
-  - rotulo: { titulo: "Sabes por qué", sub: "Los términos del informe que respaldan cada código", ms: 0 }
-  - mover: { en: 'button[class*="text-[10px]"]', ms: 900 }
-    seguro: true
-  - resaltar: { en: 'button[class*="text-[10px]"]', ms: 2600 }
-    seguro: true
-  - captura: terminos-explicacion
-  - quitar_rotulo: true
 
   - rotulo: { titulo: "Tú decides", sub: "Valida o rechaza cada propuesta", ms: 0 }
   - clic: "rol=button[name=/^validar/i]"
   - pausa: 1400
   - captura: codigo-validado
   - clic: "rol=button[name=/^rechazar/i] >> nth=-1"
-  - teclear: { en: 'input[placeholder*="rechazo" i]', texto: "No consta asma en el informe", retardo: 18 }
+  - teclear: { en: 'input[placeholder*="rechazo" i]', texto: "No consta asma en el informe", retardo: 6 }
   - pausa: 1400
   - clic: "rol=button[name=/confirmar rechazo/i]"
   - pausa: 1600
@@ -65,7 +69,7 @@ pasos:
   - rotulo: { titulo: "Añade el código que falta", sub: "Selecciona un texto del informe y sugiere su código", ms: 0, pos: top }
   - js: { modulo: js/acciones.mjs, args: { accion: seleccionar, frase: "disnea de esfuerzo progresiva" } }
   - pausa: 1800
-  - teclear: { en: 'input[placeholder^="Ej"]', texto: "R06", retardo: 50 }
+  - teclear: { en: 'input[placeholder^="Ej"]', texto: "R06", retardo: 15 }
   - pausa: 800
   - esperar: { selector: ".absolute button", max: 15 }
   - captura: sugerir-codigo
@@ -79,85 +83,7 @@ pasos:
   - ir: /codes/I50.1
   - esperar: { texto: "Asma cardial", max: 30 }
   - rotulo: { titulo: "Cada código, con su ficha", sub: "Jerarquía y descripción completa, con sus sinónimos", ms: 0 }
-  - pausa: 5200
+  - pausa: 3000
   - captura: detalle-codigo
-  - js: { modulo: js/acciones.mjs, args: { accion: volver } }
-  - clic: "div.relative.group >> nth=0 >> button >> nth=0"
-  - esperar: { texto: "Códigos CIE-10 detectados", max: 30 }
   - quitar_rotulo: true
-
-  - rotulo: { titulo: "Tres estrategias, un mismo informe", sub: "Se eligen desde el panel de administración", ms: 3200 }
-  - js: { modulo: js/admin.mjs, args: { accion: entrar } }
-  - esperar: { selector: ".phx-connected", max: 30 }
-  - ir: "${BACKEND_URL:-http://localhost:4000}/admin/settings"
-  - esperar: { selector: ".phx-connected", max: 30 }
-  - clic: 'button[phx-value-engine="dict"]'
-  - esperar: { texto: "Motor actualizado correctamente", max: 15 }
-  - rotulo: { titulo: "Solo diccionario", sub: "Reglas deterministas, sin GPU y al instante · MAP 0,145", ms: 3600 }
-  - captura: admin-diccionario
-  - ir: /app
-  - clic: "rol=button[name=/nuevo análisis/i]"
-  - esperar: { selector: '[placeholder*="informe" i]', max: 30 }
-  - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 3 }
-  - clic: "rol=button[name=/analizar/i]"
-  - esperar: { selector: "rol=button[name=/^validar/i]", max: 120 }
-  - resaltar: { en: 'text=/Motor:/', ms: 2400 }
-    seguro: true
-  - captura: analisis-diccionario
-
-  - ir: "${BACKEND_URL:-http://localhost:4000}/admin/settings"
-  - esperar: { selector: ".phx-connected", max: 30 }
-  - clic: 'button[phx-value-engine="bert"]'
-  - esperar: { texto: "Motor actualizado correctamente", max: 15 }
-  - rotulo: { titulo: "Solo clasificador (BERT)", sub: "Red neuronal multi-label, ordena dentro del bloque · MAP 0,454", ms: 3600 }
-  - captura: admin-bert
-  - ir: /app
-  - clic: "rol=button[name=/nuevo análisis/i]"
-  - esperar: { selector: '[placeholder*="informe" i]', max: 30 }
-  - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 3 }
-  - clic: "rol=button[name=/analizar/i]"
-  - esperar: { selector: "rol=button[name=/^validar/i]", max: 120 }
-  - resaltar: { en: 'text=/Motor:/', ms: 2400 }
-    seguro: true
-  - captura: analisis-bert
-
-  - ir: "${BACKEND_URL:-http://localhost:4000}/admin/settings"
-  - esperar: { selector: ".phx-connected", max: 30 }
-  - clic: 'button[phx-value-engine="fused"]'
-  - esperar: { texto: "Motor actualizado correctamente", max: 15 }
-  - rotulo: { titulo: "Fusión: clasificador + diccionario", sub: "El diccionario suma confianza · MAP 0,554, la mejor medida", ms: 3600 }
-  - captura: admin-fusion
-  - ir: /app
-  - clic: "rol=button[name=/nuevo análisis/i]"
-  - esperar: { selector: '[placeholder*="informe" i]', max: 30 }
-  - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 3 }
-  - clic: "rol=button[name=/analizar/i]"
-  - esperar: { selector: "rol=button[name=/^validar/i]", max: 120 }
-  - resaltar: { en: 'text=/Motor:/', ms: 2400 }
-    seguro: true
-  - captura: analisis-fusion
-
-  - ir: ${BACKEND_URL:-http://localhost:4000}/admin/settings
-  - esperar: { selector: ".phx-connected", max: 30 }
-  - scroll: { en: 'text=Summarizer LLM' }
-  - clic: 'label:has(input[name="model"][value="gemma4"])'
-  - clic: 'label:has(input[name="mode"][value="summary"])'
-  - rotulo: { titulo: "El resumidor", sub: "Un modelo local resume el informe en unas 120 palabras", ms: 3400 }
-  - clic: 'button:has-text("Aplicar y recargar modelo")'
-  - esperar: { texto: "Summarizer recargado correctamente", max: 60 }
-  - captura: admin-resumidor
-  - ir: /app
-  - clic: "rol=button[name=/nuevo análisis/i]"
-  - esperar: { selector: '[placeholder*="informe" i]', max: 30 }
-  - teclear: { en: '[placeholder*="informe" i]', texto: "@informe", retardo: 3 }
-  - clic: "rol=button[name=/analizar/i]"
-  - esperar: { texto: "Resumen del informe", max: 120 }
-  - esperar: { selector: "rol=button[name=/^validar/i]", max: 120 }
-  - pausa: 1200
-  - scroll: { en: 'text=Resumen del informe' }
-  - resaltar: { en: 'text=Resumen del informe >> xpath=ancestor::div[contains(@class,"rounded")][1]', ms: 3200 }
-    seguro: true
-  - captura: resumen
-
-  - rotulo: { titulo: "Codificación asistida, decisión humana", sub: "Clicoder · Trabajo Fin de Grado", ms: 4200, pos: center }
-  - pausa: 800
+  - pausa: 600

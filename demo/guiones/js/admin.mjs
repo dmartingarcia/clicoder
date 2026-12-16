@@ -21,7 +21,7 @@ const servir = async (route) => {
   }
 };
 
-export default async (v, lib, args = {}) => {
+export default async (v, lib, args = {}, ctx = {}) => {
   const { page } = v;
   const base = args.url ?? process.env.BACKEND_URL ?? 'http://localhost:4000';
   switch (args.accion) {
@@ -37,13 +37,75 @@ export default async (v, lib, args = {}) => {
       });
       return;
     case 'entrar': {
-      await page.goto(`${base}/admin/login`, { waitUntil: 'load' });
-      await page.locator('input[name="session[email]"]').fill(process.env.DEMO_EMAIL);
-      await page.locator('input[name="session[password]"]').fill(process.env.DEMO_PASSWORD);
-      await page.locator('button[type="submit"]').click();
-      await page.waitForURL('**/admin/**', { timeout: 30000 });
+      const ctxo = await page.context().browser().newContext({ viewport: { width: 1920, height: 1080 } });
+      const p = await ctxo.newPage();
+      await p.route(`${CDN}**`, servir);
+      await p.goto(`${base}/admin/login`, { waitUntil: 'load' });
+      await p.locator('input[name="session[email]"]').fill(process.env.DEMO_EMAIL);
+      await p.locator('input[name="session[password]"]').fill(process.env.DEMO_PASSWORD);
+      await p.locator('button[type="submit"]').click();
+      await p.waitForURL('**/admin/**', { timeout: 30000 });
+      await page.context().addCookies(await ctxo.cookies());
+      await page.addInitScript(() => {
+        if (!location.pathname.startsWith('/admin')) return;
+        const st = document.createElement('style');
+        st.textContent = 'html{opacity:0!important}';
+        document.documentElement.appendChild(st);
+        const quitar = () => setTimeout(() => st.remove(), 250);
+        const o = new MutationObserver(() => {
+          if (document.querySelector('.phx-connected')) { o.disconnect(); quitar(); }
+        });
+        o.observe(document, { childList: true, subtree: true, attributes: true });
+        setTimeout(() => { o.disconnect(); st.remove(); }, 8000);
+      });
+      await ctxo.close();
       return;
     }
+    case 'rellenar_login':
+      await page.locator('input[type="email"]').fill(ctx.vars.email);
+      await page.locator('input[type="password"]').fill(ctx.vars.password);
+      return;
+    case 'resumidor': {
+      const ctxo = await page.context().browser().newContext({ viewport: { width: 1920, height: 1080 } });
+      const p = await ctxo.newPage();
+      await p.route(`${CDN}**`, servir);
+      await p.goto(`${base}/admin/login`, { waitUntil: 'load' });
+      await p.locator('input[name="session[email]"]').fill(process.env.DEMO_EMAIL);
+      await p.locator('input[name="session[password]"]').fill(process.env.DEMO_PASSWORD);
+      await p.locator('button[type="submit"]').click();
+      await p.waitForURL('**/admin/**', { timeout: 30000 });
+      await p.goto(`${base}/admin/settings`, { waitUntil: 'load' });
+      await p.waitForSelector('.phx-connected', { timeout: 30000 });
+      await p.locator('label:has(input[name="model"][value="gemma4"])').click();
+      await p.locator('label:has(input[name="mode"][value="summary"])').click();
+      await p.locator('button:has-text("Aplicar y recargar modelo")').click();
+      await p.locator('text=Summarizer recargado correctamente').waitFor({ timeout: 90000 });
+      await ctxo.close();
+      return;
+    }
+    case 'informe_previo': {
+      const ctxo = await page.context().browser().newContext({ viewport: { width: 1920, height: 1080 }, locale: 'es-ES' });
+      await ctxo.addInitScript(() => {
+        try { localStorage.setItem('cie10_locale', 'es'); } catch {}
+      });
+      const p = await ctxo.newPage();
+      p.setDefaultTimeout(60000);
+      await p.goto(`${v.base}/app`, { waitUntil: 'load' });
+      await p.locator('input[type="email"]').fill(ctx.vars.email);
+      await p.locator('input[type="password"]').fill(ctx.vars.password);
+      await p.locator('button[type="submit"]').click();
+      await p.getByRole('button', { name: /cerrar sesión/i }).waitFor();
+      await p.getByRole('button', { name: /nuevo análisis/i }).first().click();
+      await p.locator('[placeholder*="informe" i]').fill(ctx.vars.informe_previo);
+      await p.getByRole('button', { name: /analizar/i }).click();
+      await p.getByRole('button', { name: /^validar/i }).first().waitFor({ timeout: 120000 });
+      await p.waitForTimeout(1500);
+      await ctxo.close();
+      return;
+    }
+    case 'ocultar_correos':
+      await page.addStyleTag({ content: 'td:nth-child(2),th:nth-child(2){filter:blur(7px)}tbody tr:nth-child(n+6){display:none}' });
+      return;
     default:
       throw new Error(`admin.mjs: acción desconocida "${args.accion}"`);
   }

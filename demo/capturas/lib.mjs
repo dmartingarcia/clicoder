@@ -382,9 +382,9 @@ export async function captura(v, nombre) {
 
 let CAP = 0;
 let CAP_TOTAL = 0;
-export function setCapitulos(total) {
+export function setCapitulos(total, desde = 0) {
   CAP_TOTAL = Math.max(0, Number(total) || 0);
-  CAP = 0;
+  CAP = Math.max(0, Number(desde) || 0);
 }
 
 export async function rotulo(page, titulo, subtitulo = '', { ms = 3200, pos, contador } = {}) {
@@ -474,7 +474,7 @@ const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 export async function moverA(page, x, y, ms = 750) {
   const { x: x0, y: y0 } = ultimaPos;
   const dist = Math.hypot(x - x0, y - y0);
-  const dur = ms * Math.min(1.35, Math.max(0.7, 0.7 + dist / 2200));
+  const dur = 0.55 * ms * Math.min(1.35, Math.max(0.7, 0.7 + dist / 2200));
   const pasos = Math.max(14, Math.round((dur * RITMO) / 16));
   signoCurva = -signoCurva;
   const k = 0.11 * signoCurva;

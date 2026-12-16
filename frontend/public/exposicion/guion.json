@@ -7,24 +7,24 @@
    "texto": "• Presentación: David Martín, TFG sobre codificación con la CIE-10\n• +10 años en desarrollo (Returnly/Affirm, Sonnen/Shell, Rollbox/Personio, Bizneo, Quipu/TeamSystem)\n• TFG aparcado más de un año; mi madre, codificadora clínica, fue la primera en probarlo\n• Agradecer a los directores: José Antonio y Francisco"
   },
   {
+   "titulo": "Qué es codificar",
+   "minutos": 0.5,
+   "texto": "• Codificar: traducir el diagnóstico escrito en texto libre a un código oficial de la CIE-10 (ejemplo: infarto agudo de miocardio → I21)\n• No dar por sabido el concepto: explicarlo con calma\n• Con los códigos se pueden hacer estadísticas del estado general de la población y anticipar la demanda futura, las listas y tiempos de espera, el personal necesario e incluso el material\n• Sin codificar, toda esa información queda sin aprovechar"
+  },
+  {
    "titulo": "Problema",
-   "minutos": 0.75,
+   "minutos": 0.5,
    "texto": "• Cada alta: traducir diagnósticos a códigos oficiales (estadística sanitaria y gestión)\n• CIE-10-ES: 69.823 códigos de diagnóstico, organizados en 1.914 familias de 3 caracteres (I21, infarto agudo de miocardio), subcategorías de 4 a 6 caracteres (I21.01) y subclases con un séptimo carácter (S72.001A, fractura del cuello de fémur, primer contacto)\n• 14 min de media por alta (10 más que con CIE-9)\n• Cuello de botella: no se arregla solo con más personal"
   },
   {
    "titulo": "Alcance",
    "minutos": 0.5,
-   "texto": "• Dentro: clasificador multilabel (BERT), API + backend con trazabilidad, módulo de resumen, interfaz web\n• Fuera: procedimientos (PCS), uso clínico certificado, medir el ahorro real\n• Prototipo: demuestra viabilidad técnica"
+   "texto": "• Dentro: clasificador multilabel (BERT): un mismo informe puede llevar varios códigos a la vez (hipertensión + diabetes + insuficiencia renal), no elige una sola etiqueta; con 1.767 códigos posibles y la mayoría muy poco frecuentes es lo que se llama extreme multi-label, API + backend con trazabilidad, módulo de resumen, interfaz web\n• Fuera: procedimientos (PCS), uso clínico certificado, medir el ahorro real\n• Prototipo: demuestra viabilidad técnica"
   },
   {
    "titulo": "Objetivo y producto",
    "minutos": 1,
-   "texto": "• Objetivo: un asistente que propone; la persona decide (valida o rechaza)\n• Propone códigos CIE-10-ES, los de mayor índice de confianza primero\n• Justifica: resalta las palabras clave del informe, cada una con su peso en el código\n• Resume el informe: el texto se muestra mientras se genera\n• Registra: validas o rechazas cada código y todo queda como evento auditable\n• La IA acelera; la responsabilidad sigue siendo humana\n• En 5 idiomas, desplegada en clicoder.app"
-  },
-  {
-   "titulo": "Datos",
-   "minutos": 1,
-   "texto": "• CodiEsp: 1.000 informes clínicos en español, codificados por profesionales: 500 de entrenamiento, 250 de validación y 250 de prueba\n• Catálogo oficial (eCIE-maps): 101.246 entradas; sin descarga pública, obtenido analizando la interfaz web del portal\n• 38 % de los diagnósticos del test nunca aparecen en el entrenamiento (439 de 1.143)\n• Gráfico: cada punto es un código, de más a menos frecuente; 999 de 1.767 (57 %) aparecen una sola vez"
+   "texto": "• Objetivo: un asistente que propone; la persona decide (valida o rechaza)\n• Propone códigos CIE-10-ES, los de mayor índice de confianza primero\n• Justifica: resalta las palabras clave del informe, cada una con su peso en el código\n• Resume el informe: el texto se muestra mientras se genera\n• Registra: validas o rechazas cada código y todo queda como evento auditable\n• La IA acelera; la responsabilidad sigue siendo humana\n• En 5 idiomas, desplegada en clicoder.app\n• Justificación + resumen = explicabilidad: la IA no solo da un código, explica por qué (muy importante hoy)"
   },
   {
    "titulo": "Arquitectura",
@@ -32,18 +32,28 @@
    "texto": "• Cuatro piezas: Frontend (Next.js 16, React 19) · Backend (Elixir/Phoenix, CQRS + Event Sourcing) · Motor IA (FastAPI, RigoBERTa + diccionario) · Módulo de resumen (LLM ligero GGUF, prompt personalizable desde el backoffice)\n• Conexiones: API REST con JSON y WebSocket con el frontend; HTTP con JSON con el motor IA y con el módulo de resumen, este último vía streaming\n• APIs documentadas con OpenAPI (Swagger)"
   },
   {
-   "titulo": "Infraestructura",
+   "titulo": "Datos",
+   "minutos": 0.75,
+   "texto": "• CodiEsp: competición de codificación automática de informes clínicos en español (CLEF eHealth 2020); 1.000 informes codificados por profesionales: 500 de entrenamiento, 250 de validación y 250 de prueba\n• Catálogo oficial (eCIE-maps, Ministerio de Sanidad, eciemaps.sanidad.gob.es): 101.246 entradas; sin descarga pública, obtenido analizando la interfaz web del portal\n• 38 % de los diagnósticos del test nunca aparecen en el entrenamiento (439 de 1.143)\n• Gráfico: cada punto es un código, de más a menos frecuente; 999 de 1.767 (57 %) aparecen una sola vez"
+  },
+  {
+   "titulo": "Planteamiento",
    "minutos": 0.5,
-   "texto": "• PostgreSQL: usuarios, conversaciones y event store\n• Event Sourcing: cada acción es un evento inmutable → trazabilidad (Reglamento UE 2017/745 de productos sanitarios)\n• Docker Compose · CI con e2e · monitorización con Grafana, Loki y Prometheus"
+   "texto": "• Cada código se decide por separado: sí o no (multilabel, 1.767 códigos)"
+  },
+  {
+   "titulo": "Métrica F1",
+   "minutos": 0.75,
+   "texto": "• Precisión 3/4, cobertura 3/5, F1 0,67"
   },
   {
    "titulo": "Funcionó",
-   "minutos": 1,
+   "minutos": 0.75,
    "texto": "• De 0,327 a 0,489 de F1 en validación, cinco mejoras\n• Preentrenamiento CIE-10: leer el catálogo antes de ver informes (+10 puntos)\n• Snippets: 10.072 fragmentos de informes del task_X de CodiEsp (train y validación) con su código; enseñan jerga que el catálogo no trae (+4)\n• LROnPlateau: pasos más finos cuando el F1 se estanca (+0,5)\n• Smoothing + descongelado: etiqueta 1 → 0,9 y capas entrenadas por partes (+1)\n• Consistencia jerárquica: padres e hijos coherentes (+0,5)"
   },
   {
    "titulo": "Descartes",
-   "minutos": 1,
+   "minutos": 0.75,
    "texto": "• Datos sintéticos: retraducción vía 3 idiomas (inglés, alemán y francés), de 500 a 2.000 informes de entrenamiento; no mejoró\n• Lote más grande (acumular gradiente a 64): con solo 500 informes de entrenamiento apenas hay señal\n• Menos preentrenamiento (10 → 3 épocas): −2,5 puntos de F1\n• Umbral por código: mejor un único umbral global\n• Clasificador en cascada: con pocos datos, el plano fue más fiable\n• Destilación: no compensa con tan pocos datos\n• Todo medido y documentado en los anexos"
   },
   {
@@ -54,7 +64,7 @@
   {
    "titulo": "Explicabilidad",
    "minutos": 1.5,
-   "texto": "• Método: tapar cada palabra y medir cuánto baja la confianza en el código\n• Atención y gradientes por sí solos: probados y descartados como explicación, porque el gradiente se difumina por las 24 capas y da peso parecido a términos clínicos, artículos y preposiciones. El gradiente sí se aprovecha después, solo para preseleccionar palabras y abaratar el tapado\n• Ejemplo de tabaco: «cigarrillos» pesa más; también salen palabras sin relación → palabras clave, no argumentos\n• Preseleccionar con el gradiente (el que está en producción): un único cálculo hacia atrás mide cuánto influye cada palabra en el código, se quedan las de mayor influencia y solo esas se tapan y se miden; mismas medidas, mucho menos cálculo; 16 s en CPU y 0,5 s en GPU\n• Proponer los códigos: 0,33 s en CPU y 0,02 s en GPU; por eso se piden por separado y en paralelo para no sumar latencia\n• Confianza relativa, no probabilidad calibrada"
+   "texto": "• Ejemplo real del conjunto de prueba de CodiEsp: «…enolismo activo, fumador de 20 cigarrillos / día» → F17.210, dependencia de nicotina, cigarrillos\n• Cómo lo resolvimos, en tres pasos: 1) tapar cada palabra y medir cuánto baja la confianza en el código; 2) preseleccionar con el gradiente, que con un único cálculo hacia atrás elige las palabras más influyentes, y solo esas se tapan; 3) resultado: 16 s en CPU y 0,5 s en GPU\n• Atención y gradientes por sí solos: probados y descartados como explicación, porque el gradiente se difumina por las 24 capas y da peso parecido a términos clínicos, artículos y preposiciones\n• «cigarrillos» pesa más; también salen palabras sin relación → palabras clave, no argumentos\n• Proponer los códigos: 0,33 s en CPU y 0,02 s en GPU; se piden por separado y en paralelo para no sumar latencia\n• Confianza relativa, no probabilidad calibrada\n• Por qué importa: no formamos codificadores, pero esta explicación permite que personal que no es codificador pueda revisar y validar un código con criterio (hay escasez de codificadores)"
   },
   {
    "titulo": "Resultados",
@@ -69,7 +79,7 @@
   {
    "titulo": "Ingeniería 1",
    "minutos": 0.5,
-   "texto": "• Event Sourcing con CQRS: cada acción, un evento auditable\n• WebSockets (Phoenix Channels) para la información asíncrona y jobs asíncronos en el motor IA (job_id al instante, resultado después)\n• Estándares: OpenAPI para las APIs y NDJSON (Newline-Delimited JSON, un objeto JSON por línea) para el streaming del resumen\n• Latencia conjunta de proponer más justificar: ≈ 0,5 s en GPU, porque se piden en paralelo\n• Mismo código en GPU o CPU: cambia la imagen\n• Seguridad: límite de peticiones, cabeceras de seguridad y bot guard\n• Backoffice con feature flags (motor, método de explicación, prompts del resumen) configurable sin desplegar, y LiveDashboard para ver el estado del backend"
+   "texto": "• Event Sourcing con CQRS: cada acción, un evento auditable (Reglamento UE 2017/745 de productos sanitarios)\n• WebSockets (Phoenix Channels) para la información asíncrona y jobs asíncronos en el motor IA (job_id al instante, resultado después)\n• Estándares: OpenAPI para las APIs y NDJSON (Newline-Delimited JSON, un objeto JSON por línea) para el streaming del resumen\n• Latencia conjunta de proponer más justificar: ≈ 0,5 s en GPU, porque se piden en paralelo\n• Mismo código en GPU o CPU: cambia la imagen\n• Seguridad: límite de peticiones, cabeceras de seguridad y bot guard\n• Backoffice con feature flags (motor, método de explicación, prompts del resumen) configurable sin desplegar, y LiveDashboard para ver el estado del backend"
   },
   {
    "titulo": "Ingeniería 2",
@@ -79,11 +89,11 @@
   {
    "titulo": "Producto completo",
    "minutos": 0.25,
-   "texto": "• Catálogo CIE-10-ES gratuito con buscador, sin registro\n• Ficha por código: jerarquía completa, del capítulo a la subcategoría\n• Historial y papelera: cada análisis se puede retomar o recuperar\n• RGPD: exportar datos y eliminar la cuenta\n• SEO técnico: sitemap, robots y JSON-LD en cada ficha, para atraer tráfico\n• Aviso legal, privacidad y cookies\n• Accesibilidad: el contraste de colores cumple WCAG 2.2 AA y se comprueba con un test automático; formularios y controles con etiquetas ARIA\n• Cuentas con confirmación de email y recuperación de contraseña"
+   "texto": "• Catálogo CIE-10-ES gratuito con buscador, sin registro\n• Ficha por código: jerarquía completa, del capítulo a la subcategoría\n• Historial y papelera: cada análisis se puede retomar o recuperar\n• RGPD: exportar datos y eliminar la cuenta\n• SEO técnico: sitemap, robots y JSON-LD en cada ficha, para atraer tráfico\n• Aviso legal, privacidad y cookies\n• Accesibilidad: el contraste de colores cumple WCAG 2.2 AA y se comprueba con un test automático; formularios y controles con etiquetas ARIA\n• Multilingüe: i18n con 5 traducciones"
   },
   {
    "titulo": "Demo",
-   "minutos": 2.25,
+   "minutos": 2.0,
    "texto": "• La diapositiva arranca con la tarjeta «Demo» y se amplía sola\n• 1 · Del informe a los códigos (62 s): informe, códigos con confianza, términos que lo justifican, validar y resumen\n• 2 · Administración (62 s): motor diccionario, modelo o combinación; módulo de resumen; y al final tres dashboards de Grafana (disponibilidad, backend y host) con tráfico real generado antes de capturarlos\n• Las dos pestañas se reproducen seguidas (≈2,1 min)"
   },
   {
