@@ -70,7 +70,7 @@
       "fieldConfig": { "defaults": { "unit": "reqps" } },
       "targets": [
         {
-          "expr": "sum(rate(cloudflared_tunnel_requests_total[5m]))",
+          "expr": "sum(rate({__name__=~\"cloudflared_tunnel_total_requests(_total)?\"}[5m]))",
           "legendFormat": "req/s",
           "datasource": { "type": "prometheus", "uid": "${datasource}" }
         }
@@ -99,7 +99,7 @@
       "fieldConfig": { "defaults": { "unit": "reqps" } },
       "targets": [
         {
-          "expr": "sum(rate(cloudflared_tunnel_request_errors_total[5m]))",
+          "expr": "sum(rate({__name__=~\"cloudflared_tunnel_request_errors(_total)?\"}[5m]))",
           "legendFormat": "errors/s",
           "datasource": { "type": "prometheus", "uid": "${datasource}" }
         }
@@ -122,7 +122,7 @@
       },
       "targets": [
         {
-          "expr": "sum(cloudflared_tunnel_active_streams)",
+          "expr": "sum(cloudflared_tunnel_concurrent_requests_per_tunnel)",
           "legendFormat": "streams",
           "datasource": { "type": "prometheus", "uid": "${datasource}" }
         }
@@ -143,12 +143,12 @@
       "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "list", "placement": "bottom" } },
       "targets": [
         {
-          "expr": "sum(rate(cloudflared_tunnel_requests_total[5m]))",
+          "expr": "sum(rate({__name__=~\"cloudflared_tunnel_total_requests(_total)?\"}[5m]))",
           "legendFormat": "total req/s",
           "datasource": { "type": "prometheus", "uid": "${datasource}" }
         },
         {
-          "expr": "sum(rate(cloudflared_tunnel_request_errors_total[5m]))",
+          "expr": "sum(rate({__name__=~\"cloudflared_tunnel_request_errors(_total)?\"}[5m]))",
           "legendFormat": "errores/s",
           "datasource": { "type": "prometheus", "uid": "${datasource}" }
         }
@@ -169,7 +169,7 @@
       "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "list", "placement": "bottom" } },
       "targets": [
         {
-          "expr": "sum by (status_code) (rate(cloudflared_tunnel_response_by_code_total[5m]))",
+          "expr": "sum by (status_code) (rate({__name__=~\"cloudflared_tunnel_response_by_code(_total)?\"}[5m]))",
           "legendFormat": "HTTP {{status_code}}",
           "datasource": { "type": "prometheus", "uid": "${datasource}" }
         }
@@ -219,7 +219,7 @@
       "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "list", "placement": "bottom" } },
       "targets": [
         {
-          "expr": "sum(cloudflared_tunnel_active_streams)",
+          "expr": "sum(cloudflared_tunnel_concurrent_requests_per_tunnel)",
           "legendFormat": "streams activos",
           "datasource": { "type": "prometheus", "uid": "${datasource}" }
         }
