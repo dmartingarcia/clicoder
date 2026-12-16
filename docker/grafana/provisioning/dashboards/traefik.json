@@ -112,27 +112,210 @@
       "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "list", "placement": "bottom" } }
     },
     {
-      "type": "bargauge",
+      "type": "table",
       "title": "Top 10 User-Agent",
       "id": 7,
-      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 20 },
-      "datasource": { "type": "loki", "uid": "${loki}" },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki}"
+      },
       "targets": [
-        { "datasource": { "type": "loki", "uid": "${loki}" }, "expr": "topk(10, sum by (ua) (count_over_time({container=\"cie10_traefik\"} | json ua=\"request_User-Agent\" [$__range])))", "legendFormat": "{{ua}}", "queryType": "instant", "refId": "A" }
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "expr": "topk(10, sum by (ua) (count_over_time({container=\"cie10_traefik\"} | regexp \"\\\"request_User-Agent\\\":\\\"(?P<ua>[^\\\"]*)\\\"\" | ua != \"\" [$__range])))",
+          "queryType": "instant",
+          "refId": "A"
+        }
       ],
-      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "palette-classic" } }, "overrides": [] },
-      "options": { "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true, "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Peticiones"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Peticiones",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ua"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "User-Agent"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "type": "table",
+      "title": "Top 10 User-Agent con 429 (rate limit)",
+      "id": 8,
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "expr": "topk(10, sum by (ua) (count_over_time({container=\"cie10_traefik\"} | json | DownstreamStatus=\"429\" | regexp \"\\\"request_User-Agent\\\":\\\"(?P<ua>[^\\\"]*)\\\"\" | ua != \"\" [$__range])))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Peticiones"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Peticiones",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ua"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "User-Agent"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      }
     },
     {
       "type": "logs",
       "title": "Últimas peticiones (User-Agent y ruta)",
-      "id": 8,
-      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 20 },
-      "datasource": { "type": "loki", "uid": "${loki}" },
+      "id": 9,
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki}"
+      },
       "targets": [
-        { "datasource": { "type": "loki", "uid": "${loki}" }, "expr": "{container=\"cie10_traefik\"} | json ua=\"request_User-Agent\" | line_format \"{{.ua}}  {{.RequestMethod}} {{.RequestPath}} {{.DownstreamStatus}}\"", "queryType": "range", "refId": "A" }
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "expr": "{container=\"cie10_traefik\"} | json | regexp \"\\\"request_User-Agent\\\":\\\"(?P<ua>[^\\\"]*)\\\"\" | ua != \"\" | line_format \"{{.ua}}  {{.RequestMethod}} {{.RequestPath}} {{.DownstreamStatus}}\"",
+          "queryType": "range",
+          "refId": "A"
+        }
       ],
-      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true }
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
     }
   ]
 }
