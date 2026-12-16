@@ -317,7 +317,7 @@ class TestSummarizeStreamConLLM:
         client, _ = cliente
 
         class SummarizerDeMentira:
-            def summarize_stream(self, text, system_prompt=None, user_prompt=None):
+            def summarize_stream(self, text, system_prompt=None, user_prompt=None, language=None):
                 yield "Hola "
                 yield "mundo"
 
@@ -329,11 +329,32 @@ class TestSummarizeStreamConLLM:
         assert tokens == "Hola mundo"
         assert lineas[-1] == {"done": True}
 
+    def test_reenvia_el_idioma_y_los_prompts_al_summarizer(self, cliente):
+        client, _ = cliente
+        recibido = {}
+
+        class SummarizerEspia:
+            def summarize_stream(self, text, system_prompt=None, user_prompt=None, language=None):
+                recibido.update(system=system_prompt, user=user_prompt, language=language)
+                yield "x"
+
+        main_module.summarizer = SummarizerEspia()
+        client.post(
+            "/summarize/stream",
+            json={
+                "text": "informe",
+                "system_prompt": "S",
+                "user_prompt": "U {text}",
+                "language": "English",
+            },
+        )
+        assert recibido == {"system": "S", "user": "U {text}", "language": "English"}
+
     def test_un_fallo_del_summarizer_se_reporta_y_aun_asi_cierra_el_stream(self, cliente):
         client, _ = cliente
 
         class SummarizerRoto:
-            def summarize_stream(self, text, system_prompt=None, user_prompt=None):
+            def summarize_stream(self, text, system_prompt=None, user_prompt=None, language=None):
                 yield "empieza"
                 raise RuntimeError("fallo a media generación")
 

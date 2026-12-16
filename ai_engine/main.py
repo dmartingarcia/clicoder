@@ -411,6 +411,7 @@ class SummarizeRequest(BaseModel):
     text: str
     system_prompt: str | None = None
     user_prompt: str | None = None
+    language: str | None = None
 
 
 def _version_modelo() -> str:
@@ -1146,6 +1147,7 @@ async def summarize_stream(request: SummarizeRequest):
                     text,
                     system_prompt=request.system_prompt,
                     user_prompt=request.user_prompt,
+                    language=request.language,
                 ):
                     loop.call_soon_threadsafe(queue.put_nowait, {"token": token})
             except Exception as exc:

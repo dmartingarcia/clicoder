@@ -232,6 +232,20 @@ class TestSummarizeStream:
         assert "Sistema override" in capturado["prompt"]
         assert s._system_prompt == SISTEMA
 
+    def test_pasa_el_idioma_y_las_paradas_al_modelo(self):
+        s = MedicalSummarizer("gemma3", "summary", SISTEMA, USUARIO)
+        capturado = {}
+
+        def llm_falso(prompt, **kw):
+            capturado["prompt"] = prompt
+            capturado["stop"] = kw["stop"]
+            return iter([{"choices": [{"text": "x"}]}])
+
+        s._llm = llm_falso
+        list(s.summarize_stream("texto", language="français"))
+        assert "Idioma obligatorio de la respuesta: français." in capturado["prompt"]
+        assert "<end_of_turn>" in capturado["stop"]
+
     def test_llama_a_load_si_no_esta_cargado(self, monkeypatch):
         s = MedicalSummarizer("gemma3", "summary", SISTEMA, USUARIO)
         llamado = {"n": 0}

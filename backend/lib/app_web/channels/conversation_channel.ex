@@ -640,12 +640,15 @@ defmodule AppWeb.ConversationChannel do
         _ -> {settings.prompt_summary, settings.user_prompt_summary}
       end
 
-    fill = fn tmpl ->
-      tmpl |> String.replace("{language}", language) |> String.replace("{text}", text)
-    end
+    fill = fn tmpl -> String.replace(tmpl, "{language}", language) end
 
     peticion = [
-      json: %{text: text, system_prompt: fill.(system_tmpl), user_prompt: fill.(user_tmpl)},
+      json: %{
+        text: text,
+        language: language,
+        system_prompt: fill.(system_tmpl),
+        user_prompt: fill.(user_tmpl)
+      },
       receive_timeout: 120_000,
       decode_body: false,
       into: fn {:data, chunk}, {req, resp} ->
