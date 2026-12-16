@@ -30,15 +30,15 @@ MODELS = {
     },
     "gemma4": {
         "repo": "ggml-org/gemma-4-E4B-it-GGUF",
-        "filename": "gemma-4-E4B-it-Q4_K_M.gguf",
+        "filename": "gemma-4-E4B-it-Q4_0.gguf",
         "display": "Gemma 4 E4B IT",
-        "size_gb": 2.5,
+        "size_gb": 4.3,
     },
     "gemma4-2b": {
         "repo": "ggml-org/gemma-4-E2B-it-GGUF",
-        "filename": "gemma-4-E2B-it-Q4_K_M.gguf",
+        "filename": "gemma-4-E2B-it-Q4_0.gguf",
         "display": "Gemma 4 E2B IT",
-        "size_gb": 1.3,
+        "size_gb": 2.7,
     },
     "phi4": {
         "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
