@@ -10,13 +10,13 @@ defmodule App.SummarizerSettings do
     - `{text}`    : informe clínico del paciente
     - `{language}`: idioma del usuario (ej. "español", "English"), interpolado por el backend
 
-  Modelos válidos: `"gemma3"` | `"gemma4"` | `"phi4"` | `"qwen"` | `"none"`
+  Modelos válidos: `"gemma3"` | `"gemma4"` | `"gemma4-2b"` | `"phi4"` | `"qwen"` | `"none"`
   Modos válidos:   `"summary"` | `"paraphrase"`
   """
 
   use Agent
 
-  @valid_models ~w(gemma3 gemma4 phi4 qwen none)
+  @valid_models ~w(gemma3 gemma4 gemma4-2b phi4 qwen none)
   @valid_modes ~w(summary paraphrase)
   @default_model "none"
   @default_mode "summary"
