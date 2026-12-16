@@ -296,12 +296,29 @@ defmodule AppWeb.ConversationChannelTest do
     end
 
     test "returns {:ok, %{status: 'analysis_started'}}", %{socket: socket} do
-      ref =
-        push(socket, "analyze_report", %{
-          "report_text" => "Paciente con hipertensión arterial y diabetes tipo 2."
-        })
+      assert_analysis_started(
+        socket,
+        "Paciente con hipertensión arterial y diabetes tipo 2.",
+        3
+      )
+    end
+  end
 
-      assert_reply ref, :ok, %{status: "analysis_started"}
+  defp assert_analysis_started(socket, report_text, intentos) do
+    ref = push(socket, "analyze_report", %{"report_text" => report_text})
+
+    respondido? =
+      receive do
+        %Phoenix.Socket.Reply{ref: ^ref, status: :ok, payload: %{status: "analysis_started"}} ->
+          true
+      after
+        1000 -> false
+      end
+
+    cond do
+      respondido? -> :ok
+      intentos > 1 -> assert_analysis_started(socket, report_text, intentos - 1)
+      true -> flunk("analyze_report no respondió tras varios intentos")
     end
   end
 

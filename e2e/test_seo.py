@@ -123,6 +123,51 @@ class TestArbol:
         pagina.get_by_text("Asma leve intermitente").first.wait_for()
 
 
+class TestFichaCompleta:
+    def test_la_barra_de_letras_enlaza_a_todo_el_catalogo_y_marca_la_actual(self, pagina):
+        pagina.goto(f"{FRONTEND}/codes/J45.2", wait_until="networkidle")
+        barra = pagina.get_by_role("navigation", name="Letras del catálogo")
+        enlaces = barra.get_by_role("link")
+        assert enlaces.count() == 26
+        assert enlaces.first.get_attribute("href") == "/codes/A"
+        assert enlaces.last.get_attribute("href") == "/codes/Z"
+        assert barra.locator("[aria-current=true]").inner_text() == "J"
+
+    def test_pulsar_una_letra_navega_a_la_pagina_de_esa_letra(self, pagina):
+        pagina.goto(f"{FRONTEND}/codes/J45.2", wait_until="networkidle")
+        pagina.get_by_role("navigation", name="Letras del catálogo").get_by_role(
+            "link", name="J", exact=True
+        ).click()
+        pagina.wait_for_url(re.compile(r"/codes/J$"))
+
+    def test_la_tarjeta_explica_el_codigo_con_sus_datos_y_enlaza_a_los_hermanos(self, pagina):
+        pagina.goto(f"{FRONTEND}/codes/J45.2", wait_until="networkidle")
+        texto = pagina.locator("main").inner_text()
+        assert "Es un código final" in texto
+        assert "Capítulo de enfermedades del sistema respiratorio (J00-J99)" in texto
+        for hermano in ("J45.3", "J45.9"):
+            enlace = pagina.get_by_role("link", name=hermano, exact=True).first
+            assert enlace.get_attribute("href") == f"/codes/{hermano}"
+
+    def test_los_grupos_de_edad_salen_siempre_y_avisan_si_ninguno_aplica(self, pagina):
+        pagina.goto(f"{FRONTEND}/codes/J45.2", wait_until="networkidle")
+        texto = pagina.locator("main").inner_text()
+        assert "GRUPOS DE EDAD" in texto.upper()
+        for grupo in ("Perinatal", "Pediátrico", "Maternidad", "Adulto"):
+            assert grupo in texto
+        assert "Sin grupo de edad específico." in texto
+
+    def test_la_ficha_se_traduce_al_cambiar_de_idioma(self, pagina):
+        pagina.add_init_script("localStorage.setItem('cie10_locale', 'en')")
+        pagina.goto(f"{FRONTEND}/codes/J45.2", wait_until="networkidle")
+        pagina.get_by_text("Age groups", exact=False).first.wait_for(timeout=15_000)
+        texto = pagina.locator("main").inner_text()
+        assert "This is a final code" in texto
+        assert "Chapter on diseases of the respiratory system (J00-J99)" in texto
+        assert "No specific age group." in texto
+        assert "cie10." not in texto
+
+
 class TestAntiScraping:
     def test_herramientas_de_scraping_reciben_403(self, pagina):
         for ua in ("curl/8.4.0", "python-requests/2.31.0", "Scrapy/2.11", ""):
@@ -141,6 +186,11 @@ class TestAntiScraping:
     def test_un_googlebot_falso_no_pasa(self, pagina):
         # La IP de este test no resuelve a *.googlebot.com: el UA por sí solo no basta.
         assert pedir("/codes/J45", ua=GOOGLEBOT).status_code == 403
+        pagina.goto(f"{FRONTEND}/codes/J45")
+
+    def test_un_bingbot_falso_no_pasa(self, pagina):
+        bing = "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"
+        assert pedir("/codes/J45", ua=bing).status_code == 403
         pagina.goto(f"{FRONTEND}/codes/J45")
 
     def test_un_navegador_real_pasa(self, pagina):
@@ -167,6 +217,21 @@ class TestLimiteDeRitmo:
             pedir("/codes/J45", ip=ip_propia)
         assert pedir("/codes/J45", ip=ip_propia).status_code == 429
         assert pedir("/codes/J45", ip=ip_nueva()).status_code == 200
+        pagina.goto(f"{FRONTEND}/codes/J45")
+
+    def test_con_cloudflare_la_cuota_es_por_el_visitante_y_no_por_el_tunel(self, pagina, ip_propia):
+        def pedir_via_cloudflare(visitante: str) -> int:
+            cabeceras = {
+                "User-Agent": NAVEGADOR,
+                "X-Forwarded-For": f"{visitante}, {ip_propia}",
+                "CF-Connecting-IP": visitante,
+            }
+            return requests.get(f"{FRONTEND}/codes/J45", headers=cabeceras, timeout=15).status_code
+
+        un_visitante = ip_nueva()
+        otro_visitante = ip_nueva()
+        assert [pedir_via_cloudflare(un_visitante) for _ in range(11)][-1] == 429
+        assert pedir_via_cloudflare(otro_visitante) == 200
         pagina.goto(f"{FRONTEND}/codes/J45")
 
     def test_un_usuario_logueado_tiene_su_propia_cuota_mas_holgada(
