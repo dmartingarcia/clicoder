@@ -27,7 +27,7 @@ class TestLanding:
         bloques = re.findall(r'application/ld\+json">(.*?)</script>', html, re.S)
         datos = json.loads(bloques[0])
         faq = next(d for d in datos if d["@type"] == "FAQPage")
-        assert len(faq["mainEntity"]) == 7
+        assert len(faq["mainEntity"]) == 8
         # Las respuestas del FAQ son contenido visible, no solo JSON-LD.
         expect(pagina.get_by_text("¿Qué es la CIE-10?")).to_be_visible()
 
@@ -36,7 +36,7 @@ class TestLanding:
         pregunta = pagina.get_by_text("¿Tengo que registrarme para usar Clicoder?")
         pregunta.scroll_into_view_if_needed()
         pregunta.click()
-        expect(pagina.get_by_text("No hace falta registrarse para usar el buscador de códigos")).to_be_visible()
+        expect(pagina.get_by_text("El buscador de códigos y la navegación por el catálogo son gratuitos")).to_be_visible()
 
     def test_el_buscador_publico_encuentra_codigos_y_enlaza_a_la_ficha(self, pagina):
         pagina.goto(f"{FRONTEND}/", wait_until="networkidle")
