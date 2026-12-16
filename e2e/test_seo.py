@@ -55,10 +55,10 @@ def meta(html: str, propiedad: str) -> str:
 class TestFichaIndexable:
     def test_la_ficha_se_sirve_con_metadatos_en_el_html(self, pagina):
         html = pedir("/codes/J45").text
-        assert "<title>J45 · Asma – Código CIE-10" in html
+        assert "<title>J45 Asma | CIE-10-ES" in html
         assert "Incluye" in meta(html, "description")
         assert re.search(r'<link rel="canonical" href="[^"]*/codes/J45"', html)
-        assert meta(html, "og:title").startswith("J45 · Asma")
+        assert meta(html, "og:title").startswith("J45 Asma")
         assert meta(html, "twitter:card") == "summary_large_image"
         assert "/codes/J45/opengraph-image" in meta(html, "og:image")
         pagina.goto(f"{FRONTEND}/codes/J45")
