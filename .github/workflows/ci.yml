@@ -347,6 +347,10 @@ jobs:
           echo '```' >> $GITHUB_STEP_SUMMARY
           sed -n '/^Name /,/passed/p' /tmp/ai-coverage.txt >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
+          echo '## Salida de pytest (ultimas 120 lineas)' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -n 120 /tmp/ai-coverage.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
 
   tfg:
     name: TFG, compila memoria
@@ -448,7 +452,17 @@ jobs:
           docker compose -f docker-compose.yml -f docker-compose.mock.yml -f docker-compose.mailpit.yml -f docker-compose.prod.yml -f docker-compose.ci.yml up -d --wait ai_engine backend frontend
 
       - name: Tests de extremo a extremo
-        run: make e2e-tests
+        run: |
+          set -o pipefail
+          make e2e-tests 2>&1 | sed -E 's/\x1b\[[0-9;]*[a-zA-Z]//g' | tee /tmp/e2e.txt
+
+      - name: Salida de pytest e2e → step summary
+        if: always()
+        run: |
+          echo '## Salida de pytest e2e (ultimas 120 lineas)' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -n 120 /tmp/e2e.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
 
       - name: Capturas de los e2e (artefacto)
         uses: actions/upload-artifact@v7
