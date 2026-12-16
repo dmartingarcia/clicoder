@@ -22,6 +22,7 @@ COMPOSE_DEV        = docker compose -f docker-compose.yml -f docker-compose.cpu.
 COMPOSE_DEV_GPU    = docker compose -f docker-compose.yml -f docker-compose.gpu.yml -f docker-compose.mailpit.yml -f docker-compose.dev.yml
 COMPOSE_PROD       = docker compose -f docker-compose.yml -f docker-compose.cpu.yml -f docker-compose.prod.yml
 COMPOSE_PROD_GPU   = docker compose -f docker-compose.yml -f docker-compose.gpu.yml -f docker-compose.prod.yml
+COMPOSE_DEPLOY     = $(if $(filter 1,$(GPU)),$(COMPOSE_PROD_GPU),$(COMPOSE_PROD))
 NETWORK            = clicoder
 BACKEND = $(COMPOSE) exec backend
 FRONTEND = $(COMPOSE) exec frontend
@@ -665,9 +666,10 @@ stop-monitoring: ## Detener stack de monitorización
 
 deploy: network-create prod-ports-check start-proxy start-monitoring ## Deploy completo. GPU=1 para GPU, TUNNEL=1 para Cloudflare Tunnel
 	@echo "$(BLUE)Desplegando CIE-10...$(NC)"
-	$(if $(filter 1,$(GPU)),$(COMPOSE_PROD_GPU),$(COMPOSE_PROD)) build frontend backend ai_engine
-	$(MAKE) backend-migrate
-	$(if $(filter 1,$(GPU)),$(COMPOSE_PROD_GPU),$(COMPOSE_PROD)) up -d db backend frontend ai_engine
+	$(COMPOSE_DEPLOY) build frontend backend ai_engine
+	$(COMPOSE_DEPLOY) up -d --wait db
+	$(COMPOSE_DEPLOY) run --rm --no-deps backend mix ecto.migrate
+	$(COMPOSE_DEPLOY) up -d db backend frontend ai_engine
 	$(if $(filter 1,$(TUNNEL)),$(MAKE) start-tunnel,)
 	@echo ""
 	@echo "$(GREEN)Deploy completado:$(NC)"

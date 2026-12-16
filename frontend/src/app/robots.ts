@@ -30,7 +30,6 @@ const BLOCKED_BOTS = [
   'cohere-ai',
   'Meta-ExternalAgent',
   'FacebookBot',
-  'Bingbot',
   'YandexBot',
   'Baiduspider',
 ];

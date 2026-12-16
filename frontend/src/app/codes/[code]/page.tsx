@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getCode, getChildren, getAncestorEntries } from '@/lib/cie10-server';
-import { buildDescription, buildTitle, TYPE_LABEL_ES } from '@/lib/seo';
+import { getCode, getChildren, getAncestorEntries, getTranslator } from '@/lib/cie10-server';
+import {
+  buildAbout,
+  buildDescription,
+  buildTitle,
+  chapterFor,
+  firstVariant,
+  TYPE_LABEL_ES,
+} from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
 import { CodeDetail } from '@/components/CodeDetail';
 
@@ -16,7 +23,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'Código no encontrado', robots: { index: false } };
   }
   const title = buildTitle(code, entry);
-  const description = buildDescription(code, entry, kids.children);
+  const tr = await getTranslator('es');
+  const ch = entry?.type === 'diagnosis' ? chapterFor(code) : null;
+  const description = buildDescription(
+    code,
+    entry,
+    kids.children,
+    ch && tr ? tr(`cie10.chapter_${ch.id}`) : null
+  );
   const url = `/codes/${code}`;
   return {
     title,
@@ -36,14 +50,23 @@ export default async function CodePage({ params }: Props) {
   ]);
   if (!entry && kids.children.length === 0) notFound();
 
+  const tr = await getTranslator('es');
+  const parent = ancestors.length > 0 ? ancestors[ancestors.length - 1] : null;
+  const siblings = parent
+    ? (await getChildren(parent.code).catch(() => ({ children: [] }))).children
+        .filter((c) => c.code !== code)
+        .slice(0, 8)
+        .map((c) => ({ code: c.code, description: c.description ?? null }))
+    : [];
+
   const url = `${SITE_URL}/codes/${code}`;
   const jsonLd = [
     {
       '@context': 'https://schema.org',
       '@type': 'MedicalCode',
-      name: entry?.description ?? `Categoría ${code}`,
+      name: entry ? firstVariant(entry.description) : `Categoría ${code}`,
       codeValue: code,
-      codingSystem: 'ICD-10',
+      codingSystem: 'CIE-10-ES',
       url,
       ...(entry ? { description: `${TYPE_LABEL_ES[entry.type]} CIE-10 ${code}` } : {}),
     },
@@ -66,7 +89,29 @@ export default async function CodePage({ params }: Props) {
         // '<' escapado para que el contenido no pueda cerrar la etiqueta <script>
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <CodeDetail code={code} entry={entry} initialChildren={kids.children} ancestors={ancestors} />
+      <CodeDetail
+        code={code}
+        entry={entry}
+        initialChildren={kids.children}
+        ancestors={ancestors}
+        about={
+          tr
+            ? buildAbout(
+                code,
+                entry,
+                {
+                  parent,
+                  children: kids.children.map((c) => ({
+                    code: c.code,
+                    description: c.description ?? null,
+                  })),
+                },
+                tr
+              )
+            : null
+        }
+        related={siblings}
+      />
     </>
   );
 }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { Cie10Result, Cie10Child } from '@/lib/cie10';
 import { CodeTree, type TreeAncestor } from '@/components/CodeTree';
 import { useI18n } from '@/contexts/I18nContext';
+import { buildAbout } from '@/lib/seo';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import {
@@ -30,11 +31,14 @@ const TYPE_ICONS = {
 function MetaRow({
   label,
   value,
+  always = false,
 }: {
   label: string;
   value: string | number | boolean | null | undefined;
+  always?: boolean;
 }) {
-  if (value === null || value === undefined || value === '' || value === false) return null;
+  if (!always && (value === null || value === undefined || value === '' || value === false))
+    return null;
   return (
     <div className="flex gap-2 py-1 border-b border-gray-100 last:border-0 text-sm">
       <span className="text-gray-500 w-40 shrink-0">{label}</span>
@@ -46,16 +50,21 @@ function MetaRow({
 function DiagnosisDetail({ meta }: { meta: Record<string, unknown> }) {
   const { t } = useI18n();
   const flag = (v: unknown) => (v === true ? '✓' : null);
+  const mark = (v: unknown) => (v === true ? '✓' : '✗');
+  const ages = [meta.perinatal, meta.pediatric, meta.maternity, meta.adult];
   return (
     <div>
       <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">
         {t('cie10.age_groups')}
       </h2>
       <div className="bg-white rounded-lg p-3 space-y-0">
-        <MetaRow label={t('cie10.perinatal')} value={flag(meta.perinatal)} />
-        <MetaRow label={t('cie10.pediatric')} value={flag(meta.pediatric)} />
-        <MetaRow label={t('cie10.maternity')} value={flag(meta.maternity)} />
-        <MetaRow label={t('cie10.adult')} value={flag(meta.adult)} />
+        <MetaRow label={t('cie10.perinatal')} value={mark(meta.perinatal)} always />
+        <MetaRow label={t('cie10.pediatric')} value={mark(meta.pediatric)} always />
+        <MetaRow label={t('cie10.maternity')} value={mark(meta.maternity)} always />
+        <MetaRow label={t('cie10.adult')} value={mark(meta.adult)} always />
+        {!ages.some((v) => v === true) && (
+          <p className="pt-2 text-xs text-gray-500">{t('cie10.age_none')}</p>
+        )}
         <MetaRow label={t('cie10.exclusive_gender')} value={meta.exclusive_gender as string} />
         <MetaRow label={t('cie10.poa_exempt')} value={flag(meta.poa_exempt)} />
         <MetaRow label={t('cie10.no_principal')} value={flag(meta.no_principal)} />
@@ -136,10 +145,33 @@ interface CodeDetailProps {
   entry: Cie10Result | null;
   initialChildren: Cie10Child[];
   ancestors: TreeAncestor[];
+  about?: string | null;
+  related?: TreeAncestor[];
 }
 
-export function CodeDetail({ code, entry, initialChildren: children, ancestors }: CodeDetailProps) {
-  const { t } = useI18n();
+export function CodeDetail({
+  code,
+  entry,
+  initialChildren: children,
+  ancestors,
+  about,
+  related = [],
+}: CodeDetailProps) {
+  const { t, locale, ready } = useI18n();
+
+  const translated = ready && t('cie10.about_leaf') !== 'cie10.about_leaf';
+  const aboutText =
+    locale === 'es' || !translated
+      ? about
+      : buildAbout(
+          code,
+          entry,
+          {
+            parent: ancestors.length > 0 ? ancestors[ancestors.length - 1] : null,
+            children: children.map((c) => ({ code: c.code, description: c.description ?? null })),
+          },
+          t
+        );
 
   const colorClass = entry
     ? (TYPE_COLORS[entry.type] ?? 'border-l-gray-300 bg-gray-50')
@@ -209,6 +241,28 @@ export function CodeDetail({ code, entry, initialChildren: children, ancestors }
                 <p className="text-sm text-gray-600 mt-1">{t('cie10.category')}</p>
               </div>
             </div>
+          </Card>
+        )}
+
+        {aboutText && (
+          <Card className="p-4">
+            <p className="text-sm text-gray-600 leading-relaxed">{aboutText}</p>
+            {related.length > 0 && (
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {related.map((r) => (
+                  <li key={r.code}>
+                    <Link
+                      href={`/codes/${r.code}`}
+                      prefetch={false}
+                      title={r.description ?? undefined}
+                      className="font-mono text-xs text-gray-700 bg-gray-100 hover:bg-gray-200 rounded px-2 py-1"
+                    >
+                      {r.code}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
         )}
 

@@ -25,6 +25,30 @@ export const getChildren = cache(async (code: string): Promise<Cie10ChildrenResu
   return res.json();
 });
 
+type Dictionary = Record<string, Record<string, string>>;
+
+const getDictionary = cache(async (locale: string): Promise<Dictionary | null> => {
+  try {
+    const res = await request(`/translations/${locale}`);
+    return res.ok ? ((await res.json()) as Dictionary) : null;
+  } catch {
+    return null;
+  }
+});
+
+/** Traductor del servidor: null si el backend no responde o el diccionario no trae las frases de las fichas (se omite el texto en vez de mostrar claves). */
+export async function getTranslator(
+  locale: string
+): Promise<((key: string, vars?: Record<string, string | number>) => string) | null> {
+  const dict = await getDictionary(locale);
+  if (!dict?.cie10?.about_leaf) return null;
+  return (key, vars) => {
+    const [ns, ...rest] = key.split('.');
+    const value = dict[ns]?.[rest.join('.')] ?? key;
+    return vars ? value.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`)) : value;
+  };
+}
+
 export interface AncestorEntry {
   code: string;
   description: string | null;

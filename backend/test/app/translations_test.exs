@@ -97,6 +97,69 @@ defmodule App.TranslationsTest do
       end
     end
 
+    test "los textos de las fichas llevan los mismos marcadores en todos los idiomas" do
+      texts = fn locale ->
+        {:ok, data} =
+          YamlElixir.read_from_file(Application.app_dir(:app, "priv/translations/#{locale}.yml"))
+
+        data["cie10"]
+        |> Enum.filter(fn {k, _} -> String.starts_with?(k, "about_") end)
+        |> Map.new()
+      end
+
+      placeholders = fn text ->
+        ~r/\{(\w+)\}/
+        |> Regex.scan(text, capture: :all_but_first)
+        |> List.flatten()
+        |> Enum.sort()
+      end
+
+      expected = %{
+        "about_parent" => ["parent"],
+        "about_children_one" => ["sample"],
+        "about_children_many" => ["count", "more", "sample"],
+        "about_chapter" => ["chapter", "range"],
+        "about_leaf" => [],
+        "about_more" => [],
+        "about_no_principal" => [],
+        "about_poa_exempt" => [],
+        "about_gender_f" => [],
+        "about_gender_m" => [],
+        "about_maternity" => []
+      }
+
+      for locale <- @locales do
+        found = texts.(locale)
+        assert Map.keys(found) |> Enum.sort() == Map.keys(expected) |> Enum.sort()
+
+        for {key, vars} <- expected do
+          assert placeholders.(found[key]) == vars,
+                 "#{locale}: #{key} debe llevar exactamente #{inspect(vars)}"
+        end
+      end
+    end
+
+    test "hay un nombre de capítulo por cada uno de los 22 capítulos, traducido" do
+      for n <- 1..22, locale <- @locales do
+        key = "cie10.chapter_#{n}"
+        value = Translations.t(locale, key)
+        refute value == key, "falta #{key} en #{locale}"
+
+        if locale != "es" and n not in [2],
+          do: refute(value == Translations.t("es", key), "#{key} sin traducir en #{locale}")
+      end
+    end
+
+    test "las frases de las fichas están traducidas, no copiadas del español" do
+      keys = ~w(about_parent about_children_one about_children_many about_leaf about_no_principal
+                about_poa_exempt about_gender_f about_gender_m about_maternity about_chapter)
+
+      for key <- keys, locale <- @locales -- ["es"] do
+        refute Translations.t(locale, "cie10." <> key) == Translations.t("es", "cie10." <> key),
+               "cie10.#{key} sin traducir en #{locale}"
+      end
+    end
+
     defp flatten(map, prefix) when is_map(map) do
       Enum.flat_map(map, fn {k, v} ->
         flatten(v, if(prefix == "", do: k, else: prefix <> "." <> k))
