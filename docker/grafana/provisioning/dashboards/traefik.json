@@ -98,6 +98,29 @@
       ],
       "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "palette-classic" } }, "overrides": [] },
       "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "type": "bargauge",
+      "title": "Top 10 User-Agent",
+      "id": 7,
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 20 },
+      "datasource": "Loki",
+      "targets": [
+        { "datasource": "Loki", "expr": "topk(10, sum by (ua) (count_over_time({container=\"cie10_traefik\"} | json ua=\"request_User-Agent\" [$__range])))", "legendFormat": "{{ua}}", "queryType": "instant", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "palette-classic" } }, "overrides": [] },
+      "options": { "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true, "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "type": "logs",
+      "title": "Últimas peticiones (User-Agent y ruta)",
+      "id": 8,
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 20 },
+      "datasource": "Loki",
+      "targets": [
+        { "datasource": "Loki", "expr": "{container=\"cie10_traefik\"} | json ua=\"request_User-Agent\" | line_format \"{{.ua}}  {{.RequestMethod}} {{.RequestPath}} {{.DownstreamStatus}}\"", "queryType": "range", "refId": "A" }
+      ],
+      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true }
     }
   ]
 }
