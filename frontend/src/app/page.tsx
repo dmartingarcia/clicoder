@@ -10,9 +10,9 @@ import { LandingSearch } from '@/components/landing/LandingSearch';
 import { Logo } from '@/components/Logo';
 import './landing.css';
 
-const TITLE = 'Clicoder · Códigos CIE-10 a partir de tus informes clínicos';
+const TITLE = 'Clicoder · Codificación clínica CIE-10-ES con IA a partir de tus informes';
 const DESCRIPTION =
-  'Adjunta un informe clínico y obtén los diagnósticos CIE-10-ES sugeridos y un resumen del informe. Tú validas o rechazas cada código, con historial. Consulta el catálogo gratis, sin registrarte.';
+  'Codificación clínica en España: adjunta un informe y obtén los diagnósticos CIE-10-ES sugeridos y un resumen. Tú validas cada código. Consulta el catálogo CIE-10-ES gratis, sin registrarte.';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

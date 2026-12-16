@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { Cie10Result, Cie10Child } from '@/lib/cie10';
 import { CodeTree, type TreeAncestor } from '@/components/CodeTree';
 import { useI18n } from '@/contexts/I18nContext';
+import { buildAbout } from '@/lib/seo';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import {
@@ -136,10 +137,32 @@ interface CodeDetailProps {
   entry: Cie10Result | null;
   initialChildren: Cie10Child[];
   ancestors: TreeAncestor[];
+  about?: string | null;
+  related?: TreeAncestor[];
 }
 
-export function CodeDetail({ code, entry, initialChildren: children, ancestors }: CodeDetailProps) {
-  const { t } = useI18n();
+export function CodeDetail({
+  code,
+  entry,
+  initialChildren: children,
+  ancestors,
+  about,
+  related = [],
+}: CodeDetailProps) {
+  const { t, locale, ready } = useI18n();
+
+  const aboutText =
+    locale === 'es' || !ready
+      ? about
+      : buildAbout(
+          code,
+          entry,
+          {
+            parent: ancestors.length > 0 ? ancestors[ancestors.length - 1] : null,
+            children: children.map((c) => ({ code: c.code, description: c.description ?? null })),
+          },
+          t
+        );
 
   const colorClass = entry
     ? (TYPE_COLORS[entry.type] ?? 'border-l-gray-300 bg-gray-50')
@@ -209,6 +232,28 @@ export function CodeDetail({ code, entry, initialChildren: children, ancestors }
                 <p className="text-sm text-gray-600 mt-1">{t('cie10.category')}</p>
               </div>
             </div>
+          </Card>
+        )}
+
+        {aboutText && (
+          <Card className="p-4">
+            <p className="text-sm text-gray-600 leading-relaxed">{aboutText}</p>
+            {related.length > 0 && (
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {related.map((r) => (
+                  <li key={r.code}>
+                    <Link
+                      href={`/codes/${r.code}`}
+                      prefetch={false}
+                      title={r.description ?? undefined}
+                      className="font-mono text-xs text-gray-700 bg-gray-100 hover:bg-gray-200 rounded px-2 py-1"
+                    >
+                      {r.code}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
         )}
 
