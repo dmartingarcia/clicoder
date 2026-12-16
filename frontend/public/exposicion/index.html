@@ -43,6 +43,7 @@ p,li{font-size:31px;line-height:1.42;color:var(--body)}
 .step.show{opacity:1;transform:none}
 .clef{opacity:0;transition:opacity .5s}.slide:has(.codiesp.show) .clef{opacity:1}
 img.shot{width:100%;border-radius:20px;border:1px solid var(--line);box-shadow:0 30px 80px #000a}
+body.demo-on .foot{display:none}
 .foot{position:absolute;left:120px;right:120px;bottom:34px;display:flex;justify-content:space-between;font-size:20px;color:#86a6aa}
 #help{position:fixed;inset:0;z-index:40;background:#000c;display:none;align-items:center;justify-content:center;font:22px/1.9 system-ui;color:#fff}
 #help.on{display:flex}
@@ -199,6 +200,7 @@ h3 .ic{margin-right:12px;font-size:.95em}
 .bl.s li{font-size:26px}
 .bl.l li{font-size:34px;margin-bottom:22px;padding-left:34px}
 .prod .card .bl{margin-top:4px}
+.prod .card .bl{text-align:center}.prod .card .bl li{padding-left:0}.prod .card .bl li::before{display:none}
 .neg.lg .bl li{font-size:30px}
 .meth{display:grid;grid-template-columns:1fr 1fr;gap:32px}
 .meth .card{padding:38px 42px;display:flex;flex-direction:column}
@@ -235,8 +237,8 @@ h3 .ic{margin-right:12px;font-size:.95em}
 .eng{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:14px;padding:26px 28px}
 .eng .ib{width:72px;height:72px;font-size:40px;border-radius:20px}
 .eng h3{font-size:32px}.eng p{font-size:24px}
-.eng.xl{padding:40px 34px;gap:20px;align-items:center;justify-content:flex-start;text-align:center}
-.eng.xl .ib{width:92px;height:92px;font-size:52px;border-radius:24px}
+.eng.xl{padding:24px 28px;gap:10px;align-items:center;justify-content:flex-start;text-align:center}
+.eng.xl .ib{width:56px;height:56px;font-size:32px;border-radius:16px}
 .eng.xl h3{font-size:38px}.eng.xl p{font-size:28px}
 </style>
 </head>
@@ -260,13 +262,13 @@ h3 .ic{margin-right:12px;font-size:.95em}
   <div class="kicker">Contexto</div>
   <h2>Qué es <span class="grad">codificar</span> y por qué hace falta</h2>
   <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:40px">
-    <div class="step" style="display:flex;align-items:center;justify-content:center;gap:34px">
+    <div style="display:flex;flex-direction:column;gap:40px"><div style="display:flex;align-items:center;justify-content:center;gap:34px">
       <div class="card" style="padding:30px 40px;text-align:center"><div class="mut" style="font-size:24px;margin-bottom:8px">Lo que escribe el médico</div><div style="font-size:36px">«Infarto agudo de miocardio»</div></div>
       <svg class="ic ar" style="width:64px;height:64px"><use href="#i-arrow"/></svg>
       <div class="card" style="padding:30px 40px;text-align:center"><div class="mut" style="font-size:24px;margin-bottom:8px">Código oficial CIE-10</div><div class="big grad" style="font-size:72px">I21</div></div>
     </div>
-    <p class="step" style="margin:0;text-align:center;font-size:34px"><b>Codificar</b> es traducir el diagnóstico en texto libre a un código normalizado que <b class="amb">se puede contar y analizar</b>.</p>
-    <div class="step" style="text-align:center"><p style="margin:0 0 16px;font-size:32px">Con los códigos se puede <b class="amb">conocer y anticipar</b>:</p><div class="chips" style="margin:0"><span class="pill c">Estado de la población</span><span class="pill c">Demanda futura</span><span class="pill c">Listas y tiempos de espera</span><span class="pill c">Personal</span><span class="pill c">Material</span></div></div>
+    <p style="margin:0;text-align:center;font-size:34px"><b>Codificar</b> es traducir el diagnóstico en texto libre a un código normalizado que <b class="amb">se puede contar y analizar</b>.</p></div>
+    <div style="text-align:center"><p style="margin:0 0 16px;font-size:32px">Con los códigos se puede <b class="amb">conocer y anticipar</b>:</p><div class="chips" style="margin:0"><span class="pill c">Estado de la población</span><span class="pill c">Demanda futura</span><span class="pill c">Listas y tiempos de espera</span><span class="pill c">Personal</span><span class="pill c">Material</span></div></div>
   </div>
 </section>
 
@@ -288,7 +290,7 @@ h3 .ic{margin-right:12px;font-size:.95em}
   <h2>Qué incluye el <span class="grad">prototipo</span></h2>
   <div class="row grow" style="align-items:stretch;margin-bottom:20px">
     <div class="card grow step" style="display:flex;flex-direction:column;justify-content:center;padding:48px 52px"><h3 class="ok" style="font-size:44px"><svg class="ic "><use href="#i-check"/></svg>Dentro del alcance</h3>
-      <ul class="list" style="margin-top:26px"><li style="font-size:36px;margin-bottom:22px">Clasificador multilabel (BERT)<div class="mut" style="font-size:26px;line-height:1.35;margin-top:8px">Un mismo informe puede llevar varios códigos a la vez (hipertensión + diabetes + insuficiencia renal), elegidos entre 1.767 posibles: <i>extreme multi-label</i></div></li><li style="font-size:36px;margin-bottom:22px">API REST de inferencia y backend con trazabilidad</li><li style="font-size:36px;margin-bottom:22px">Módulo de resumen con LLM ligero</li><li style="font-size:36px">Interfaz web</li></ul></div>
+      <ul class="list" style="margin-top:26px"><li style="font-size:36px;margin-bottom:22px">Clasificador multilabel (BERT)<div class="mut" style="font-size:26px;line-height:1.35;margin-top:8px">Un mismo informe puede llevar varios códigos a la vez (hipertensión + diabetes + insuficiencia renal), elegidos entre todos los posibles: <i>extreme multi-label</i></div></li><li style="font-size:36px;margin-bottom:22px">API REST de inferencia y backend con trazabilidad</li><li style="font-size:36px;margin-bottom:22px">Módulo de resumen con LLM ligero</li><li style="font-size:36px">Interfaz web</li></ul></div>
     <div class="card grow step" style="display:flex;flex-direction:column;justify-content:center;padding:48px 52px"><h3 class="bad" style="font-size:44px"><svg class="ic "><use href="#i-x"/></svg>Fuera de alcance</h3>
       <ul class="list" style="margin-top:26px"><li style="font-size:36px;margin-bottom:76px">Procedimientos (<span class="nb">CIE-10-ES-PCS</span>)<div class="mut" style="font-size:26px;line-height:1.35;margin-top:8px">Solo diagnósticos CIE-10</div></li><li style="font-size:36px;margin-bottom:76px">Uso clínico certificado<div class="mut" style="font-size:26px;line-height:1.35;margin-top:8px">Solo es un prototipo</div></li><li style="font-size:36px">Medir el ahorro de tiempo real<div class="mut" style="font-size:26px;line-height:1.35;margin-top:8px">Sin métricas al ser prototipo</div></li></ul></div>
   </div>
@@ -298,10 +300,10 @@ h3 .ic{margin-right:12px;font-size:.95em}
   <div class="kicker">Objetivo y producto</div>
   <h2>Un asistente que <span class="grad">propone</span>; la persona <span class="amb">decide</span></h2>
   <div class="grow" style="display:flex;align-items:center"><div class="prod" style="width:100%">
-    <div class="card step" style="text-align:left"><div class="ib a"><svg class="ic "><use href="#i-cpu"/></svg></div><h3 style="text-align:center">Propone</h3><ul class="bl"><li>Códigos CIE-10-ES</li></ul></div>
-    <div class="card step" style="text-align:left"><div class="ib "><svg class="ic "><use href="#i-search"/></svg></div><h3 style="text-align:center">Justifica</h3><ul class="bl"><li>Resalta las palabras clave del informe</li></ul></div>
-    <div class="card step" style="text-align:left"><div class="ib o"><svg class="ic "><use href="#i-pen"/></svg></div><h3 style="text-align:center">Resume</h3><ul class="bl"><li>Resume el informe</li></ul></div>
-    <div class="card step" style="text-align:left"><div class="ib "><svg class="ic "><use href="#i-scale"/></svg></div><h3 style="text-align:center">Registra</h3><ul class="bl"><li>Validas o rechazas</li></ul></div>
+    <div class="card step" style="text-align:center"><div class="ib a"><svg class="ic "><use href="#i-cpu"/></svg></div><h3 style="text-align:center">Propone</h3><ul class="bl"><li>Códigos CIE-10-ES</li></ul></div>
+    <div class="card step" style="text-align:center"><div class="ib "><svg class="ic "><use href="#i-search"/></svg></div><h3 style="text-align:center">Justifica</h3><ul class="bl"><li>Resalta las palabras clave del informe</li></ul></div>
+    <div class="card step" style="text-align:center"><div class="ib o"><svg class="ic "><use href="#i-pen"/></svg></div><h3 style="text-align:center">Resume</h3><ul class="bl"><li>Resume el informe</li></ul></div>
+    <div class="card step" style="text-align:center"><div class="ib "><svg class="ic "><use href="#i-scale"/></svg></div><h3 style="text-align:center">Registra</h3><ul class="bl"><li>Validas o rechazas</li></ul></div>
     <div class="step" style="grid-column:2/4;text-align:center;border:2px solid var(--cyan);border-radius:22px;padding:18px 24px;background:#2fe0cf14"><div style="font-size:40px;font-weight:800" class="grad">Justifica + Resume = Explicabilidad</div><div class="mut" style="font-size:26px;margin-top:6px">La IA no solo da un código: explica por qué</div></div>
   </div></div>
   <p class="step" style="text-align:center;font-size:34px;margin-bottom:6px;color:var(--mut)">La IA acelera el trabajo. <b class="amb">La responsabilidad sigue siendo humana.</b></p>
@@ -347,7 +349,7 @@ h3 .ic{margin-right:12px;font-size:.95em}
         <div style="display:flex;justify-content:space-between;font-size:32px"><span>F17.210 · Nicotina</span><b class="ok">Sí</b></div>
         <div style="display:flex;justify-content:space-between;font-size:32px"><span>E11.9 · Diabetes 2</span><b class="ok">Sí</b></div>
         <div style="display:flex;justify-content:space-between;font-size:32px"><span>J45.9 · Asma</span><b class="bad">No</b></div>
-        <div class="mut" style="font-size:28px">… y así hasta 1.767</div></div>
+        <div class="mut" style="font-size:28px">…</div></div>
     </div>
     <p class="step" style="margin:0;text-align:center;font-size:36px"><b class="grad">Multilabel</b>: no hay un número fijo de códigos, ¿cuántos mostrar? <b class="amb">¿Cómo medimos si acierta?</b></p>
   </div>
@@ -382,7 +384,7 @@ h3 .ic{margin-right:12px;font-size:.95em}
   <div class="kicker">Iteraciones y optimizaciones · 1 de 2</div>
   <h2>Cinco mejoras que <span class="grad">sí funcionaron</span></h2>
   <div class="row grow">
-    <div class="col" style="width:800px"><div class="card eng" style="flex:1;flex-direction:row;align-items:center;gap:20px;padding:14px 24px"><div class="ib sm o" style="margin:0"><svg class="ic"><use href="#i-search"/></svg></div><div><h3 style="font-size:30px">Preentr. CIE-10</h3><p style="font-size:24px">Leer el catálogo antes · <b>+10 pts</b></p></div></div><div class="card eng" style="flex:1;flex-direction:row;align-items:center;gap:20px;padding:14px 24px"><div class="ib sm o" style="margin:0"><svg class="ic"><use href="#i-file"/></svg></div><div><h3 style="font-size:30px">Snippets</h3><p style="font-size:24px">10.000 fragmentos de informes con su código · <b>+4 pts</b></p></div></div><div class="card eng" style="flex:1;flex-direction:row;align-items:center;gap:20px;padding:14px 24px"><div class="ib sm o" style="margin:0"><svg class="ic"><use href="#i-arrow"/></svg></div><div><h3 style="font-size:30px">LROnPlateau</h3><p style="font-size:24px">Pasos más finos al estancarse · <b>+0,5 pts</b></p></div></div><div class="card eng" style="flex:1;flex-direction:row;align-items:center;gap:20px;padding:14px 24px"><div class="ib sm o" style="margin:0"><svg class="ic"><use href="#i-check"/></svg></div><div><h3 style="font-size:30px">Smoothing + capas</h3><p style="font-size:24px">Menos exceso de confianza, ajuste por partes · <b>+1 pt</b></p></div></div><div class="card eng" style="flex:1;flex-direction:row;align-items:center;gap:20px;padding:14px 24px"><div class="ib sm o" style="margin:0"><svg class="ic"><use href="#i-book"/></svg></div><div><h3 style="font-size:30px">Consist. jerárquica</h3><p style="font-size:24px">Consistencia entre padres e hijos · <b>+0,5 pts</b></p></div></div></div>
+    <div class="col" style="width:800px"><div class="card eng" style="flex:1;flex-direction:row;align-items:center;gap:20px;padding:14px 24px"><div class="ib sm o" style="margin:0"><svg class="ic"><use href="#i-search"/></svg></div><div><h3 style="font-size:30px">Preentr. CIE-10</h3><p style="font-size:24px">Leer el catálogo antes · <b>+10 pts</b></p></div></div><div class="card eng" style="flex:1;flex-direction:row;align-items:center;gap:20px;padding:14px 24px"><div class="ib sm o" style="margin:0"><svg class="ic"><use href="#i-file"/></svg></div><div><h3 style="font-size:30px">Snippets</h3><p style="font-size:24px">10.000 fragmentos de informes con su código · <b>+4 pts</b></p></div></div><div class="card eng" style="flex:1;flex-direction:row;align-items:center;gap:20px;padding:14px 24px"><div class="ib sm o" style="margin:0"><svg class="ic"><use href="#i-arrow"/></svg></div><div><h3 style="font-size:30px">LROnPlateau</h3><p style="font-size:24px">Pasos más finos al estancarse · <b>+0,5 pts</b></p></div></div><div class="card eng" style="flex:1;flex-direction:row;align-items:center;gap:20px;padding:14px 24px"><div class="ib sm o" style="margin:0"><svg class="ic"><use href="#i-check"/></svg></div><div><h3 style="font-size:30px">Smoothing + capas</h3><p style="font-size:24px"><i>Smoothing</i>: correcto = 0,9 y no 1, generaliza mejor<br><i>Capas</i>: 4 de 24, +4 cada 30 épocas · <b>+1 pt</b></p></div></div><div class="card eng" style="flex:1;flex-direction:row;align-items:center;gap:20px;padding:14px 24px"><div class="ib sm o" style="margin:0"><svg class="ic"><use href="#i-book"/></svg></div><div><h3 style="font-size:30px">Consist. jerárquica</h3><p style="font-size:24px">Consistencia entre padres e hijos · <b>+0,5 pts</b></p></div></div></div>
     <div class="card grow " style="display:flex;flex-direction:column;justify-content:center;padding:26px 22px"><h3 style="font-size:32px;margin-bottom:6px">De 0,33 a 0,49: lo que aporta cada técnica</h3><p class="mut" style="font-size:24px;margin-bottom:18px">F1 en validación al añadir técnicas de izquierda a derecha. El mayor salto: <b class="amb">preentrenar con textos CIE-10</b>.</p><img class="shot" src="/exposicion/assets/tfg_waterfall.png" alt="Contribución acumulada de cada técnica"></div>
   </div>
   <p class="mut" style="font-size:20px;margin-top:14px">Puntos de F1 en validación (0,327 → 0,489)</p>
@@ -494,9 +496,9 @@ h3 .ic{margin-right:12px;font-size:.95em}
     <div class="grid4 step"><div class="card eng xl"><div class="ib sm a"><svg class="ic "><use href="#i-search"/></svg></div><div><h3>SEO técnico</h3><p>Sitemap, robots y JSON-LD por código</p></div></div><div class="card eng xl"><div class="ib sm "><svg class="ic "><use href="#i-scale"/></svg></div><div><h3>Legal y cookies</h3><p>Aviso legal, privacidad y cookies</p></div></div><div class="card eng xl"><div class="ib sm "><svg class="ic "><use href="#i-monitor"/></svg></div><div><h3>Accesibilidad</h3><p>Contraste WCAG 2.2 AA verificado con tests y etiquetas ARIA</p></div></div><div class="card eng xl"><div class="ib sm o"><svg class="ic "><use href="#i-globe"/></svg></div><div><h3>Multilingüe</h3><p>i18n con 5 traducciones</p></div></div></div>
   </div>
 </section>
-<section class="slide" style="padding:22px 60px 24px">
+<section class="slide" id="demoslide" style="padding:12px 20px">
   <div class="chips demo-chips" id="demochips" style="margin:0"></div>
-  <div class="demo-stage" id="demostage"><div class="demo-label"><b>Demo</b><span>La aplicación en funcionamiento</span></div><div class="demo-wrap" id="demowrap"><video id="demo" muted src="/exposicion/demo.mp4" poster="/exposicion/assets/04-codigos-propuestos.png" controls preload="metadata" style="height:924px;width:auto;max-width:100%"></video></div></div>
+  <div class="demo-stage" id="demostage"><div class="demo-label"><b>Demo</b><span>La aplicación en funcionamiento</span></div><div class="demo-wrap" id="demowrap"><video id="demo" muted src="/exposicion/demo.mp4" poster="/exposicion/assets/04-codigos-propuestos.png" controls preload="metadata" style="height:1056px;width:auto;max-width:100%"></video></div></div>
 </section>
 <section class="slide">
   <div class="kicker">Conclusiones</div>
@@ -608,7 +610,7 @@ function go(n,keep){
   if(i!==n){resetBars(slides[i]);const v=slides[i].querySelector('video');if(v)v.pause();demoOut()}
   if(i!==n){spent[i]+=Math.max(0,elapsed-slideE0);visited[i]=true}
   i=n;
-  const vv=s.querySelector('video');if(vv){demoIn(keep)}
+  document.body.classList.toggle('demo-on',s.id==='demoslide');const vv=s.querySelector('video');if(vv){demoIn(keep)}
   steps(s).forEach(e=>e.classList.toggle('show',!!keep));
   if(s.querySelector('.br')){resetBars(s);animBars(s)}
   if(!keep)s.querySelectorAll('.big').forEach(el=>{if(!steps(s).includes(el.closest('.step')))counter(el)});
