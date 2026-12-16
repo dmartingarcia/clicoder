@@ -7,14 +7,15 @@ defmodule AppWeb.Plugs.RequireAuth do
 
   def call(conn, _opts) do
     with ["Bearer " <> token] <- get_req_header(conn, "authorization"),
-         {:ok, user_id} <-
-           Phoenix.Token.verify(AppWeb.Endpoint, "user auth", token, max_age: 3_600) do
+         {:ok, user_id, started_at} <- AppWeb.SessionToken.verify(token) do
       # Solo el id llega a Sentry: correo e IP se filtran aparte y el id basta para localizar la cuenta.
       if Code.ensure_loaded?(Sentry.Context) do
         Sentry.Context.set_user_context(%{id: user_id})
       end
 
-      assign(conn, :current_user_id, user_id)
+      conn
+      |> assign(:current_user_id, user_id)
+      |> assign(:session_started_at, started_at)
     else
       _ ->
         conn

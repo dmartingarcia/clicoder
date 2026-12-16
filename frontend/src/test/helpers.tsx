@@ -30,6 +30,8 @@ vi.mock('@/lib/socket', () => ({
       leave: vi.fn(),
     })),
   })),
+  setSocketToken: vi.fn(),
+  disconnectSocket: vi.fn(),
 }));
 
 vi.mock('@/lib/config', () => ({

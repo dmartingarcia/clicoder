@@ -57,6 +57,7 @@ defmodule AppWeb.Router do
     delete "/conversations/:conversation_id/purge", ConversationController, :purge
     put "/conversations/:conversation_id/restore", ConversationController, :restore
     get "/auth/session", AuthController, :session
+    post "/auth/refresh", AuthController, :refresh
     put "/users/locale", AuthController, :update_locale
     get "/users/export", AuthController, :export
     delete "/users/account", AuthController, :delete_account

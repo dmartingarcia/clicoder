@@ -25,6 +25,55 @@ defmodule AppWeb.AuthControllerTest do
     end
   end
 
+  describe "refresh/2" do
+    test "devuelve un token nuevo que sirve para la sesión", %{conn: conn} do
+      user = user_fixture()
+      {k, v} = auth_header(user)
+
+      conn = conn |> put_req_header(k, v) |> post("/api/auth/refresh")
+      assert %{"token" => token} = json_response(conn, 200)
+
+      conn =
+        build_conn()
+        |> put_req_header("authorization", "Bearer #{token}")
+        |> get("/api/auth/session")
+
+      assert %{"user_id" => id} = json_response(conn, 200)
+      assert id == user.id
+    end
+
+    test "conserva el inicio de sesión original al renovar", %{conn: conn} do
+      user = user_fixture()
+      inicio = System.system_time(:second) - 3 * 3600
+      token = AppWeb.SessionToken.sign(user.id, inicio)
+
+      conn =
+        conn |> put_req_header("authorization", "Bearer #{token}") |> post("/api/auth/refresh")
+
+      assert %{"token" => nuevo} = json_response(conn, 200)
+      assert {:ok, _, ^inicio} = AppWeb.SessionToken.verify(nuevo)
+    end
+
+    test "no renueva una sesión con más de 24 horas desde el login", %{conn: conn} do
+      user = user_fixture()
+      token = AppWeb.SessionToken.sign(user.id, System.system_time(:second) - 86_401)
+
+      conn =
+        conn |> put_req_header("authorization", "Bearer #{token}") |> post("/api/auth/refresh")
+
+      assert json_response(conn, 401)
+    end
+
+    test "rechaza sin token o con token inválido", %{conn: conn} do
+      assert conn |> post("/api/auth/refresh") |> response(401)
+
+      assert build_conn()
+             |> put_req_header("authorization", "Bearer garbage")
+             |> post("/api/auth/refresh")
+             |> response(401)
+    end
+  end
+
   describe "register/2" do
     test "returns 201 and pending_confirmation status on success", %{conn: conn} do
       unique = System.unique_integer([:positive])
@@ -178,8 +227,7 @@ defmodule AppWeb.AuthControllerTest do
 
       %{"token" => token} = json_response(conn, 200)
 
-      assert {:ok, user_id} =
-               Phoenix.Token.verify(AppWeb.Endpoint, "user auth", token, max_age: 86_400 * 30)
+      assert {:ok, user_id, _started_at} = AppWeb.SessionToken.verify(token)
 
       assert to_string(user_id) == to_string(user.id)
     end

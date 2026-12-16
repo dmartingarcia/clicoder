@@ -8,6 +8,7 @@ vi.mock('@/lib/config', () => ({
 }));
 
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { disconnectSocket, setSocketToken } from '@/lib/socket';
 
 function Probe({ onRender }: { onRender: (ctx: ReturnType<typeof useAuth>) => void }) {
   const ctx = useAuth();
@@ -512,5 +513,95 @@ describe('AuthProvider: contraseña, confirmación y cookie de sesión', () => {
     await waitFor(() => expect(document.cookie).toContain('cie10_session=tok%20en'));
     act(() => ctx().logout());
     await waitFor(() => expect(document.cookie).not.toContain('cie10_session=tok'));
+  });
+});
+
+describe('AuthProvider: renovación de sesión', () => {
+  const sesion = {
+    user: { id: 'u1', first_name: 'A', last_name: 'B', username: 'ab', email: 'a@b.c' },
+    token: 'viejo',
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    localStorage.setItem('cie10_auth', JSON.stringify(sesion));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    localStorage.clear();
+  });
+
+  it('al abrir la app renueva el token y lo guarda también para el socket', async () => {
+    mockFetch({ token: 'nuevo' });
+    const getCtx = renderProvider();
+
+    await waitFor(() => expect(getCtx().token).toBe('nuevo'));
+    expect(JSON.parse(localStorage.getItem('cie10_auth')!).token).toBe('nuevo');
+    expect(setSocketToken).toHaveBeenCalledWith('nuevo');
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/auth/refresh'),
+      expect.objectContaining({ method: 'POST', headers: { Authorization: 'Bearer viejo' } })
+    );
+  });
+
+  it('si el servidor responde 401 cierra la sesión y desconecta el socket', async () => {
+    mockFetch({ error: 'Unauthorized' }, 401);
+    const getCtx = renderProvider();
+
+    await waitFor(() => expect(getCtx().token).toBeNull());
+    expect(getCtx().user).toBeNull();
+    expect(localStorage.getItem('cie10_auth')).toBeNull();
+    expect(disconnectSocket).toHaveBeenCalled();
+  });
+
+  it('si el servidor falla (500) o no hay red, conserva la sesión', async () => {
+    mockFetch({}, 500);
+    const getCtx = renderProvider();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
+    expect(getCtx().token).toBe('viejo');
+
+    global.fetch = vi.fn().mockRejectedValue(new Error('offline'));
+    act(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
+    expect(getCtx().token).toBe('viejo');
+  });
+
+  it('vuelve a renovar al volver a la pestaña', async () => {
+    mockFetch({ token: 'uno' });
+    const getCtx = renderProvider();
+    await waitFor(() => expect(getCtx().token).toBe('uno'));
+
+    mockFetch({ token: 'dos' });
+    act(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await waitFor(() => expect(getCtx().token).toBe('dos'));
+  });
+
+  it('renueva cada 10 minutos mientras haya sesión', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    mockFetch({ token: 'uno' });
+    const getCtx = renderProvider();
+    await waitFor(() => expect(getCtx().token).toBe('uno'));
+
+    mockFetch({ token: 'dos' });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    });
+    await waitFor(() => expect(getCtx().token).toBe('dos'));
+  });
+
+  it('sin sesión no llama a /auth/refresh', async () => {
+    localStorage.clear();
+    mockFetch({ token: 'x' });
+    renderProvider();
+    await act(async () => {});
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 });

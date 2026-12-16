@@ -115,7 +115,7 @@ defmodule AppWeb.AuthController do
 
     case Accounts.authenticate(email, password) do
       {:ok, user} ->
-        token = Phoenix.Token.sign(AppWeb.Endpoint, "user auth", user.id)
+        token = AppWeb.SessionToken.sign(user.id)
         json(conn, %{token: token, user: format_user(user)})
 
       {:error, :email_not_confirmed} ->
@@ -166,7 +166,7 @@ defmodule AppWeb.AuthController do
   def confirm(conn, %{"token" => token}) when is_binary(token) do
     case Accounts.confirm_user(token) do
       {:ok, user} ->
-        auth_token = Phoenix.Token.sign(AppWeb.Endpoint, "user auth", user.id)
+        auth_token = AppWeb.SessionToken.sign(user.id)
         json(conn, %{token: auth_token, user: format_user(user)})
 
       {:error, :invalid_token} ->
@@ -303,7 +303,7 @@ defmodule AppWeb.AuthController do
 
     case Accounts.reset_password(params["token"], params["password"]) do
       {:ok, user} ->
-        auth_token = Phoenix.Token.sign(AppWeb.Endpoint, "user auth", user.id)
+        auth_token = AppWeb.SessionToken.sign(user.id)
         json(conn, %{token: auth_token, user: format_user(user)})
 
       {:error, :invalid_token} ->
@@ -333,6 +333,40 @@ defmodule AppWeb.AuthController do
 
   # Lo usa el proxy del frontend para distinguir usuarios logueados (otro límite de ritmo).
   def session(conn, _params), do: json(conn, %{user_id: conn.assigns[:current_user_id]})
+
+  operation(:refresh,
+    summary: "Renovar la sesión: devuelve un token nuevo si el actual sigue siendo válido",
+    tags: ["Auth"],
+    security: [%{"bearer_auth" => []}],
+    responses: [
+      ok:
+        {"Token renovado", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{token: %OpenApiSpex.Schema{type: :string}}
+         }},
+      unauthorized:
+        {"Token caducado o inválido", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{error: %OpenApiSpex.Schema{type: :string}}
+         }}
+    ]
+  )
+
+  def refresh(conn, _params) do
+    if AppWeb.SessionToken.renewable?(conn.assigns[:session_started_at]) do
+      token =
+        AppWeb.SessionToken.sign(
+          conn.assigns[:current_user_id],
+          conn.assigns[:session_started_at]
+        )
+
+      json(conn, %{token: token})
+    else
+      conn |> put_status(:unauthorized) |> json(%{error: "Unauthorized"})
+    end
+  end
 
   operation(:update_locale,
     summary: "Actualizar idioma del usuario",

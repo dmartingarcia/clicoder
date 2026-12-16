@@ -1,7 +1,16 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+  ReactNode,
+} from 'react';
 import { config } from '@/lib/config';
+import { disconnectSocket, setSocketToken } from '@/lib/socket';
 
 export interface AuthUser {
   id: string;
@@ -38,6 +47,7 @@ const STORAGE_KEY = 'cie10_auth';
 // Cookie de sesión: la leen las navegaciones a /codes/* (el proxy no puede ver localStorage) para aplicar el límite de usuario logueado.
 export const SESSION_COOKIE = 'cie10_session';
 const SESSION_MAX_AGE_S = 3600;
+const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
 
 function syncSessionCookie(token: string | null) {
   if (typeof document === 'undefined') return;
@@ -72,7 +82,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     syncSessionCookie(auth?.token ?? null);
   }, [auth?.token]);
 
+  const authRef = useRef(auth);
+  useEffect(() => {
+    authRef.current = auth;
+  }, [auth]);
+
   const persist = useCallback((data: { user: AuthUser; token: string } | null) => {
+    authRef.current = data;
     setAuth(data);
     if (data) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -205,9 +221,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clearPending = useCallback(() => setPendingEmail(null), []);
 
   const logout = useCallback(() => {
+    disconnectSocket();
     persist(null);
     setPendingEmail(null);
   }, [persist]);
+
+  const renewSession = useCallback(async () => {
+    const current = authRef.current;
+    if (!current) return;
+    try {
+      const res = await fetch(`${config.apiUrl}/auth/refresh`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${current.token}` },
+      });
+      if (res.status === 401) {
+        logout();
+        return;
+      }
+      if (!res.ok) return;
+      const data = await res.json();
+      if (authRef.current?.token !== current.token) return;
+      setSocketToken(data.token);
+      persist({ user: current.user, token: data.token });
+    } catch {
+      return;
+    }
+  }, [logout, persist]);
+
+  const hasSession = auth !== null;
+  useEffect(() => {
+    if (!hasSession) return;
+    renewSession();
+    const timer = setInterval(renewSession, REFRESH_INTERVAL_MS);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') renewSession();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [hasSession, renewSession]);
 
   return (
     <AuthContext.Provider
