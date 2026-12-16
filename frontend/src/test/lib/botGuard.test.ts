@@ -132,6 +132,10 @@ describe('clientIp', () => {
   it('takes the last X-Forwarded-For hop (added by the trusted proxy, not spoofable)', () => {
     expect(clientIp(new Headers({ 'x-forwarded-for': '6.6.6.6, 1.1.1.1' }))).toBe('1.1.1.1');
   });
+  it('prefers CF-Connecting-IP (the real client behind Cloudflare)', () => {
+    const h = new Headers({ 'cf-connecting-ip': '2.2.2.2', 'x-forwarded-for': '9.9.9.9, 172.18.0.5' });
+    expect(clientIp(h)).toBe('2.2.2.2');
+  });
   it('falls back to unknown', () => {
     expect(clientIp(new Headers())).toBe('unknown');
   });

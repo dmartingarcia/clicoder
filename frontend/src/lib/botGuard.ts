@@ -120,6 +120,8 @@ export function rateLimit(key: string, max: number, windowMs: number, now = Date
 }
 
 export function clientIp(headers: Headers): string {
+  const cf = headers.get('cf-connecting-ip')?.trim();
+  if (cf) return cf;
   // El último salto lo añade el proxy de confianza (Traefik); los anteriores los controla el cliente.
   const fwd = headers.get('x-forwarded-for');
   if (fwd) return fwd.split(',').pop()!.trim();
