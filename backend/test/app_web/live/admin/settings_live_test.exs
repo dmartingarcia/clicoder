@@ -253,6 +253,22 @@ defmodule AppWeb.Admin.SettingsLiveTest do
     end
   end
 
+  describe "selección en el formulario del summarizer" do
+    test "al marcar un modo o un modelo se resalta la opción elegida sin guardar", %{conn: conn} do
+      {:ok, vista, _html} = live(conn, ~p"/admin/settings")
+
+      html =
+        vista
+        |> form("form[phx-submit=set_summarizer]", %{"mode" => "paraphrase", "model" => "qwen"})
+        |> render_change()
+
+      assert html =~ ~r/border-indigo-500[^>]*>\s*<input[^>]*name="mode"\s+value="paraphrase"/s
+      assert html =~ ~r/border-indigo-500[^>]*>\s*<input[^>]*name="model"\s+value="qwen"/s
+      refute html =~ ~r/border-indigo-500[^>]*>\s*<input[^>]*name="mode"\s+value="summary"/s
+      refute App.SummarizerSettings.get().model == "qwen"
+    end
+  end
+
   describe "selector de modelo" do
     # Se reutiliza el mock que ya usa el resto de la suite: cambiar :ai_req_opts aqui
     # afectaria a los tests que corren en paralelo, porque es configuracion global.

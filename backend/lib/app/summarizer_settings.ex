@@ -22,17 +22,22 @@ defmodule App.SummarizerSettings do
   @default_mode "summary"
   @cache_ttl_s 10
 
-  @default_prompt_summary "Médico CIE-10. Responde en {language}. Solo análisis, sin comentarios."
+  @default_prompt_summary "Médico. Responde en {language}. Solo análisis, sin comentarios."
 
-  @default_prompt_paraphrase "Médico CIE-10. Reformula conservando TODOS los datos médicos. Responde en {language}."
+  @default_prompt_paraphrase "Médico. Reformula conservando TODOS los datos médicos. Responde en {language}."
 
   @default_user_summary "Informe: {text}\n\n" <>
-                          "Resume (máx 80 palabras). Indica: diagnóstico, código CIE-10, palabras que lo activan y por qué.\n\n" <>
-                          "Análisis:"
+                          "Resume el informe en prosa continua, máximo 120 palabras. " <>
+                          "Es obligatorio mencionar, con las mismas palabras del informe, lo que explica qué ha ocurrido: " <>
+                          "enfermedades y diagnósticos, síntomas, fármacos y dosis, pruebas y resultados, " <>
+                          "procedimientos y antecedentes. No omitas ningún fármaco ni diagnóstico.\n\n" <>
+                          "Resumen:"
 
   @default_user_paraphrase "Informe: {text}\n\n" <>
-                             "Reformula en prosa: motivo consulta, evolución, hallazgos, tratamiento. " <>
-                             "Al final: código CIE-10, palabras clave que lo activan, motivo.\n\n" <>
+                             "Reformula el informe en prosa: motivo de consulta, evolución, hallazgos y tratamiento. " <>
+                             "Es obligatorio conservar, con las mismas palabras del informe: " <>
+                             "enfermedades y diagnósticos, síntomas, fármacos y dosis, pruebas y resultados, " <>
+                             "procedimientos y antecedentes. No omitas ningún dato.\n\n" <>
                              "Reformulado:"
 
   def start_link(_opts \\ []) do

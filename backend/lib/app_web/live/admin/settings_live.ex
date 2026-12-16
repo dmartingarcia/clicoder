@@ -131,6 +131,22 @@ defmodule AppWeb.Admin.SettingsLive do
   end
 
   @impl true
+  def handle_event("cambiar_summarizer", params, socket) do
+    a = socket.assigns
+
+    {:noreply,
+     assign(socket,
+       summarizer_model: Map.get(params, "model", a.summarizer_model),
+       summarizer_mode: Map.get(params, "mode", a.summarizer_mode),
+       prompt_summary: Map.get(params, "prompt_summary", a.prompt_summary),
+       prompt_paraphrase: Map.get(params, "prompt_paraphrase", a.prompt_paraphrase),
+       user_prompt_summary: Map.get(params, "user_prompt_summary", a.user_prompt_summary),
+       user_prompt_paraphrase:
+         Map.get(params, "user_prompt_paraphrase", a.user_prompt_paraphrase),
+       summarizer_saved: false
+     )}
+  end
+
   def handle_event(
         "set_summarizer",
         %{
@@ -371,7 +387,7 @@ defmodule AppWeb.Admin.SettingsLive do
           El cambio recarga el modelo en memoria (puede tardar 10-30 s).
         </p>
 
-        <form phx-submit="set_summarizer" class="space-y-5">
+        <form phx-submit="set_summarizer" phx-change="cambiar_summarizer" class="space-y-5">
           <%!-- Modelo --%>
           <div>
             <p class="text-sm font-medium text-gray-700 mb-2">Modelo</p>
