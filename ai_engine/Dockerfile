@@ -20,7 +20,7 @@ COPY ai_engine/requirements.txt .
 ARG BUILD_WITH_CUDA=0
 RUN if [ "$BUILD_WITH_CUDA" = "0" ]; then \
         pip install --no-cache-dir \
-            torch \
+            "torch<2.10" \
             --index-url https://download.pytorch.org/whl/cpu; \
     fi
 
