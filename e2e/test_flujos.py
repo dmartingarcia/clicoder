@@ -120,11 +120,19 @@ class TestAnalisis:
         # Basta con que la conversación exista; los códigos ya los comprueban los otros dos.
         conversacion = sesion.get_by_role("button", name=rx("mensaje")).first
         expect(conversacion).to_be_visible(timeout=60_000)
-        # La papelera solo se dibuja al pasar el ratón sobre la conversación.
-        conversacion.hover()
-        sesion.get_by_title(rx("eliminar conversación")).first.click()
-        # El borrado no es destructivo: la conversación pasa a la papelera y se puede restaurar.
-        expect(sesion.get_by_text(rx("papelera")).first).to_be_visible(timeout=15_000)
+        sesion.get_by_title(rx("mover a la papelera")).first.click()
+        papelera = sesion.get_by_role("button", name=rx(r"^papelera \("))
+        expect(papelera).to_be_visible(timeout=15_000)
+        papelera.click()
+        sesion.locator("div.max-h-52 button").first.click()
+        expect(sesion.get_by_role("status").filter(has_text=rx("papelera"))).to_be_visible(
+            timeout=30_000
+        )
+        sesion.get_by_role("button", name=rx("^restaurar")).first.click()
+        expect(sesion.get_by_role("status").filter(has_text=rx("papelera"))).to_have_count(
+            0, timeout=15_000
+        )
+        expect(sesion.get_by_title(rx("mover a la papelera")).first).to_be_visible()
 
 
 class TestRecuperacionDeContrasena:

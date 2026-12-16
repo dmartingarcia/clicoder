@@ -1,5 +1,15 @@
 alias App.{Repo, Cie10Code, Cie10Substance}
 
+flags = %{
+  "perinatal" => false,
+  "pediatric" => false,
+  "maternity" => false,
+  "adult" => false,
+  "exclusive_gender" => "",
+  "no_principal" => false,
+  "poa_exempt" => false
+}
+
 for {code, description} <- [
       {"J", "Enfermedades del aparato respiratorio"},
       {"J45", "Asma"},
@@ -11,7 +21,7 @@ for {code, description} <- [
       {"T40.2X1", "Envenenamiento por otros opiáceos, accidental (no intencionado)"}
     ] do
   Repo.insert!(
-    %Cie10Code{code: code, description: description, type: "diagnosis", metadata: %{}},
+    %Cie10Code{code: code, description: description, type: "diagnosis", metadata: flags},
     on_conflict: :nothing,
     conflict_target: :code
   )
