@@ -5,6 +5,7 @@ import type { Cie10Result, Cie10Child } from '@/lib/cie10';
 import { CodeTree, type TreeAncestor } from '@/components/CodeTree';
 import { useI18n } from '@/contexts/I18nContext';
 import { buildAbout } from '@/lib/seo';
+import { catalogLetters } from '@/lib/catalog';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import {
@@ -65,7 +66,16 @@ function DiagnosisDetail({ meta }: { meta: Record<string, unknown> }) {
         {!ages.some((v) => v === true) && (
           <p className="pt-2 text-xs text-gray-500">{t('cie10.age_none')}</p>
         )}
-        <MetaRow label={t('cie10.exclusive_gender')} value={meta.exclusive_gender as string} />
+        <MetaRow
+          label={t('cie10.exclusive_gender')}
+          value={
+            meta.exclusive_gender === 'F'
+              ? t('cie10.gender_female')
+              : meta.exclusive_gender === 'M'
+                ? t('cie10.gender_male')
+                : (meta.exclusive_gender as string)
+          }
+        />
         <MetaRow label={t('cie10.poa_exempt')} value={flag(meta.poa_exempt)} />
         <MetaRow label={t('cie10.no_principal')} value={flag(meta.no_principal)} />
       </div>
@@ -173,6 +183,8 @@ export function CodeDetail({
           t
         );
 
+  const letters = catalogLetters(code, entry?.type);
+
   const colorClass = entry
     ? (TYPE_COLORS[entry.type] ?? 'border-l-gray-300 bg-gray-50')
     : 'border-l-gray-300 bg-gray-50';
@@ -210,6 +222,29 @@ export function CodeDetail({
             <span className="font-mono font-semibold text-gray-800">{code}</span>
           </span>
         </nav>
+
+        {letters && (
+          <nav aria-label={t('cie10.letters')}>
+            <ul className="flex flex-wrap gap-1">
+              {letters.letters.map((l) => (
+                <li key={l}>
+                  <Link
+                    href={`/codes/${l}`}
+                    prefetch={false}
+                    aria-current={l === letters.active ? 'true' : undefined}
+                    className={`flex h-7 w-7 items-center justify-center rounded font-mono text-xs font-semibold ${
+                      l === letters.active
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-white text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    {l}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         {entry ? (
           <Card className={`p-6 border-l-4 ${colorClass}`}>

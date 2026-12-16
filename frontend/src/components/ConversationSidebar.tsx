@@ -14,7 +14,6 @@ import {
   MessageSquare,
   LogOut,
   Trash2,
-  RotateCcw,
   ChevronDown,
   ChevronRight,
   Download,
@@ -29,8 +28,6 @@ export function ConversationSidebar() {
     activeConversationId,
     createConversation,
     switchConversation,
-    deleteConversation,
-    restoreConversation,
   } = useConversation();
   const { user, token, logout } = useAuth();
   const { locale, setLocale, t } = useI18n();
@@ -92,7 +89,7 @@ export function ConversationSidebar() {
     new Date(dateStr).toLocaleDateString(locale, { day: '2-digit', month: 'short' });
 
   return (
-    <div className="w-80 flex flex-col bg-gray-900 text-white h-screen">
+    <div className="flex h-screen w-80 flex-col overflow-hidden bg-gray-900 text-white">
       <div className="p-4 border-b border-gray-700">
         <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">{t('app.doctor')}</p>
         <p className="text-sm font-semibold truncate">
@@ -144,7 +141,7 @@ export function ConversationSidebar() {
         </Button>
       </div>
 
-      <ScrollArea className="flex-1 px-2">
+      <ScrollArea className="min-h-0 flex-1 px-2">
         {conversations.length === 0 ? (
           <p className="text-xs text-gray-500 text-center mt-6 px-2">{t('sidebar.no_previous')}</p>
         ) : (
@@ -156,82 +153,69 @@ export function ConversationSidebar() {
                 conv.message_count === 1 ? t('sidebar.messages_one') : t('sidebar.messages_other');
 
               return (
-                <div key={conv.conversation_id} className="relative group">
+                <div key={conv.conversation_id}>
                   <button
                     onClick={() => switchConversation(conv.conversation_id)}
-                    className={`w-full text-left rounded-lg px-3 py-2 pr-8 transition-colors ${
+                    className={`w-full min-w-0 rounded-lg px-3 py-2 text-left transition-colors ${
                       isActive ? 'bg-blue-700 text-white' : 'text-gray-300 hover:bg-gray-700'
                     }`}
                   >
                     <div className="flex items-start gap-2">
-                      <MessageSquare className="h-4 w-4 mt-0.5 shrink-0 opacity-70" />
+                      <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 opacity-70" />
                       <div className="min-w-0">
-                        <p className="text-xs font-medium truncate">
+                        <p className="truncate text-xs font-medium">
                           {formatDate(conv.started_at)}
                         </p>
-                        <p className="text-xs opacity-70 line-clamp-3">{preview}</p>
-                        <p className="text-xs opacity-50 mt-0.5">
+                        <p className="line-clamp-3 text-xs opacity-70">{preview}</p>
+                        <p className="mt-0.5 text-xs opacity-50">
                           {conv.message_count} {msgLabel}
                         </p>
                       </div>
                     </div>
-                  </button>
-
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteConversation(conv.conversation_id);
-                    }}
-                    title={t('sidebar.delete')}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded text-gray-500 opacity-40 hover:opacity-100 hover:text-red-400 hover:bg-gray-600 transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               );
             })}
           </div>
         )}
+      </ScrollArea>
 
-        {trashedConversations.length > 0 && (
-          <div className="border-t border-gray-700 pt-2 pb-4">
-            <button
-              onClick={() => setTrashOpen((o) => !o)}
-              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-400 hover:text-gray-200 transition-colors"
-            >
-              {trashOpen ? (
-                <ChevronDown className="h-3 w-3" />
-              ) : (
-                <ChevronRight className="h-3 w-3" />
-              )}
-              <Trash2 className="h-3 w-3" />
-              {t('sidebar.trash')} ({trashedConversations.length})
-            </button>
+      {trashedConversations.length > 0 && (
+        <div className="border-t border-gray-700">
+          <button
+            onClick={() => setTrashOpen((o) => !o)}
+            aria-expanded={trashOpen}
+            className="w-full flex items-center gap-2 px-4 py-2 text-xs text-gray-300 hover:text-white transition-colors"
+          >
+            {trashOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+            <Trash2 className="h-3.5 w-3.5" />
+            {t('sidebar.trash')} ({trashedConversations.length})
+          </button>
 
-            {trashOpen && (
-              <div className="space-y-1 mt-1">
-                {trashedConversations.map((conv) => (
-                  <div key={conv.conversation_id} className="flex items-center gap-1 px-2">
-                    <div className="flex-1 min-w-0 px-2 py-1 rounded text-gray-500">
-                      <p className="text-xs truncate opacity-60">
+          {trashOpen && (
+            <div className="max-h-52 space-y-1 overflow-y-auto px-2 pb-2">
+              {trashedConversations.map((conv) => {
+                const isActive = conv.conversation_id === activeConversationId;
+                return (
+                  <div key={conv.conversation_id}>
+                    <button
+                      onClick={() => switchConversation(conv.conversation_id)}
+                      className={`w-full min-w-0 rounded px-2 py-1.5 text-left transition-colors ${
+                        isActive ? 'bg-gray-700 text-white' : 'text-gray-400 hover:bg-gray-700'
+                      }`}
+                    >
+                      <p className="text-xs truncate">
                         {formatDate(conv.started_at)} ·{' '}
                         {conv.last_message?.content?.slice(0, 40) ?? '…'}
                       </p>
-                    </div>
-                    <button
-                      onClick={() => restoreConversation(conv.conversation_id)}
-                      title={t('sidebar.restore')}
-                      className="shrink-0 p-1 rounded text-gray-500 hover:text-green-400 hover:bg-gray-700 transition-colors"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </ScrollArea>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="border-t border-gray-700 p-2 flex flex-col gap-0.5">
         <button

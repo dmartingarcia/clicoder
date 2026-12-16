@@ -21,7 +21,9 @@ describe('classifyUserAgent', () => {
 
   it('identifies Googlebot and link-preview crawlers', () => {
     expect(classifyUserAgent(GOOGLEBOT)).toBe('googlebot');
-    expect(classifyUserAgent('Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)')).toBe('googlebot');
+    expect(
+      classifyUserAgent('Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)')
+    ).toBe('googlebot');
     expect(classifyUserAgent('WhatsApp/2.23.20 A')).toBe('preview');
     expect(classifyUserAgent('facebookexternalhit/1.1')).toBe('preview');
   });
@@ -138,7 +140,10 @@ describe('clientIp', () => {
     expect(clientIp(new Headers({ 'x-forwarded-for': '6.6.6.6, 1.1.1.1' }))).toBe('1.1.1.1');
   });
   it('prefers CF-Connecting-IP (the real client behind Cloudflare)', () => {
-    const h = new Headers({ 'cf-connecting-ip': '2.2.2.2', 'x-forwarded-for': '9.9.9.9, 172.18.0.5' });
+    const h = new Headers({
+      'cf-connecting-ip': '2.2.2.2',
+      'x-forwarded-for': '9.9.9.9, 172.18.0.5',
+    });
     expect(clientIp(h)).toBe('2.2.2.2');
   });
   it('falls back to unknown', () => {

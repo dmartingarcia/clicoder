@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '../helpers';
 
@@ -193,12 +193,42 @@ describe('ConversationSidebar', () => {
       expect(screen.getByText(/Old report/)).toBeInTheDocument();
     });
 
-    it('calls restoreConversation when restore button is clicked', async () => {
+    it('no pone iconos de restaurar en la barra: eso se hace desde la vista de detalle', async () => {
       const user = userEvent.setup();
       render(<ConversationSidebar />);
       await user.click(screen.getByText(/sidebar\.trash/));
-      await user.click(screen.getByTitle('sidebar.restore'));
-      expect(mockRestoreConversation).toHaveBeenCalledWith('t1');
+      expect(screen.queryByTitle('sidebar.restore')).not.toBeInTheDocument();
+    });
+
+    it('la papelera queda fuera de la lista con scroll, para llegar a ella con muchos análisis', () => {
+      mockConversations = Array.from({ length: 60 }, (_, i) => ({
+        conversation_id: `c${i}`,
+        started_at: now,
+        status: 'active',
+        deleted_at: null,
+        message_count: 1,
+        last_message: { content: `Informe ${i}`, timestamp: now },
+      }));
+      render(<ConversationSidebar />);
+      const toggle = screen.getByText(/sidebar\.trash/);
+      expect(toggle.closest('[data-slot="scroll-area"]')).toBeNull();
+    });
+
+    it('abre la conversación de la papelera al pulsarla, para poder verla', async () => {
+      const user = userEvent.setup();
+      render(<ConversationSidebar />);
+      await user.click(screen.getByText(/sidebar\.trash/));
+      await user.click(screen.getByText(/Old report/));
+      expect(mockSwitchConversation).toHaveBeenCalledWith('t1');
+      expect(mockRestoreConversation).not.toHaveBeenCalled();
+    });
+
+    it('marca la conversación de la papelera que se está viendo', async () => {
+      mockActiveConversationId = 't1';
+      const user = userEvent.setup();
+      render(<ConversationSidebar />);
+      await user.click(screen.getByText(/sidebar\.trash/));
+      expect(screen.getByText(/Old report/).closest('button')).toHaveClass('bg-gray-700');
     });
   });
   describe('acciones de protección de datos', () => {
@@ -408,27 +438,19 @@ describe('ConversationSidebar', () => {
       ];
     });
 
-    it('muestra siempre el botón de borrar, sin depender del ratón', () => {
+    it('no pone icono de papelera en cada fila: se hace desde la vista de detalle', () => {
       render(<ConversationSidebar />);
-      const fila = screen.getByText('Patient report').closest('div.relative.group')!;
-
-      expect(screen.getByTitle('sidebar.delete')).toBeInTheDocument();
-
-      fireEvent.mouseEnter(fila);
-      fireEvent.mouseLeave(fila);
-      expect(screen.getByTitle('sidebar.delete')).toBeInTheDocument();
+      expect(screen.queryByTitle('sidebar.move_to_trash')).not.toBeInTheDocument();
     });
 
-    it('borra la conversación sin activarla al pulsar la papelera', async () => {
+    it('abre la conversación al pulsar su texto, no la manda a la papelera', async () => {
       const user = userEvent.setup();
       render(<ConversationSidebar />);
-      const fila = screen.getByText('Patient report').closest('div.relative.group')!;
 
-      fireEvent.mouseEnter(fila);
-      await user.click(screen.getByTitle('sidebar.delete'));
+      await user.click(screen.getByText('Patient report'));
 
-      expect(mockDeleteConversation).toHaveBeenCalledWith('c1');
-      expect(mockSwitchConversation).not.toHaveBeenCalled();
+      expect(mockSwitchConversation).toHaveBeenCalledWith('c1');
+      expect(mockDeleteConversation).not.toHaveBeenCalled();
     });
   });
 });

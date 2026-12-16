@@ -60,4 +60,93 @@ describe('CodeTree', () => {
     fireEvent.click(screen.getByRole('button', { name: 'cie10.collapse' }));
     expect(screen.queryByText('Sin complicación')).not.toBeInTheDocument();
   });
+
+  it('al reabrir un nodo ya cargado no vuelve a pedir sus hijos', async () => {
+    renderTree();
+    fireEvent.click(screen.getByRole('button'));
+    await screen.findByText('Sin complicación');
+    fireEvent.click(screen.getByRole('button', { name: 'cie10.collapse' }));
+    fireEvent.click(screen.getByRole('button', { name: 'cie10.expand' }));
+    expect(screen.getByText('Sin complicación')).toBeInTheDocument();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('mientras carga muestra el indicador y el botón sigue siendo el mismo', async () => {
+    let resolver!: (v: unknown) => void;
+    global.fetch = vi.fn().mockReturnValue(new Promise((r) => (resolver = r)));
+    const { container } = renderTree();
+    fireEvent.click(screen.getByRole('button'));
+    expect(container.querySelector('.animate-spin')).not.toBeNull();
+    resolver({ ok: true, json: async () => ({ children: [], is_leaf: true }) });
+    await waitFor(() => expect(container.querySelector('.animate-spin')).toBeNull());
+  });
+
+  it('si al expandir no trae hijos, el nodo deja de ser expandible', async () => {
+    global.fetch = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => ({ children: [], is_leaf: true }) });
+    renderTree();
+    fireEvent.click(screen.getByRole('button'));
+    await waitFor(() => expect(screen.queryByRole('button')).not.toBeInTheDocument());
+  });
+
+  it('un error del backend al expandir tampoco deja el nodo roto', async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 } as Response);
+    renderTree();
+    fireEvent.click(screen.getByRole('button'));
+    await waitFor(() => expect(screen.queryByRole('button')).not.toBeInTheDocument());
+  });
+
+  it('con el teclado: flecha derecha expande y flecha izquierda colapsa', async () => {
+    renderTree();
+    const boton = screen.getByRole('button');
+    fireEvent.keyDown(boton, { key: 'ArrowRight' });
+    await screen.findByText('Sin complicación');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'cie10.collapse' }), {
+      key: 'ArrowLeft',
+    });
+    expect(screen.queryByText('Sin complicación')).not.toBeInTheDocument();
+  });
+
+  it('flecha derecha con el nodo ya abierto o izquierda con el nodo cerrado no hacen nada', async () => {
+    renderTree();
+    const boton = screen.getByRole('button');
+    fireEvent.keyDown(boton, { key: 'ArrowLeft' });
+    expect(global.fetch).not.toHaveBeenCalled();
+    fireEvent.keyDown(boton, { key: 'ArrowRight' });
+    await screen.findByText('Sin complicación');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'cie10.collapse' }), {
+      key: 'ArrowRight',
+    });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Sin complicación')).toBeInTheDocument();
+  });
+
+  it('las flechas arriba y abajo mueven el foco entre los elementos visibles', () => {
+    renderTree();
+    const enlaces = screen.getAllByRole('link');
+    enlaces[0].focus();
+    fireEvent.keyDown(screen.getByRole('tree'), { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(enlaces[1]);
+    fireEvent.keyDown(screen.getByRole('tree'), { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(enlaces[0]);
+  });
+
+  it('en los extremos las flechas no sacan el foco del árbol, y otras teclas se ignoran', () => {
+    renderTree();
+    const enlaces = screen.getAllByRole('link');
+    enlaces[0].focus();
+    fireEvent.keyDown(screen.getByRole('tree'), { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(enlaces[0]);
+    fireEvent.keyDown(screen.getByRole('tree'), { key: 'a' });
+    expect(document.activeElement).toBe(enlaces[0]);
+  });
+
+  it('sin descripción pinta "categoría" en cursiva y sin hijos no pinta grupo', () => {
+    renderWithProviders(
+      <CodeTree ancestors={[]} current={{ code: 'J4', description: null }} initialChildren={[]} />
+    );
+    expect(screen.getByText('cie10.category')).toBeInTheDocument();
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
 });

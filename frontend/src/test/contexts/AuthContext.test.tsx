@@ -361,3 +361,156 @@ describe('AuthProvider', () => {
     });
   });
 });
+
+describe('AuthProvider: contraseña, confirmación y cookie de sesión', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    document.cookie = 'cie10_session=; Max-Age=0; Path=/';
+  });
+
+  const sesion = {
+    user: { id: 'u1', first_name: 'A', last_name: 'B', username: 'ab', email: 'a@b.c' },
+    token: 'tok en',
+  };
+
+  it('login marca notConfirmed cuando el backend dice email_not_confirmed', async () => {
+    mockFetch({ error: 'Confirma tu email', code: 'email_not_confirmed' }, 403);
+    const ctx = renderProvider();
+    let res!: Awaited<ReturnType<ReturnType<typeof ctx>['login']>>;
+    await act(async () => {
+      res = await ctx().login('a@b.c', 'x');
+    });
+    expect(res).toEqual({ error: 'Confirma tu email', notConfirmed: true });
+  });
+
+  it('login con error sin mensaje usa el genérico y no marca notConfirmed', async () => {
+    mockFetch({}, 500);
+    const ctx = renderProvider();
+    let res!: Awaited<ReturnType<ReturnType<typeof ctx>['login']>>;
+    await act(async () => {
+      res = await ctx().login('a@b.c', 'x');
+    });
+    expect(res).toEqual({ error: 'Error al iniciar sesión', notConfirmed: false });
+  });
+
+  describe.each([
+    ['resendConfirmation', '/auth/resend-confirmation'],
+    ['forgotPassword', '/auth/forgot-password'],
+  ] as const)('%s', (metodo, ruta) => {
+    it('devuelve el mensaje del servidor y envía el email', async () => {
+      mockFetch({ message: 'Revisa tu correo' });
+      const ctx = renderProvider();
+      let res!: { error?: string; message?: string };
+      await act(async () => {
+        res = await ctx()[metodo]('a@b.c');
+      });
+      expect(res).toEqual({ message: 'Revisa tu correo' });
+      const [url, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+      expect(url).toMatch(new RegExp(`${ruta}$`));
+      expect(JSON.parse(init.body)).toEqual({ email: 'a@b.c' });
+    });
+
+    it('devuelve el error del servidor, o "Error" si no trae mensaje', async () => {
+      mockFetch({ error: 'Demasiados intentos' }, 429);
+      const ctx = renderProvider();
+      let res!: { error?: string };
+      await act(async () => {
+        res = await ctx()[metodo]('a@b.c');
+      });
+      expect(res).toEqual({ error: 'Demasiados intentos' });
+      mockFetch({}, 500);
+      await act(async () => {
+        res = await ctx()[metodo]('a@b.c');
+      });
+      expect(res).toEqual({ error: 'Error' });
+    });
+
+    it('avisa si no hay conexión', async () => {
+      global.fetch = vi.fn().mockRejectedValue(new Error('red'));
+      const ctx = renderProvider();
+      let res!: { error?: string };
+      await act(async () => {
+        res = await ctx()[metodo]('a@b.c');
+      });
+      expect(res).toEqual({ error: 'No se pudo conectar con el servidor' });
+    });
+  });
+
+  describe('resetPassword', () => {
+    it('con un token válido abre sesión y la guarda', async () => {
+      mockFetch(sesion);
+      const ctx = renderProvider();
+      let res!: { error?: string };
+      await act(async () => {
+        res = await ctx().resetPassword('t', 'nueva');
+      });
+      expect(res).toEqual({});
+      await waitFor(() => expect(ctx().user?.id).toBe('u1'));
+      expect(JSON.parse(localStorage.getItem('cie10_auth')!).token).toBe('tok en');
+      const init = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1];
+      expect(JSON.parse(init.body)).toEqual({ token: 't', password: 'nueva' });
+    });
+
+    it('devuelve el primer error de validación', async () => {
+      mockFetch({ errors: { password: ['Muy corta', 'Otra'] } }, 422);
+      const ctx = renderProvider();
+      let res!: { error?: string };
+      await act(async () => {
+        res = await ctx().resetPassword('t', 'x');
+      });
+      expect(res).toEqual({ error: 'Muy corta' });
+      expect(ctx().user).toBeNull();
+    });
+
+    it('devuelve el error simple, o "Error" si no hay ninguno', async () => {
+      mockFetch({ error: 'Token caducado' }, 400);
+      const ctx = renderProvider();
+      let res!: { error?: string };
+      await act(async () => {
+        res = await ctx().resetPassword('t', 'x');
+      });
+      expect(res).toEqual({ error: 'Token caducado' });
+      mockFetch({}, 400);
+      await act(async () => {
+        res = await ctx().resetPassword('t', 'x');
+      });
+      expect(res).toEqual({ error: 'Error' });
+    });
+
+    it('avisa si no hay conexión', async () => {
+      global.fetch = vi.fn().mockRejectedValue(new Error('red'));
+      const ctx = renderProvider();
+      let res!: { error?: string };
+      await act(async () => {
+        res = await ctx().resetPassword('t', 'x');
+      });
+      expect(res).toEqual({ error: 'No se pudo conectar con el servidor' });
+    });
+  });
+
+  it('clearPending borra el email pendiente de confirmar', async () => {
+    mockFetch({ status: 'pending_confirmation' }, 201);
+    const ctx = renderProvider();
+    await act(async () => {
+      await ctx().register({
+        first_name: 'A',
+        last_name: 'B',
+        username: 'ab',
+        email: 'a@b.c',
+        password: 'x',
+      });
+    });
+    expect(ctx().pendingEmail).toBe('a@b.c');
+    act(() => ctx().clearPending());
+    expect(ctx().pendingEmail).toBeNull();
+  });
+
+  it('la cookie de sesión se escribe al entrar y se borra al salir', async () => {
+    localStorage.setItem('cie10_auth', JSON.stringify(sesion));
+    const ctx = renderProvider();
+    await waitFor(() => expect(document.cookie).toContain('cie10_session=tok%20en'));
+    act(() => ctx().logout());
+    await waitFor(() => expect(document.cookie).not.toContain('cie10_session=tok'));
+  });
+});

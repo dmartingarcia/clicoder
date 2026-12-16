@@ -9,6 +9,9 @@ const mockValidateCode = vi.fn();
 const mockRejectCode = vi.fn();
 const mockSuggestCode = vi.fn();
 const mockVerifyTrigger = vi.fn();
+const mockDeleteConversation = vi.fn();
+const mockRestoreConversation = vi.fn();
+let mockTrashed: Array<{ conversation_id: string }> = [];
 
 let mockState = {
   activeConversationId: 'conv-test-1',
@@ -37,14 +40,14 @@ vi.mock('@/contexts/ConversationContext', () => ({
     ...mockState,
     userId: 'user-1',
     conversations: [],
-    trashedConversations: [],
+    trashedConversations: mockTrashed,
     analyzeReport: mockAnalyzeReport,
     createConversation: mockCreateConversation,
     validateCode: mockValidateCode,
     rejectCode: mockRejectCode,
     switchConversation: vi.fn(),
-    deleteConversation: vi.fn(),
-    restoreConversation: vi.fn(),
+    deleteConversation: mockDeleteConversation,
+    restoreConversation: mockRestoreConversation,
     suggestCode: mockSuggestCode,
     verifyTrigger: mockVerifyTrigger,
   }),
@@ -66,6 +69,7 @@ import { ChatInterface } from '@/components/ChatInterface';
 describe('ChatInterface', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockTrashed = [];
     mockState = {
       activeConversationId: 'conv-test-1',
       pendingConversation: false,
@@ -955,6 +959,56 @@ describe('ChatInterface', () => {
       ] as typeof mockState.chatItems;
       render(<ChatInterface />);
       expect(screen.queryByText('Follow up in 2 weeks')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('papelera en la cabecera del análisis', () => {
+    it('muestra el icono de la papelera arriba y lleva la conversación a la papelera al pulsarlo', async () => {
+      const user = userEvent.setup();
+      render(<ChatInterface />);
+
+      await user.click(screen.getByRole('button', { name: 'sidebar.move_to_trash' }));
+
+      expect(mockDeleteConversation).toHaveBeenCalledWith('conv-test-1');
+      expect(mockRestoreConversation).not.toHaveBeenCalled();
+    });
+
+    it('pone el icono a la izquierda del título del análisis', () => {
+      render(<ChatInterface />);
+      const boton = screen.getByRole('button', { name: 'sidebar.move_to_trash' });
+      const titulo = screen.getByText('chat.analysis_header');
+
+      expect(boton.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('sin papelera no avisa y deja escribir el informe', () => {
+      render(<ChatInterface />);
+      expect(screen.queryByText('chat.in_trash_notice')).not.toBeInTheDocument();
+      expect(screen.getByPlaceholderText('chat.report_placeholder')).toBeInTheDocument();
+    });
+
+    it('si el análisis está en la papelera lo avisa, ofrece restaurarlo y no deja escribir', async () => {
+      mockTrashed = [{ conversation_id: 'conv-test-1' }];
+      const user = userEvent.setup();
+      render(<ChatInterface />);
+
+      expect(screen.getByText('chat.in_trash_notice')).toBeInTheDocument();
+      expect(screen.queryByPlaceholderText('chat.report_placeholder')).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'sidebar.move_to_trash' })
+      ).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'sidebar.restore' }));
+
+      expect(mockRestoreConversation).toHaveBeenCalledWith('conv-test-1');
+      expect(mockDeleteConversation).not.toHaveBeenCalled();
+    });
+
+    it('otra conversación en la papelera no afecta al análisis que se está viendo', () => {
+      mockTrashed = [{ conversation_id: 'otra' }];
+      render(<ChatInterface />);
+      expect(screen.queryByText('chat.in_trash_notice')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'sidebar.move_to_trash' })).toBeInTheDocument();
     });
   });
 });

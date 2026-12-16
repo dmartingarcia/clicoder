@@ -29,6 +29,8 @@ import {
   Activity,
   Tag,
   ExternalLink,
+  Trash2,
+  RotateCcw,
 } from 'lucide-react';
 
 function SummaryCard({ content, streaming = false }: { content: string; streaming?: boolean }) {
@@ -575,8 +577,12 @@ export function ChatInterface() {
     rejectCode,
     verifyTrigger,
     createConversation,
+    deleteConversation,
+    restoreConversation,
+    trashedConversations,
   } = useConversation();
   const { t } = useI18n();
+  const isTrashed = trashedConversations.some((c) => c.conversation_id === activeConversationId);
   const MAX_TOKENS = 512;
   const [reportText, setReportText] = useState('');
   const [serverTokenEntry, setServerTokenEntry] = useState<{ text: string; count: number } | null>(
@@ -632,6 +638,25 @@ export function ChatInterface() {
       ) : (
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="bg-white border-b px-6 py-4 flex items-center gap-3">
+            {activeConversationId && (
+              <button
+                type="button"
+                onClick={() =>
+                  isTrashed
+                    ? restoreConversation(activeConversationId)
+                    : deleteConversation(activeConversationId)
+                }
+                title={isTrashed ? t('sidebar.restore') : t('sidebar.move_to_trash')}
+                aria-label={isTrashed ? t('sidebar.restore') : t('sidebar.move_to_trash')}
+                className={`shrink-0 rounded-md border p-1.5 transition-colors ${
+                  isTrashed
+                    ? 'border-green-300 text-green-700 hover:bg-green-50'
+                    : 'border-gray-300 text-gray-600 hover:border-red-300 hover:bg-red-50 hover:text-red-600'
+                }`}
+              >
+                {isTrashed ? <RotateCcw className="h-4 w-4" /> : <Trash2 className="h-4 w-4" />}
+              </button>
+            )}
             <Stethoscope className="h-5 w-5 text-blue-600" />
             <div>
               <h2 className="font-semibold text-gray-800">{t('chat.analysis_header')}</h2>
@@ -645,6 +670,15 @@ export function ChatInterface() {
               </p>
             </div>
           </div>
+
+          {isTrashed && (
+            <div
+              role="status"
+              className="border-b border-amber-200 bg-amber-50 px-6 py-2 text-sm text-amber-800"
+            >
+              {t('chat.in_trash_notice')}
+            </div>
+          )}
 
           <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 [overflow-anchor:none]">
             <div className="space-y-4 max-w-3xl mx-auto">
@@ -725,61 +759,65 @@ export function ChatInterface() {
             </div>
           </div>
 
-          <div className="bg-white border-t px-6 py-4">
-            <div className="max-w-3xl mx-auto">
-              <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-2">
-                {t('chat.report_label')}
-              </label>
-              <Textarea
-                value={reportText}
-                onChange={(e) => setReportText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && e.ctrlKey) {
-                    e.preventDefault();
-                    handleAnalyze();
-                  }
-                }}
-                placeholder={t('chat.report_placeholder')}
-                className="resize-none text-sm"
-                rows={4}
-                disabled={isAnalyzing}
-              />
-              {reportText.length > 0 && reportText.trim().length < 20 && (
-                <p className="text-xs text-amber-600 mt-1">
-                  {t('chat.min_chars', { min: 20, remaining: 20 - reportText.trim().length })}
+          {!isTrashed && (
+            <div className="bg-white border-t px-6 py-4">
+              <div className="max-w-3xl mx-auto">
+                <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-2">
+                  {t('chat.report_label')}
+                </label>
+                <Textarea
+                  value={reportText}
+                  onChange={(e) => setReportText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && e.ctrlKey) {
+                      e.preventDefault();
+                      handleAnalyze();
+                    }
+                  }}
+                  placeholder={t('chat.report_placeholder')}
+                  className="resize-none text-sm"
+                  rows={4}
+                  disabled={isAnalyzing}
+                />
+                {reportText.length > 0 && reportText.trim().length < 20 && (
+                  <p className="text-xs text-amber-600 mt-1">
+                    {t('chat.min_chars', { min: 20, remaining: 20 - reportText.trim().length })}
+                  </p>
+                )}
+                {tokenCount > MAX_TOKENS && (
+                  <p className="text-xs text-red-600 mt-1">
+                    {t('chat.max_words_error', { max: MAX_TOKENS })}
+                  </p>
+                )}
+                <div className="flex items-center justify-between mt-2">
+                  <span
+                    className={`text-xs ${tokenCount > MAX_TOKENS ? 'text-red-600 font-medium' : 'text-gray-400'}`}
+                  >
+                    {t('chat.word_count', { count: tokenCount, max: MAX_TOKENS })}
+                  </span>
+                  <Button
+                    onClick={handleAnalyze}
+                    disabled={
+                      isAnalyzing || reportText.trim().length < 20 || tokenCount > MAX_TOKENS
+                    }
+                    className="bg-blue-600 hover:bg-blue-700 gap-2"
+                    size="sm"
+                  >
+                    {isAnalyzing ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileText className="h-4 w-4" />
+                    )}
+                    {t('chat.analyze_button')}
+                  </Button>
+                </div>
+                <p className="text-xs text-gray-400 mt-3 flex items-center gap-1.5">
+                  <Lightbulb className="h-3 w-3 shrink-0" />
+                  {t('chat.review_reminder')}
                 </p>
-              )}
-              {tokenCount > MAX_TOKENS && (
-                <p className="text-xs text-red-600 mt-1">
-                  {t('chat.max_words_error', { max: MAX_TOKENS })}
-                </p>
-              )}
-              <div className="flex items-center justify-between mt-2">
-                <span
-                  className={`text-xs ${tokenCount > MAX_TOKENS ? 'text-red-600 font-medium' : 'text-gray-400'}`}
-                >
-                  {t('chat.word_count', { count: tokenCount, max: MAX_TOKENS })}
-                </span>
-                <Button
-                  onClick={handleAnalyze}
-                  disabled={isAnalyzing || reportText.trim().length < 20 || tokenCount > MAX_TOKENS}
-                  className="bg-blue-600 hover:bg-blue-700 gap-2"
-                  size="sm"
-                >
-                  {isAnalyzing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <FileText className="h-4 w-4" />
-                  )}
-                  {t('chat.analyze_button')}
-                </Button>
               </div>
-              <p className="text-xs text-gray-400 mt-3 flex items-center gap-1.5">
-                <Lightbulb className="h-3 w-3 shrink-0" />
-                {t('chat.review_reminder')}
-              </p>
             </div>
-          </div>
+          )}
         </div>
       )}
     </div>

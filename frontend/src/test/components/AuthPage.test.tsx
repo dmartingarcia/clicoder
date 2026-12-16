@@ -6,6 +6,8 @@ import '../helpers';
 const mockLogin = vi.fn();
 const mockRegister = vi.fn();
 const mockClearPending = vi.fn();
+const mockForgot = vi.fn();
+const mockResend = vi.fn();
 let mockPendingEmail: string | null = null;
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -17,6 +19,8 @@ vi.mock('@/contexts/AuthContext', () => ({
     token: null,
     logout: vi.fn(),
     clearPending: mockClearPending,
+    forgotPassword: mockForgot,
+    resendConfirmation: mockResend,
   }),
 }));
 
@@ -29,6 +33,8 @@ describe('AuthPage', () => {
     mockClearPending.mockClear();
     mockLogin.mockResolvedValue({});
     mockRegister.mockResolvedValue({});
+    mockForgot.mockResolvedValue({});
+    mockResend.mockResolvedValue({});
   });
 
   describe('login mode (default)', () => {
@@ -165,6 +171,102 @@ describe('AuthPage', () => {
       await user.click(screen.getByText('auth.sign_up'));
 
       expect(screen.getByPlaceholderText('Juan')).toBeInTheDocument();
+    });
+  });
+
+  describe('he olvidado mi contraseña', () => {
+    const abrir = async () => {
+      const user = userEvent.setup();
+      render(<AuthPage />);
+      await user.click(screen.getByText('auth.forgot_link'));
+      return user;
+    };
+
+    it('el enlace cambia al formulario de recuperación, sin contraseña', async () => {
+      await abrir();
+      expect(screen.getByText('auth.forgot_title')).toBeInTheDocument();
+      expect(screen.getByText('auth.forgot_desc')).toBeInTheDocument();
+      expect(screen.queryByPlaceholderText('••••••••')).not.toBeInTheDocument();
+      expect(screen.queryByText('auth.forgot_link')).not.toBeInTheDocument();
+    });
+
+    it('envía solo el email y muestra el mensaje del servidor', async () => {
+      mockForgot.mockResolvedValue({ message: 'Te hemos enviado un correo' });
+      const user = await abrir();
+      await user.type(screen.getByPlaceholderText('doctor@hospital.com'), 'doc@test.com');
+      await user.click(screen.getByRole('button', { name: 'auth.forgot_submit' }));
+
+      await waitFor(() => expect(mockForgot).toHaveBeenCalledWith('doc@test.com'));
+      expect(await screen.findByText('Te hemos enviado un correo')).toBeInTheDocument();
+      expect(mockLogin).not.toHaveBeenCalled();
+    });
+
+    it('si el servidor no trae mensaje usa el texto estándar', async () => {
+      const user = await abrir();
+      await user.type(screen.getByPlaceholderText('doctor@hospital.com'), 'doc@test.com');
+      await user.click(screen.getByRole('button', { name: 'auth.forgot_submit' }));
+      expect(await screen.findByText('auth.reset_sent')).toBeInTheDocument();
+    });
+
+    it('muestra el error si falla', async () => {
+      mockForgot.mockResolvedValue({ error: 'Demasiados intentos' });
+      const user = await abrir();
+      await user.type(screen.getByPlaceholderText('doctor@hospital.com'), 'doc@test.com');
+      await user.click(screen.getByRole('button', { name: 'auth.forgot_submit' }));
+      expect(await screen.findByText('Demasiados intentos')).toBeInTheDocument();
+    });
+
+    it('desde ahí se puede volver al inicio de sesión', async () => {
+      const user = await abrir();
+      await user.click(screen.getByText('auth.sign_in'));
+      expect(screen.getByText('auth.welcome_back')).toBeInTheDocument();
+    });
+  });
+
+  describe('cuenta sin confirmar', () => {
+    const intentar = async () => {
+      mockLogin.mockResolvedValue({ error: 'Confirma tu email', notConfirmed: true });
+      const user = userEvent.setup();
+      render(<AuthPage />);
+      await user.type(screen.getByPlaceholderText('doctor@hospital.com'), 'doc@test.com');
+      await user.type(screen.getByPlaceholderText('••••••••'), 'pass1234');
+      await user.click(screen.getByRole('button', { name: 'auth.submit_login' }));
+      return user;
+    };
+
+    it('ofrece reenviar la confirmación solo cuando la cuenta no está confirmada', async () => {
+      await intentar();
+      expect(await screen.findByText('auth.resend_link')).toBeInTheDocument();
+    });
+
+    it('un error normal no ofrece reenviar', async () => {
+      mockLogin.mockResolvedValue({ error: 'Credenciales incorrectas' });
+      const user = userEvent.setup();
+      render(<AuthPage />);
+      await user.type(screen.getByPlaceholderText('doctor@hospital.com'), 'doc@test.com');
+      await user.type(screen.getByPlaceholderText('••••••••'), 'x');
+      await user.click(screen.getByRole('button', { name: 'auth.submit_login' }));
+      await screen.findByText('Credenciales incorrectas');
+      expect(screen.queryByText('auth.resend_link')).not.toBeInTheDocument();
+    });
+
+    it('reenviar pide la confirmación para ese email y avisa con un toast', async () => {
+      const { toast } = await import('sonner');
+      mockResend.mockResolvedValue({ message: 'Reenviado' });
+      const user = await intentar();
+      await user.click(await screen.findByText('auth.resend_link'));
+      await waitFor(() => expect(mockResend).toHaveBeenCalledWith('doc@test.com'));
+      expect(toast.success).toHaveBeenCalledWith('Reenviado');
+      await waitFor(() => expect(screen.queryByText('Confirma tu email')).not.toBeInTheDocument());
+    });
+
+    it('si el reenvío falla enseña ese error en lugar del toast', async () => {
+      const { toast } = await import('sonner');
+      mockResend.mockResolvedValue({ error: 'No se pudo reenviar' });
+      const user = await intentar();
+      await user.click(await screen.findByText('auth.resend_link'));
+      expect(await screen.findByText(/No se pudo reenviar/)).toBeInTheDocument();
+      expect(toast.success).not.toHaveBeenCalled();
     });
   });
 });
