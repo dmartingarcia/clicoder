@@ -62,14 +62,14 @@
    "texto": "• Diccionario: F1 0,304 · cobertura 0,791 · MAP 0,145 → acierta el bloque, no sabe ordenar\n• Modelo de lenguaje: F1 0,495 · cobertura 0,459 · MAP 0,454 → ordena mejor y acierta más, pero cubre menos casos\n• Se equivocan en sitios distintos → juntos suman lo mejor de cada uno: el diccionario cubre, el modelo ordena (motor por defecto)\n• MAP 0,454 → 0,554 (+10 puntos)\n• Códigos completos (1.767), mismo test y mismas métricas\n• Métricas: F1 = equilibrio entre acertar (precisión) y no olvidar (cobertura); cobertura = recall, qué parte de los códigos correctos encuentra; MAP = Mean Average Precision (precisión media), si el código correcto queda arriba de la lista (1 = siempre), la métrica oficial de CodiEsp"
   },
   {
-   "titulo": "Explicabilidad",
-   "minutos": 1.5,
-   "texto": "• Ejemplo real del conjunto de prueba de CodiEsp: «…enolismo activo, fumador de 20 cigarrillos / día» → F17.210, dependencia de nicotina, cigarrillos\n• Cómo lo resolvimos, en tres pasos: 1) tapar cada palabra y medir cuánto baja la confianza en el código; 2) preseleccionar con el gradiente, que con un único cálculo hacia atrás elige las palabras más influyentes, y solo esas se tapan; 3) resultado: 16 s en CPU y 0,5 s en GPU\n• Atención y gradientes por sí solos: probados y descartados como explicación, porque el gradiente se difumina por las 24 capas y da peso parecido a términos clínicos, artículos y preposiciones\n• «cigarrillos» pesa más; también salen palabras sin relación → palabras clave, no argumentos\n• Proponer los códigos: 0,33 s en CPU y 0,02 s en GPU; se piden por separado y en paralelo para no sumar latencia\n• Confianza relativa, no probabilidad calibrada\n• Por qué importa: no formamos codificadores, pero esta explicación permite que personal que no es codificador pueda revisar y validar un código con criterio (hay escasez de codificadores)"
-  },
-  {
    "titulo": "Resultados",
    "minutos": 0.5,
    "texto": "• Métrica oficial: MAP (¿aparece el código correcto arriba de la lista? 1 = siempre)\n• Combinado 0,554 → 2.º de 10; primero IXA-AAA con 0,593; solo el modelo 0,454 (+10 puntos al combinar)\n• F1 (con umbral): combinado 0,610 · solo modelo 0,495 · IAM, el mejor, 0,687; los demás equipos no usan umbral, su F1 no es comparable\n• Por eso la comparación es con MAP"
+  },
+  {
+   "titulo": "Explicabilidad",
+   "minutos": 1.5,
+   "texto": "• Ejemplo real del conjunto de prueba de CodiEsp: «…enolismo activo, fumador de 20 cigarrillos / día» → F17.210, dependencia de nicotina, cigarrillos\n• Cómo lo resolvimos, en tres pasos: 1) tapar cada palabra y medir cuánto baja la confianza en el código; 2) preseleccionar con el gradiente, que con un único cálculo hacia atrás elige las palabras más influyentes, y solo esas se tapan; 3) resultado: 16 s en CPU y 0,5 s en GPU\n• Atención y gradientes por sí solos: probados y descartados como explicación, porque el gradiente se difumina por las 24 capas y da peso parecido a términos clínicos, artículos y preposiciones\n• «cigarrillos» pesa más; también salen palabras sin relación → palabras clave, no argumentos\n• Proponer los códigos: 0,33 s en CPU y 0,02 s en GPU; se piden por separado y en paralelo para no sumar latencia\n• Confianza relativa, no probabilidad calibrada\n• Por qué importa: no formamos codificadores, pero esta explicación permite que personal que no es codificador pueda revisar y validar un código con criterio (hay escasez de codificadores)"
   },
   {
    "titulo": "Límites",
