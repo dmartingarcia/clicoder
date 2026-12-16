@@ -606,14 +606,6 @@ export function ChatInterface() {
     }, 300);
     return () => clearTimeout(timer);
   }, [reportText]);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [chatItems, isAnalyzing]);
-
   const handleAnalyze = () => {
     const text = reportText.trim();
     if (!text || text.length < 20 || tokenCount > MAX_TOKENS) return;
@@ -654,7 +646,7 @@ export function ChatInterface() {
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4" ref={scrollRef}>
+          <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 [overflow-anchor:none]">
             <div className="space-y-4 max-w-3xl mx-auto">
               {chatItems.length === 0 && !isAnalyzing && (
                 <div className="flex flex-col items-center gap-3 py-16 text-gray-400">
@@ -665,7 +657,25 @@ export function ChatInterface() {
 
               {(() => {
                 const firstUser = chatItems.find((item) => item.kind === 'user');
-                const rest = firstUser ? chatItems.filter((item) => item !== firstUser) : chatItems;
+                const isSummary = (item: ChatItem) =>
+                  item.kind === 'card' && item.card_type === 'summary';
+                const cardsOf = (messageId: string) =>
+                  chatItems.filter((i) => i.kind === 'card' && i.message_id === messageId);
+                const userIds = new Set(
+                  chatItems.flatMap((i) => (i.kind === 'user' ? [i.message_id] : []))
+                );
+                const rest = [
+                  ...chatItems.flatMap((item) =>
+                    item.kind === 'user'
+                      ? [
+                          ...(item === firstUser ? [] : [item]),
+                          ...cardsOf(item.message_id).filter(isSummary),
+                          ...cardsOf(item.message_id).filter((i) => !isSummary(i)),
+                        ]
+                      : []
+                  ),
+                  ...chatItems.filter((i) => i.kind === 'card' && !userIds.has(i.message_id)),
+                ];
                 return (
                   <>
                     {firstUser && firstUser.kind === 'user' && (
