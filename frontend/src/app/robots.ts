@@ -1,7 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getSitemapPage } from '@/lib/cie10-server';
 import { SITE_URL } from '@/lib/site';
-import { SITEMAP_PAGE_SIZE } from '@/lib/sitemap-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,14 +32,7 @@ const BLOCKED_BOTS = [
   'Baiduspider',
 ];
 
-export default async function robots(): Promise<MetadataRoute.Robots> {
-  let sitemaps = [`${SITE_URL}/sitemap/0.xml`];
-  try {
-    const { total_pages } = await getSitemapPage(1, SITEMAP_PAGE_SIZE);
-    sitemaps = Array.from({ length: total_pages }, (_, i) => `${SITE_URL}/sitemap/${i}.xml`);
-  } catch {
-    // backend caído: se publica al menos el primer sitemap
-  }
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
@@ -56,6 +47,6 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         disallow: ['/api/', '/exposicion', '/reset-password', '/confirm-email'],
       },
     ],
-    sitemap: sitemaps,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

@@ -6,7 +6,12 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   // Presentación de la defensa del TFG: ruta sin enlazar desde la app y fuera de buscadores.
   async rewrites() {
-    return [{ source: '/exposicion', destination: '/exposicion/index.html' }];
+    return {
+      // Next reserva /sitemap.xml aunque generateSitemaps solo cree /sitemap/N.xml: se atiende antes de llegar a él.
+      beforeFiles: [{ source: '/sitemap.xml', destination: '/sitemap-index.xml' }],
+      afterFiles: [{ source: '/exposicion', destination: '/exposicion/index.html' }],
+      fallback: [],
+    };
   },
   async headers() {
     return [
